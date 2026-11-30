@@ -41,7 +41,7 @@ jobs:
         run: cargo codspeed build --package sqruff-lib
 
       - name: Run the benchmarks
-        uses: CodSpeedHQ/action@af75f77f17a054769abefaa42fe8dc2975469b5f # ratchet:CodSpeedHQ/action@v5.6.3
+        uses: CodSpeedHQ/action@b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c # ratchet:CodSpeedHQ/action@v5.8.0
         with:
           run: cargo codspeed run --package sqruff-lib
           mode: walltime

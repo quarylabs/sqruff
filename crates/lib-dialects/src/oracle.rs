@@ -5184,7 +5184,33 @@ pub fn raw_dialect() -> Dialect {
             Ref::new("SetClauseListSegment").to_matchable(),
             MetaSegment::dedent().to_matchable(),
             Ref::new("WhereClauseSegment").optional().to_matchable(),
+            Sequence::new(vec![
+                Ref::keyword("DELETE").to_matchable(),
+                Ref::new("WhereClauseSegment").to_matchable(),
+            ])
+            .config(|config| {
+                config.optional();
+            })
+            .to_matchable(),
             Ref::new("ReturningClauseSegment").optional().to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
+    // Oracle `INSERT` clause within `MERGE` requires a VALUES clause and
+    // permits an optional WHERE clause.
+    // https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/MERGE.html
+    oracle.replace_grammar(
+        "MergeInsertClauseSegment",
+        Sequence::new(vec![
+            Ref::keyword("INSERT").to_matchable(),
+            MetaSegment::indent().to_matchable(),
+            Ref::new("BracketedColumnReferenceListGrammar")
+                .optional()
+                .to_matchable(),
+            MetaSegment::dedent().to_matchable(),
+            Ref::new("ValuesClauseSegment").to_matchable(),
+            Ref::new("WhereClauseSegment").optional().to_matchable(),
         ])
         .to_matchable(),
     );

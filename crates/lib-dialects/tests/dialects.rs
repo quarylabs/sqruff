@@ -952,6 +952,32 @@ fn oracle_rejects_duplicate_physical_attributes() {
 }
 
 #[test]
+fn oracle_merge_clauses_require_mandatory_subclauses() {
+    let dialect = kind_to_dialect(&DialectKind::Oracle, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    for sql in [
+        // INSERT clause cannot omit VALUES before WHERE.
+        "MERGE INTO target t USING source s ON (t.id = s.id) \
+         WHEN NOT MATCHED THEN INSERT (id) WHERE s.id > 0;",
+        // DELETE clause cannot omit WHERE.
+        "MERGE INTO target t USING source s ON (t.id = s.id) \
+         WHEN MATCHED THEN UPDATE SET t.value = s.value DELETE;",
+    ] {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert!(
+            !check_no_unparsable_segments(&tree).is_empty(),
+            "expected Oracle MERGE clause missing a mandatory subclause to be rejected: {sql}",
+        );
+    }
+}
+
+#[test]
 fn trino_show_catalog_operands_are_single_identifiers() {
     let dialect = kind_to_dialect(&DialectKind::Trino, None).unwrap();
     let lexer = Lexer::from(&dialect);

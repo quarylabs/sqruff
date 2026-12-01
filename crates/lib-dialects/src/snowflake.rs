@@ -13399,6 +13399,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                             .to_matchable(),
                         ])
                         .to_matchable(),
+                        Ref::keyword("REFRESH").to_matchable(),
                         Sequence::new(vec![
                             Ref::keyword("SET").to_matchable(),
                             any_set_of(vec![

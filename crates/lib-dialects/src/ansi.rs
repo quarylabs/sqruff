@@ -6032,11 +6032,7 @@ pub(super) fn numeric_literal(cursor: &mut Cursor) -> bool {
             }
 
             let next_char = cursor.peek();
-            if next_char == '.' || next_char.is_ascii_alphanumeric() || next_char == '_' {
-                return false;
-            }
-
-            true
+            !(next_char == '.' || next_char.is_ascii_alphanumeric() || next_char == '_')
         }
         _ => false,
     }

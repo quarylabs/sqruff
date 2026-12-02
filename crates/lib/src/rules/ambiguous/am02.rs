@@ -60,8 +60,11 @@ SELECT a, b FROM table_2
         &[
             DialectKind::Duckdb,
             DialectKind::Exasol,
+            DialectKind::Oracle,
             DialectKind::Postgres,
             DialectKind::Sparksql,
+            DialectKind::Sqlite,
+            DialectKind::Tsql,
         ]
     }
 
@@ -122,6 +125,15 @@ mod tests {
             DialectKind::Trino,
         ] {
             assert!(!skipped.contains(&dialect));
+        }
+    }
+
+    #[test]
+    fn skipped_for_dialects_without_union_distinct() {
+        let skipped = RuleAM02.dialect_skip();
+
+        for dialect in [DialectKind::Oracle, DialectKind::Sqlite, DialectKind::Tsql] {
+            assert!(skipped.contains(&dialect));
         }
     }
 }

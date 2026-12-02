@@ -1,0 +1,407 @@
+file:
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: DEFINE
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: DEFINE
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: DEF
+    - quoted_literal: '''^'''
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: DEFINE
+    - sqlplus_character: '&'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: set
+    - keyword: define
+    - keyword: off
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: DEFINE
+    - keyword: OFF
+  - statement_terminator: ;
+  - statement:
+    - oracle_insert_statement:
+      - keyword: INSERT
+      - keyword: INTO
+      - oracle_table_reference:
+        - naked_identifier: tools
+      - bracketed:
+        - start_bracket: (
+        - column_reference:
+          - naked_identifier: id
+        - comma: ','
+        - column_reference:
+          - naked_identifier: name
+        - end_bracket: )
+      - oracle_values_clause:
+        - keyword: VALUES
+        - bracketed:
+          - start_bracket: (
+          - numeric_literal: '1'
+          - comma: ','
+          - quoted_literal: '''Hammer & Tongs'''
+          - end_bracket: )
+  - statement_terminator: ;
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: ECHO
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: ESCAPE
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: ESC
+    - quoted_literal: '''\'''
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: ESCAPE
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: ESC
+    - sqlplus_character: '!'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: FEEDBACK
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: FEEDBACK
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: FEED
+    - numeric_literal: '6'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: FEEDBACK
+    - keyword: ONLY
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: FEEDBACK
+    - numeric_literal: '6'
+    - keyword: SQL_ID
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: FLAGGER
+    - keyword: INTERMEDIATE
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: FLAGGER
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: FLAGGER
+    - keyword: ENTRY
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: FLAGGER
+    - keyword: INTERMED
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: FLAGGER
+    - keyword: FULL
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: HEADING
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: HEA
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: LINESIZE
+    - numeric_literal: '200'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: LIN
+    - numeric_literal: '80'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: LINESIZE
+    - numeric_literal: '80'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: LINESIZE
+    - keyword: WINDOW
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: LONG
+    - numeric_literal: '100000'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: 'NULL'
+    - quoted_literal: '''(null)'''
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: 'NULL'
+    - sqlplus_text: 'NULL'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: 'NULL'
+    - quoted_literal: '"N/A"'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: PAGESIZE
+    - numeric_literal: '0'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: PAGES
+    - numeric_literal: '50'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SCAN
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SERVEROUTPUT
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SERVEROUT
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SERVEROUTPUT
+    - keyword: ON
+    - keyword: SIZE
+    - keyword: UNLIMITED
+    - keyword: FORMAT
+    - keyword: WORD_WRAPPED
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SERVEROUTPUT
+    - keyword: ON
+    - keyword: SIZE
+    - numeric_literal: '1000000'
+    - keyword: FOR
+    - keyword: WRA
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SERVEROUTPUT
+    - keyword: ON
+    - keyword: SIZE
+    - keyword: UNL
+    - keyword: FORMAT
+    - keyword: WRAPPED
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SERVEROUTPUT
+    - keyword: ON
+    - keyword: FOR
+    - keyword: WOR
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SERVEROUTPUT
+    - keyword: ON
+    - keyword: FORMAT
+    - keyword: TRUNCATED
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SERVEROUTPUT
+    - keyword: ON
+    - keyword: FOR
+    - keyword: TRU
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SQLBLANKLINES
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SQLBL
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SUFFIX
+    - sqlplus_text: sql
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SUF
+    - quoted_literal: '''txt'''
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SUFFIX
+    - quoted_literal: '"txt"'
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: TERMOUT
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: TERM
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: TIME
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: TI
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: TIMING
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: TIMI
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: TRIMSPOOL
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: TRIMS
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: VERIFY
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: VER
+    - keyword: ON
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: ECHO
+    - keyword: OFF
+    - keyword: FEEDBACK
+    - keyword: OFF
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: ECHO
+    - keyword: OFF
+    - keyword: FEEDBACK
+    - keyword: OFF
+    - keyword: VERIFY
+    - keyword: OFF
+    - keyword: TERMOUT
+    - keyword: OFF
+  - statement_terminator: ;
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: HEADING
+    - keyword: OFF
+    - keyword: LINESIZE
+    - numeric_literal: '200'
+    - keyword: SERVEROUTPUT
+    - keyword: ON
+    - keyword: SIZE
+    - keyword: UNLIMITED
+- oracle_batch:
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: DEFINE
+    - keyword: OFF
+    - keyword: ESCAPE
+    - keyword: ON
+- oracle_batch:
+  - statement:
+    - oracle_insert_statement:
+      - keyword: INSERT
+      - keyword: INTO
+      - oracle_table_reference:
+        - naked_identifier: tools
+      - bracketed:
+        - start_bracket: (
+        - column_reference:
+          - naked_identifier: id
+        - comma: ','
+        - column_reference:
+          - naked_identifier: name
+        - end_bracket: )
+      - oracle_values_clause:
+        - keyword: VALUES
+        - bracketed:
+          - start_bracket: (
+          - numeric_literal: '2'
+          - comma: ','
+          - quoted_literal: '''Nuts & Bolts'''
+          - end_bracket: )
+  - statement_terminator: ;
+  - sqlplus_set_statement:
+    - keyword: SET
+    - keyword: SERVEROUTPUT
+    - keyword: ON
+- oracle_batch:
+  - statement:
+    - select_statement:
+      - select_clause:
+        - keyword: SELECT
+        - select_clause_element:
+          - numeric_literal: '1'
+      - from_clause:
+        - keyword: FROM
+        - from_expression:
+          - from_expression_element:
+            - table_expression:
+              - oracle_table_reference:
+                - naked_identifier: dual
+  - statement_terminator: ;

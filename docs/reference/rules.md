@@ -555,7 +555,7 @@ UNION DISTINCT
 SELECT a, b FROM table_2
 ```
 
-**Dialects where this rule is skipped:** `duckdb`, `exasol`, `postgres`, `sparksql`
+**Dialects where this rule is skipped:** `duckdb`, `exasol`, `oracle`, `postgres`, `sparksql`, `sqlite`, `teradata`, `tsql`
 
 ### ambiguous.order_by
 

@@ -27,8 +27,8 @@ importers:
   .:
     devDependencies:
       '@secretlint/secretlint-formatter-sarif':
-        specifier: ^13.1.0
-        version: 13.1.0
+        specifier: ^14.1.0
+        version: 14.1.0
       '@secretlint/secretlint-rule-no-dotenv':
         specifier: ^13.1.0
         version: 13.1.0
@@ -816,8 +816,9 @@ packages:
   '@secretlint/profiler@10.2.2':
     resolution: {integrity: sha512-qm9rWfkh/o8OvzMIfY8a5bCmgIniSpltbVlUVl983zDG1bUuQNd1/5lUEeWx5o/WJ99bXxS7yNI4/KIXfHexig==}
 
-  '@secretlint/secretlint-formatter-sarif@13.1.0':
-    resolution: {integrity: sha512-1ksdDfWgFkap2RZ42GbfOo7WSGSB4GY6q9hQWIZ6JOCIMg8tk5psQcSP+/vHP2Xn5siHNAQaxv7cNQptK7oxnw==}
+  '@secretlint/secretlint-formatter-sarif@14.1.0':
+    resolution: {integrity: sha512-tYFVu+rczNyeenb9kRmdmPvj3jP2kftkxFxuxuwxw8i50rmfCwKrI1xOjBdA1O35Zy31drSDYrG+zuYBsP8skA==}
+    engines: {node: '>=22.0.0'}
 
   '@secretlint/secretlint-rule-no-dotenv@10.2.2':
     resolution: {integrity: sha512-KJRbIShA9DVc5Va3yArtJ6QDzGjg3PRa1uYp9As4RsyKtKSSZjI64jVca57FZ8gbuk4em0/0Jq+uy6485wxIdg==}
@@ -4266,7 +4267,7 @@ snapshots:
 
   '@secretlint/profiler@10.2.2': {}
 
-  '@secretlint/secretlint-formatter-sarif@13.1.0':
+  '@secretlint/secretlint-formatter-sarif@14.1.0':
     dependencies:
       node-sarif-builder: 4.1.0
 

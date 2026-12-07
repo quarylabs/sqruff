@@ -29,7 +29,11 @@
     }
   },
   "activationEvents": [
-    "onLanguage:sql"
+    "onLanguage:sql",
+    "onLanguage:postgres",
+    "onLanguage:postgresql",
+    "onLanguage:pgsql",
+    "onLanguage:plpgsql"
   ],
   "main": "./dist/native.cjs",
   "browser": "./dist/browser.js",

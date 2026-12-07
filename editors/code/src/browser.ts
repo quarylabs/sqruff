@@ -14,7 +14,13 @@ export function activate(context: vscode.ExtensionContext) {
     }
 
     const cl = new LanguageClient("sqruff-lsp", "Sqruff LSP", worker, {
-      documentSelector: [{ language: "sql" }],
+      documentSelector: [
+        { language: "sql" },
+        { language: "postgres" },
+        { language: "postgresql" },
+        { language: "pgsql" },
+        { language: "plpgsql" },
+      ],
     });
 
     const fileEvents = [

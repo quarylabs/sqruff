@@ -1500,7 +1500,7 @@ pub fn semantic_tokens(
     match linter.parse_string(&tables, source, filename) {
         Ok(parsed) => parsed
             .tree
-            .map(|tree| build_semantic_tokens(&tree, source))
+            .map(|tree| build_semantic_tokens(&tree, &parsed.source_str))
             .unwrap_or_default(),
         Err(e) => {
             eprintln!("Failed to parse for semantic tokens: {}", e.value);
@@ -1523,10 +1523,12 @@ pub(crate) fn build_semantic_tokens(tree: &ErasedSegment, source: &str) -> Vec<S
         };
 
         let range = marker.source_slice.clone();
-        if range.is_empty() || range.end > source.len() {
+        if range.is_empty() {
             continue;
         }
-        let text = &source[range.clone()];
+        let Some(text) = source.get(range.clone()) else {
+            continue;
+        };
         let token_type = highlight.token_type();
 
         // The LSP wire format cannot represent a token spanning multiple lines,
@@ -1606,7 +1608,7 @@ impl<'a> LineIndex<'a> {
             Err(next) => next - 1,
         };
         let line_start = self.line_starts[line];
-        let column = utf16_len(&self.source[line_start..offset]);
+        let column = self.source.get(line_start..offset).map_or(0, utf16_len);
         (line as u32, column)
     }
 
@@ -1731,5 +1733,37 @@ mod tests {
             .find(|&&(_, _, _, ty)| ty == var)
             .unwrap();
         assert_eq!(alias.1, 14);
+    }
+
+    #[test]
+    fn handles_crlf_with_multibyte_chinese_characters() {
+        // With CRLF line endings, `parse_string` normalises `\r\n` to `\n`,
+        // shifting byte offsets relative to the raw source. Slicing the raw
+        // source with normalised offsets panics when an offset lands inside a
+        // multi-byte UTF-8 character like '逻'.
+        let sql = "SELECT 1;\r\n-- 测试逻辑\r\nSELECT '逻辑' AS alias_name;\r\n";
+        let decoded = tokens(sql);
+        let var = Highlight::Variable.token_type();
+        let alias = decoded
+            .iter()
+            .rev()
+            .find(|&&(_, _, _, ty)| ty == var)
+            .unwrap();
+        // Line 2: "SELECT '逻辑' AS alias_name"
+        // S E L E C T _ ' 逻 辑 ' _ A S _ a
+        // 0 1 2 3 4 5 6 7 8  9  10 11 12 13 14 15
+        assert_eq!((alias.0, alias.1, alias.2), (2, 15, 10));
+    }
+
+    #[test]
+    fn handles_postgres_crlf_with_chinese_and_dollar_quotes() {
+        let config = FluffConfig::from_source("[sqruff]\ndialect = postgres\n", None);
+        let pg_linter = Linter::new(config, None, None, false).unwrap();
+        let sql = "-- 核心业务逻辑\r\nCREATE OR REPLACE FUNCTION demo()\r\nRETURNS void\r\nLANGUAGE plpgsql\r\nAS $function$\r\nBEGIN\r\n  -- 中文注释逻辑\r\n  PERFORM 1;\r\nEND\r\n$function$;\r\n";
+        let decoded = decode(&semantic_tokens(&pg_linter, sql, None));
+        assert!(!decoded.is_empty());
+        // Line 1 starts with "CREATE" at column 0, length 6.
+        let kw = Highlight::Keyword.token_type();
+        assert!(decoded.contains(&(1, 0, 6, kw)));
     }
 }

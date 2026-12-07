@@ -1210,8 +1210,83 @@ fn find_keyword_before(
 // Statement & condition formatters delegating to `sqruff`
 // ---------------------------------------------------------------------------
 
+/// Collapse redundant whitespace/newlines in a SQL snippet before passing it to
+/// `sqruff`, while preserving string literals, quoted identifiers, dollar-quoted
+/// literals, and comments (including newlines after `--` line comments).
+///
+/// Because `sqruff` preserves existing line breaks in places like `func(\n)` or
+/// `THEN\n  TRUE`, collapsing stale breaks first lets `sqruff` reflow cleanly
+/// according to `max_line_length` and layout rules.
+fn collapse_sql_newlines(sql: &str) -> String {
+    let toks = lex(sql);
+    let mut out = String::with_capacity(sql.len());
+    let mut pending_space = false;
+    let mut pending_newline = false;
+    let mut after_line_comment = false;
+
+    for tok in &toks {
+        match tok.kind {
+            TokKind::Whitespace => {
+                if !out.is_empty() {
+                    pending_space = true;
+                }
+            }
+            TokKind::Newline => {
+                if after_line_comment {
+                    out.push('\n');
+                    after_line_comment = false;
+                    pending_space = false;
+                    pending_newline = false;
+                } else if !out.is_empty() {
+                    pending_newline = true;
+                    pending_space = true;
+                }
+            }
+            TokKind::LineComment => {
+                if pending_newline {
+                    if !out.ends_with('\n') {
+                        out.push('\n');
+                    }
+                } else if pending_space && !out.ends_with('\n') {
+                    out.push(' ');
+                }
+                out.push_str(tok.text(sql));
+                after_line_comment = true;
+                pending_space = false;
+                pending_newline = false;
+            }
+            TokKind::BlockComment => {
+                if pending_newline {
+                    if !out.ends_with('\n') {
+                        out.push('\n');
+                    }
+                } else if pending_space && !out.ends_with('\n') {
+                    out.push(' ');
+                }
+                out.push_str(tok.text(sql));
+                pending_space = true;
+                pending_newline = false;
+            }
+            _ => {
+                if after_line_comment {
+                    out.push('\n');
+                    after_line_comment = false;
+                } else if pending_space && !out.is_empty() && !out.ends_with('\n') {
+                    out.push(' ');
+                }
+                out.push_str(tok.text(sql));
+                pending_space = false;
+                pending_newline = false;
+            }
+        }
+    }
+
+    out
+}
+
 fn format_sql_with_sqruff(linter: &Linter, sql: &str) -> Option<String> {
-    let linted = linter.lint_string(sql, None, true).ok()?;
+    let collapsed = collapse_sql_newlines(sql);
+    let linted = linter.lint_string(&collapsed, None, true).ok()?;
     if linted.has_parse_or_templating_errors() {
         return None;
     }
@@ -1666,5 +1741,70 @@ SET work_mem TO '8MB' AS $function$
         assert!(out.contains("DECLARE\n  x int := 1;"));
         assert!(out.contains("EXCEPTION\n  WHEN others THEN\n    RAISE NOTICE 'err: %', SQLERRM;"));
         assert_eq!(out, format_plpgsql_bodies(&linter, &out));
+    }
+
+    #[test]
+    fn collapses_overwrapped_calls_and_preserves_line_comments() {
+        let linter = pg_linter();
+        let sql = r#"CREATE OR REPLACE FUNCTION demo() RETURNS void LANGUAGE plpgsql AS $function$
+BEGIN
+  WITH src AS MATERIALIZED (
+    SELECT
+      -- 保留注释
+      row_number(
+      )
+        OVER (ORDER BY t."recordId"
+        ) AS seq,
+      to_jsonb(
+        t
+      ) || jsonb_build_object(
+        'recordPdtFace', t."recordPdtFace"::text
+      ) AS payload
+    FROM (
+      SELECT
+        o.*
+      FROM
+        public.order_records o
+      WHERE
+        o."_updated_at" >= lower_bound
+        AND o."_updated_at" < upper_bound
+      LIMIT 100001
+    ) t
+    WHERE
+      CASE
+        WHEN (
+          t."recordPdtFace" IS NULL
+          OR (
+            abs(
+              t."recordPdtFace"
+            ) < 1e28::numeric
+            AND round(
+              t."recordPdtFace", 10
+            ) = t."recordPdtFace"
+          )
+        )
+          THEN
+            TRUE
+        ELSE
+          order_sync.fail_numeric(
+          )
+      END
+  )
+  INSERT INTO order_sync.rows (batch_id, seq, payload, bytes)
+  SELECT b, s.seq, s.payload, octet_length(s.payload::text) FROM src s;
+END
+$function$;
+"#;
+        let pass1 = format_plpgsql_bodies(&linter, sql);
+        let pass2 = format_plpgsql_bodies(&linter, &pass1);
+        println!("=== REFLOWED ===\n{pass1}\n================");
+        assert_eq!(pass1, pass2, "reflowed PL/pgSQL must be idempotent");
+        assert!(pass1.contains("row_number() OVER (ORDER BY t.\"recordId\") AS seq,"));
+        assert!(pass1.contains("to_jsonb(t)"));
+        assert!(pass1.contains("abs(t.\"recordPdtFace\") < 1e28::numeric"));
+        assert!(pass1.contains("round(t.\"recordPdtFace\", 10) = t.\"recordPdtFace\""));
+        assert!(pass1.contains("THEN TRUE"));
+        assert!(pass1.contains("ELSE order_sync.fail_numeric()"));
+        assert!(pass1.contains("-- 保留注释\n"));
     }
 }

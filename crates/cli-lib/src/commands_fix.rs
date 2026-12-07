@@ -63,13 +63,24 @@ pub(crate) fn run_fix(
         let files = result.len();
 
         for mut file in result {
-            if !file.has_fixes() || (file.has_parse_or_templating_errors() && !fix_even_unparsable)
-            {
+            if file.has_parse_or_templating_errors() && !fix_even_unparsable {
                 continue;
             }
             let path = std::mem::take(&mut file.path);
-            let fixed = file.fix_string();
-            std::fs::write(path, fixed).unwrap();
+            let fixed = if file.has_fixes() {
+                let base = file.fix_string();
+                Some(sqruff_lib::core::plpgsql::format_plpgsql_bodies(
+                    &linter, &base,
+                ))
+            } else if let Ok(orig) = std::fs::read_to_string(&path) {
+                let formatted = sqruff_lib::core::plpgsql::format_plpgsql_bodies(&linter, &orig);
+                (formatted != orig).then_some(formatted)
+            } else {
+                None
+            };
+            if let Some(fixed) = fixed {
+                std::fs::write(path, fixed).unwrap();
+            }
         }
 
         linter.formatter_mut().unwrap().completion_message(files);
@@ -125,7 +136,9 @@ pub(crate) fn run_fix_stdin(
         && result.has_fixes()
         && (fix_even_unparsable || !result.has_parse_or_templating_errors());
     let output = if has_fixes {
-        result.fix_string()
+        sqruff_lib::core::plpgsql::format_plpgsql_bodies(&linter, &result.fix_string())
+    } else if fix_even_unparsable || !result.has_parse_or_templating_errors() {
+        sqruff_lib::core::plpgsql::format_plpgsql_bodies(&linter, &read_in)
     } else {
         read_in
     };

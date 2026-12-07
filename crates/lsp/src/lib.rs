@@ -231,7 +231,10 @@ impl LanguageServer {
 
     fn format_source(&mut self, source: &str, filename: Option<String>) -> String {
         match self.linter.lint_string(source, filename, true) {
-            Ok(tree) => tree.fix_string(),
+            Ok(tree) => {
+                let fixed = tree.fix_string();
+                sqruff_lib::core::plpgsql::format_plpgsql_bodies(&self.linter, &fixed)
+            }
             Err(e) => {
                 eprintln!("Failed to format source: {}", e.value);
                 source.to_string()

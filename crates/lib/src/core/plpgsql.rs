@@ -1320,6 +1320,31 @@ fn emit_cond_header(
         }
     }
 
+    // Hanging layout for parenthesized conditions such as
+    // `EXISTS (SELECT ...)`: keep the opening keyword on the first line and
+    // the trailing keyword on the closing `)` line, instead of spending two
+    // extra lines on `IF` / `THEN`.
+    let cond_lines: Vec<&str> = formatted_cond.lines().collect();
+    let hanging = cond_lines.len() > 1
+        && is_hanging_condition_start(cond_lines[0])
+        && cond_lines
+            .last()
+            .map(|l| l.trim_end() == ")")
+            .unwrap_or(false);
+    if hanging {
+        let last_idx = cond_lines.len() - 1;
+        for (idx, c_line) in cond_lines.iter().enumerate() {
+            if idx == 0 {
+                lines.push(format!("{indent}{open_kw} {c_line}"));
+            } else if idx == last_idx {
+                lines.push(format!("{indent}{c_line} {close_kw}"));
+            } else {
+                lines.push(format!("{indent}{c_line}"));
+            }
+        }
+        return;
+    }
+
     lines.push(format!("{indent}{open_kw}"));
     let inner_indent = cfg.indent(base + 1);
     for c_line in formatted_cond.lines() {
@@ -1330,6 +1355,13 @@ fn emit_cond_header(
         }
     }
     lines.push(format!("{indent}{close_kw}"));
+}
+
+/// Whether a multi-line condition can use the compact hanging layout
+/// (`IF EXISTS (` ... `) THEN`).
+fn is_hanging_condition_start(first_line: &str) -> bool {
+    let line = first_line.trim_start();
+    line.starts_with("EXISTS (") || line.starts_with("NOT EXISTS (") || line.starts_with('(')
 }
 
 fn format_sql_condition(linter: &Linter, cond_raw: &str) -> String {
@@ -1408,13 +1440,22 @@ fn format_plpgsql_statement(
         let query_part = stmt_raw[sig[2].start..].trim();
         let formatted_query = format_sql_with_sqruff(linter, query_part)
             .unwrap_or_else(|| normalize_inline_expr(query_part));
-        if formatted_query.contains('\n')
-            || cfg.indent_width(level) + "RETURN QUERY ".len() + formatted_query.len()
-                > cfg.max_line_length
-        {
+        let first_line = formatted_query.lines().next().unwrap_or("").trim_end();
+        let prefix_width = cfg.indent_width(level) + "RETURN QUERY ".len();
+        if !formatted_query.contains('\n') {
+            if prefix_width + formatted_query.len() <= cfg.max_line_length {
+                return format!("RETURN QUERY {formatted_query}");
+            }
             return format!("RETURN QUERY\n{formatted_query}");
         }
-        return format!("RETURN QUERY {formatted_query}");
+        if prefix_width + first_line.len() <= cfg.max_line_length {
+            let rest = formatted_query
+                .split_once('\n')
+                .map(|(_, rest)| rest)
+                .unwrap_or("");
+            return format!("RETURN QUERY {first_line}\n{rest}");
+        }
+        return format!("RETURN QUERY\n{formatted_query}");
     }
 
     // 2. `PERFORM <expr>;` -> format as `SELECT <expr>;`, then restore `PERFORM`
@@ -1722,7 +1763,7 @@ SET work_mem TO '8MB' AS $function$
         assert!(pass1.contains("INTO STRICT previous_cutoff"));
         assert!(pass1.contains("INTO n, sz"));
         assert!(pass1.contains("PERFORM pg_advisory_xact_lock(73124, 881);"));
-        assert!(pass1.contains("RETURN QUERY\n  SELECT"));
+        assert!(pass1.contains("RETURN QUERY SELECT"));
     }
 
     #[test]
@@ -1806,5 +1847,35 @@ $function$;
         assert!(pass1.contains("THEN TRUE"));
         assert!(pass1.contains("ELSE order_sync.fail_numeric()"));
         assert!(pass1.contains("-- 保留注释\n"));
+    }
+
+    #[test]
+    fn hangs_exists_condition_and_return_query() {
+        let linter = pg_linter();
+        let sql = r#"CREATE OR REPLACE FUNCTION order_sync.make_snapshot() RETURNS TABLE (batch_id uuid, snapshot_at timestamp with time zone, total integer, chunk integer) LANGUAGE plpgsql AS $function$
+DECLARE b uuid := gen_random_uuid(); n integer;
+BEGIN
+  IF EXISTS(SELECT 1 FROM order_sync.rows r WHERE r.batch_id = b GROUP BY r.chunk HAVING count(*) > 200 OR sum(r.bytes) > 524288) THEN
+    RAISE EXCEPTION 'Internal chunk bounds failed';
+  END IF;
+
+  UPDATE order_sync.runs r SET total = n WHERE r.batch_id = b;
+
+  RETURN QUERY SELECT b, r.snapshot_at, n, x.chunk FROM order_sync.runs r CROSS JOIN (SELECT DISTINCT z.chunk FROM order_sync.rows z WHERE z.batch_id = b) x WHERE r.batch_id = b ORDER BY x.chunk;
+END
+$function$;
+"#;
+        let pass1 = format_plpgsql_bodies(&linter, sql);
+        let pass2 = format_plpgsql_bodies(&linter, &pass1);
+        println!("=== HANGING ===\n{pass1}\n===============");
+        assert_eq!(pass1, pass2, "hanging layout must be idempotent");
+        assert!(pass1.contains("  IF EXISTS (\n"), "IF must hug EXISTS");
+        assert!(
+            pass1.contains("\n  ) THEN\n"),
+            "THEN must hug closing paren"
+        );
+        assert!(!pass1.contains("  IF\n"), "IF must not sit on its own line");
+        assert!(pass1.contains("RETURN QUERY SELECT b, r.snapshot_at, n, x.chunk\n"));
+        assert!(pass1.contains("UPDATE order_sync.runs r SET total = n WHERE r.batch_id = b;"));
     }
 }

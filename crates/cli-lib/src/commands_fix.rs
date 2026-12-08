@@ -47,46 +47,44 @@ pub(crate) fn run_fix(
     };
 
     let skipped_files_should_fail = large_file_skip_fail && result.files_skipped() > 0;
-    if !result.has_violations() && !result.has_fixable_violations() {
+    let any_unfixable_errors = result.has_unfixable_violations();
+    let nothing_to_fix = !result.has_violations() && !result.has_fixable_violations();
+    let files = result.len();
+
+    for mut file in result {
+        if file.has_parse_or_templating_errors() && !fix_even_unparsable {
+            continue;
+        }
+        let path = std::mem::take(&mut file.path);
+        let fixed = if file.has_fixes() {
+            let base = file.fix_string();
+            Some(sqruff_lib::core::plpgsql::format_plpgsql_bodies(
+                &linter, &base,
+            ))
+        } else if let Ok(orig) = std::fs::read_to_string(&path) {
+            let formatted = sqruff_lib::core::plpgsql::format_plpgsql_bodies(&linter, &orig);
+            (formatted != orig).then_some(formatted)
+        } else {
+            None
+        };
+        if let Some(fixed) = fixed {
+            std::fs::write(path, fixed).unwrap();
+        }
+    }
+
+    if nothing_to_fix {
         match format {
-            Format::Human if !quiet => {
-                println!("{} files processed, nothing to fix.", result.len())
-            }
+            Format::Human if !quiet => println!("{files} files processed, nothing to fix."),
             Format::Json | Format::Sarif | Format::GithubAnnotationNative | Format::Gitlab => {
-                linter.formatter().unwrap().completion_message(result.len());
+                linter.formatter_mut().unwrap().completion_message(files);
             }
             _ => {}
         }
-        skipped_files_should_fail as i32
     } else {
-        let any_unfixable_errors = result.has_unfixable_violations();
-        let files = result.len();
-
-        for mut file in result {
-            if file.has_parse_or_templating_errors() && !fix_even_unparsable {
-                continue;
-            }
-            let path = std::mem::take(&mut file.path);
-            let fixed = if file.has_fixes() {
-                let base = file.fix_string();
-                Some(sqruff_lib::core::plpgsql::format_plpgsql_bodies(
-                    &linter, &base,
-                ))
-            } else if let Ok(orig) = std::fs::read_to_string(&path) {
-                let formatted = sqruff_lib::core::plpgsql::format_plpgsql_bodies(&linter, &orig);
-                (formatted != orig).then_some(formatted)
-            } else {
-                None
-            };
-            if let Some(fixed) = fixed {
-                std::fs::write(path, fixed).unwrap();
-            }
-        }
-
         linter.formatter_mut().unwrap().completion_message(files);
-
-        (any_unfixable_errors || skipped_files_should_fail) as i32
     }
+
+    (any_unfixable_errors || skipped_files_should_fail) as i32
 }
 
 pub(crate) fn run_fix_stdin(

@@ -493,6 +493,19 @@ fn range_byte_edits(old: &str, new: &str, start_line: u32, end_line: u32) -> Vec
     let selection_start = start_line as usize;
     let selection_end = (end_line as usize).max(selection_start);
 
+    // The line diff below is O(n*m) in memory. Fall back to replacing the whole
+    // changed region for pathologically large documents.
+    const MAX_DIFF_CELLS: usize = 8_000_000;
+    if old_lines.len().saturating_mul(new_lines.len()) > MAX_DIFF_CELLS {
+        return coarse_range_edits(
+            &old_lines,
+            &new_lines,
+            &old_offsets,
+            selection_start,
+            selection_end,
+        );
+    }
+
     let mut blocks = Vec::new();
     let mut old_idx = 0usize;
     let mut new_idx = 0usize;
@@ -553,6 +566,40 @@ fn range_byte_edits(old: &str, new: &str, start_line: u32, end_line: u32) -> Vec
     }
 
     edits
+}
+
+fn coarse_range_edits(
+    old_lines: &[&str],
+    new_lines: &[&str],
+    old_offsets: &[usize],
+    selection_start: usize,
+    selection_end: usize,
+) -> Vec<ByteEdit> {
+    let prefix = old_lines
+        .iter()
+        .zip(new_lines)
+        .take_while(|(old, new)| old == new)
+        .count();
+    let suffix = old_lines[prefix..]
+        .iter()
+        .rev()
+        .zip(new_lines[prefix..].iter().rev())
+        .take_while(|(old, new)| old == new)
+        .count();
+
+    let old_start = prefix;
+    let old_end = old_lines.len() - suffix;
+    let new_start = prefix;
+    let new_end = new_lines.len() - suffix;
+    if old_end <= selection_start || old_start > selection_end || old_start >= old_end {
+        return Vec::new();
+    }
+
+    vec![ByteEdit {
+        start: old_offsets[old_start],
+        end: old_offsets[old_end],
+        new_text: new_lines[new_start..new_end].concat(),
+    }]
 }
 
 fn line_byte_offsets(lines: &[&str]) -> Vec<usize> {

@@ -2064,6 +2064,7 @@ name = "sqruff-lsp"
 version = "0.44.0"
 dependencies = [
  "console_error_panic_hook",
+ "diff",
  "hashbrown 0.17.1",
  "js-sys",
  "lsp-server",

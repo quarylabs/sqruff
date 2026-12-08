@@ -14,6 +14,7 @@ crate-type = ["cdylib", "rlib"]
 bench = false
 
 [dependencies]
+diff = "0.1"
 hashbrown.workspace = true
 console_error_panic_hook = "0.1.7"
 js-sys = "0.3.74"

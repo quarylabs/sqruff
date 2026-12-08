@@ -8,15 +8,15 @@ use lsp_types::notification::{
     DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument, DidSaveTextDocument,
     Notification, PublishDiagnostics,
 };
-use lsp_types::request::{Formatting, Request as _, SemanticTokensFullRequest};
+use lsp_types::request::{Formatting, RangeFormatting, Request as _, SemanticTokensFullRequest};
 use lsp_types::{
     Diagnostic, DiagnosticSeverity, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
     DidOpenTextDocumentParams, DidSaveTextDocumentParams, DocumentFormattingParams,
-    InitializeParams, InitializeResult, NumberOrString, OneOf, Position, PublishDiagnosticsParams,
-    Registration, SemanticTokens, SemanticTokensOptions, SemanticTokensParams,
-    SemanticTokensResult, SemanticTokensServerCapabilities, ServerCapabilities,
-    TextDocumentIdentifier, TextDocumentItem, TextDocumentSyncCapability, TextDocumentSyncKind,
-    Uri, VersionedTextDocumentIdentifier,
+    DocumentRangeFormattingParams, InitializeParams, InitializeResult, NumberOrString, OneOf,
+    Position, PublishDiagnosticsParams, Range, Registration, SemanticTokens, SemanticTokensOptions,
+    SemanticTokensParams, SemanticTokensResult, SemanticTokensServerCapabilities,
+    ServerCapabilities, TextDocumentIdentifier, TextDocumentItem, TextDocumentSyncCapability,
+    TextDocumentSyncKind, Uri, VersionedTextDocumentIdentifier,
 };
 use serde_json::Value;
 use sqruff_lib::core::config::FluffConfig;
@@ -54,6 +54,7 @@ fn server_initialize_result() -> InitializeResult {
         capabilities: ServerCapabilities {
             text_document_sync: TextDocumentSyncCapability::Kind(TextDocumentSyncKind::FULL).into(),
             document_formatting_provider: OneOf::Left(true).into(),
+            document_range_formatting_provider: OneOf::Left(true).into(),
             semantic_tokens_provider: Some(
                 SemanticTokensServerCapabilities::SemanticTokensOptions(SemanticTokensOptions {
                     legend: semantic::legend(),
@@ -187,6 +188,16 @@ impl LanguageServer {
                 let edits = self.format(uri);
                 Some(Response::new_ok(id, edits))
             }
+            RangeFormatting::METHOD => {
+                let DocumentRangeFormattingParams {
+                    text_document: TextDocumentIdentifier { uri },
+                    range,
+                    ..
+                } = serde_json::from_value(params).unwrap();
+
+                let edits = self.format_range(uri, range);
+                Some(Response::new_ok(id, edits))
+            }
             SemanticTokensFullRequest::METHOD => {
                 let SemanticTokensParams {
                     text_document: TextDocumentIdentifier { uri },
@@ -253,9 +264,46 @@ impl LanguageServer {
         };
 
         vec![lsp_types::TextEdit {
-            range: lsp_types::Range::new(start_position, end_position),
+            range: Range::new(start_position, end_position),
             new_text,
         }]
+    }
+
+    /// Format the whole document, then keep only the edits that fall inside the
+    /// requested (line-expanded) range. Formatting the whole document first is
+    /// important: indentation and line wrapping depend on the surrounding
+    /// context, so formatting a fragment in isolation would produce worse
+    /// results.
+    fn format_range(&mut self, uri: Uri, range: Range) -> Vec<lsp_types::TextEdit> {
+        if self.is_ignored(&uri) {
+            return Vec::new();
+        }
+
+        let Some(text) = self.documents.get(&uri).cloned() else {
+            return Vec::new();
+        };
+        let filename = file_uri_to_path(&uri).map(|path| path.to_string_lossy().to_string());
+        let formatted = self.format_source(&text, filename);
+        if formatted == text {
+            return Vec::new();
+        }
+
+        let (start_line, end_line) = expand_range_to_lines(&text, &range);
+        let byte_edits = range_byte_edits(&text, &formatted, start_line, end_line);
+        if byte_edits.is_empty() {
+            return Vec::new();
+        }
+
+        let updated = apply_byte_edits(&text, &byte_edits);
+        self.documents.insert(uri, updated);
+
+        byte_edits
+            .into_iter()
+            .map(|edit| lsp_types::TextEdit {
+                range: Range::new(position_at(&text, edit.start), position_at(&text, edit.end)),
+                new_text: edit.new_text,
+            })
+            .collect()
     }
 
     pub fn on_notification(&mut self, method: &str, params: Value) {
@@ -342,7 +390,7 @@ impl LanguageServer {
                         (violation.line_no as u32).saturating_sub(1),
                         (violation.line_pos as u32).saturating_sub(1),
                     );
-                    lsp_types::Range::new(pos, pos)
+                    Range::new(pos, pos)
                 };
 
                 let code = violation
@@ -406,6 +454,143 @@ impl LanguageServer {
             self.ignore_file = load_ignore_file(&self.workspace_root);
         }
     }
+}
+
+/// A text replacement expressed with byte offsets into the original document.
+struct ByteEdit {
+    start: usize,
+    end: usize,
+    new_text: String,
+}
+
+/// Expand a selection to whole lines so a partially selected line is formatted
+/// together with the rest of its line.
+fn expand_range_to_lines(text: &str, range: &Range) -> (u32, u32) {
+    let last_line = text.bytes().filter(|&byte| byte == b'\n').count() as u32;
+    let start = range.start.line.min(last_line);
+    let mut end = range.end.line.min(last_line);
+    if range.end.character == 0 && end > start {
+        end -= 1;
+    }
+    if end < start {
+        end = start;
+    }
+    (start, end)
+}
+
+/// Convert the line diff between `old` and `new` into byte edits restricted to
+/// lines `start_line..=end_line` of `old`.
+///
+/// Change blocks whose line count is unchanged are replaced line-by-line, so a
+/// selection that covers only part of a block still only rewrites the selected
+/// lines. When a block is reflowed into a different number of lines, the whole
+/// block is replaced, because there is no reliable line-to-line mapping.
+fn range_byte_edits(old: &str, new: &str, start_line: u32, end_line: u32) -> Vec<ByteEdit> {
+    let old_lines: Vec<&str> = old.split_inclusive('\n').collect();
+    let new_lines: Vec<&str> = new.split_inclusive('\n').collect();
+    let old_offsets = line_byte_offsets(&old_lines);
+
+    let selection_start = start_line as usize;
+    let selection_end = (end_line as usize).max(selection_start);
+
+    let mut blocks = Vec::new();
+    let mut old_idx = 0usize;
+    let mut new_idx = 0usize;
+    let mut block: Option<(usize, usize, usize, usize)> = None;
+
+    for change in diff::slice(&old_lines, &new_lines) {
+        match change {
+            diff::Result::Both(..) => {
+                if let Some(open) = block.take() {
+                    blocks.push((open.0, old_idx, open.2, new_idx));
+                }
+                old_idx += 1;
+                new_idx += 1;
+            }
+            diff::Result::Left(_) => {
+                block.get_or_insert((old_idx, 0, new_idx, 0));
+                old_idx += 1;
+            }
+            diff::Result::Right(_) => {
+                block.get_or_insert((old_idx, 0, new_idx, 0));
+                new_idx += 1;
+            }
+        }
+    }
+    if let Some(open) = block {
+        blocks.push((open.0, old_idx, open.2, new_idx));
+    }
+
+    let mut edits = Vec::new();
+    for (old_start, old_end, new_start, new_end) in blocks {
+        if old_end <= selection_start || old_start > selection_end {
+            continue;
+        }
+
+        let (replace_start, replace_end, new_slice_start, new_slice_end) =
+            if old_end - old_start == new_end - new_start {
+                let start = selection_start.max(old_start);
+                let end = (selection_end + 1).min(old_end);
+                (
+                    start,
+                    end,
+                    new_start + (start - old_start),
+                    new_start + (end - old_start),
+                )
+            } else {
+                (old_start, old_end, new_start, new_end)
+            };
+
+        if replace_start >= replace_end && new_slice_start >= new_slice_end {
+            continue;
+        }
+
+        edits.push(ByteEdit {
+            start: old_offsets[replace_start],
+            end: old_offsets[replace_end],
+            new_text: new_lines[new_slice_start..new_slice_end].concat(),
+        });
+    }
+
+    edits
+}
+
+fn line_byte_offsets(lines: &[&str]) -> Vec<usize> {
+    let mut offsets = Vec::with_capacity(lines.len() + 1);
+    let mut offset = 0usize;
+    for line in lines {
+        offsets.push(offset);
+        offset += line.len();
+    }
+    offsets.push(offset);
+    offsets
+}
+
+fn apply_byte_edits(text: &str, edits: &[ByteEdit]) -> String {
+    let mut sorted: Vec<&ByteEdit> = edits.iter().collect();
+    sorted.sort_by_key(|edit| edit.start);
+
+    let mut output = String::with_capacity(text.len());
+    let mut cursor = 0usize;
+    for edit in sorted {
+        if edit.start < cursor {
+            continue;
+        }
+        output.push_str(&text[cursor..edit.start]);
+        output.push_str(&edit.new_text);
+        cursor = edit.end;
+    }
+    output.push_str(&text[cursor..]);
+    output
+}
+
+fn position_at(text: &str, byte_offset: usize) -> Position {
+    let byte_offset = byte_offset.min(text.len());
+    let before = &text[..byte_offset];
+    let line = before.bytes().filter(|&byte| byte == b'\n').count() as u32;
+    let line_start = before.rfind('\n').map(|idx| idx + 1).unwrap_or(0);
+    let character = text[line_start..byte_offset].encode_utf16().count() as u32;
+    Position { line, character }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -903,6 +1088,61 @@ mod tests {
             assert_eq!(edits.len(), 1);
             assert_eq!(edits[0].new_text, EXPECTED);
         }
+    }
+
+    #[test]
+    fn advertises_range_formatting() {
+        let capabilities = server_initialize_result().capabilities;
+        assert!(capabilities.document_range_formatting_provider.is_some());
+    }
+
+    #[test]
+    fn range_formatting_only_touches_selected_lines() {
+        let root = TempRoot::new();
+        fs::write(
+            root.path.join(".sqruff"),
+            "[sqruff]\ndialect = ansi\nrules = all\n\
+             [sqruff:rules:capitalisation.keywords]\ncapitalisation_policy = lower\n",
+        )
+        .unwrap();
+        let path = root.path.join("range.sql");
+        let source = "select  1;\nselect  2;\n";
+        fs::write(&path, source).unwrap();
+        let uri = path_to_uri(&path);
+        let (mut lsp, _) = diagnostics_lsp(&root.path);
+        lsp.documents.insert(uri.clone(), source.to_string());
+
+        let response = lsp
+            .on_request(
+                1.into(),
+                RangeFormatting::METHOD,
+                serde_json::json!({
+                    "textDocument": { "uri": uri },
+                    "range": {
+                        "start": { "line": 1, "character": 0 },
+                        "end": { "line": 1, "character": 9 }
+                    },
+                    "options": { "tabSize": 4, "insertSpaces": true }
+                }),
+            )
+            .unwrap();
+
+        let edits: Vec<lsp_types::TextEdit> =
+            serde_json::from_value(response.response_result.unwrap()).unwrap();
+        assert!(!edits.is_empty(), "selected line should be reformatted");
+        for edit in &edits {
+            assert_eq!(edit.range.start.line, 1);
+            assert!(
+                edit.range.end.line == 1
+                    || (edit.range.end.line == 2 && edit.range.end.character == 0),
+                "edit must end at the end of the selected line"
+            );
+        }
+        assert_eq!(
+            lsp.documents.get(&uri).unwrap(),
+            "select  1;\nselect 2;\n",
+            "lines outside the selection must stay untouched"
+        );
     }
 
     #[test]

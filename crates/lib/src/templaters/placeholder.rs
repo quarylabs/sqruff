@@ -831,4 +831,41 @@ param_style = percent
 
         assert_eq!(result, "SELECT\n    a,\n    b\nFROM users\nWHERE a = %s\n");
     }
+
+    #[test]
+    /// Regression test for https://github.com/quarylabs/sqruff/issues/5341:
+    /// a `param_regex` containing `#` must match a whole multi-line `{# ... #}`
+    /// block, so non-ASCII text inside it never reaches the lexer.
+    fn test_templater_param_regex_with_hash_multiline_non_ascii() {
+        let config = FluffConfig::from_source(
+            r#"
+[sqruff]
+dialect = ansi
+templater = placeholder
+
+[sqruff:templater:placeholder]
+param_regex = \{#[\s\S]*?#\}
+"#,
+            None,
+        );
+        let sql = "{#\nä\n#}\nselect 1 as a\n";
+
+        let templater = PlaceholderTemplater {};
+        let results = templater.process(&[(sql, "test.sql")], &config, &None);
+        let templated_file = results.into_iter().next().unwrap().unwrap();
+        assert_eq!(templated_file.templated(), "1\nselect 1 as a\n");
+
+        let linter = Linter::new(config, None, None, false).unwrap();
+        let linted = linter.lint_string(sql, None, false).unwrap();
+        let lex_errors: Vec<_> = linted
+            .violations()
+            .iter()
+            .filter(|v| v.rule_code() == "LXR")
+            .map(|v| v.description.clone())
+            .collect();
+        assert!(
+            lex_errors.is_empty(),
+            "unexpected lex errors: {lex_errors:?}"
+        );
+    }
 }

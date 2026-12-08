@@ -2669,7 +2669,7 @@ pub fn raw_dialect() -> Dialect {
                     .config(|this| {
                         this.terminators = vec![
                             Ref::new("LimitClauseSegment").to_matchable(),
-                            Ref::new("FrameClauseUnitGrammar").to_matchable(),
+                            Ref::new("FrameClauseSegment").to_matchable(),
                         ]
                     })
                     .to_matchable(),

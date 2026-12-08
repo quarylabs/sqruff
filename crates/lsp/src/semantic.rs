@@ -9,6 +9,7 @@
 
 use lsp_types::{SemanticToken, SemanticTokenType, SemanticTokensLegend};
 use sqruff_lib::core::linter::core::Linter;
+use sqruff_lib::core::plpgsql::{BodyTokenKind, highlight_tokens};
 use sqruff_lib_core::dialects::syntax::SyntaxKind;
 use sqruff_lib_core::parser::segments::{ErasedSegment, Tables};
 
@@ -1515,9 +1516,6 @@ pub(crate) fn build_semantic_tokens(tree: &ErasedSegment, source: &str) -> Vec<S
     let mut tokens: Vec<RawToken> = Vec::new();
 
     for segment in tree.get_raw_segments() {
-        let Some(highlight) = classify(segment.get_type()) else {
-            continue;
-        };
         let Some(marker) = segment.get_position_marker() else {
             continue;
         };
@@ -1527,6 +1525,29 @@ pub(crate) fn build_semantic_tokens(tree: &ErasedSegment, source: &str) -> Vec<S
             continue;
         }
         let Some(text) = source.get(range.clone()) else {
+            continue;
+        };
+
+        // A dollar-quoted function body is a single quoted literal in the CST.
+        // Highlight the PL/pgSQL / SQL tokens inside it instead of colouring the
+        // whole body as one string.
+        if segment.get_type() == SyntaxKind::QuotedLiteral {
+            if let Some((body, tag_len)) = split_dollar_quoted(text) {
+                if looks_like_routine_body(body) {
+                    push_dollar_body_tokens(
+                        &line_index,
+                        range.start,
+                        tag_len,
+                        text,
+                        body,
+                        &mut tokens,
+                    );
+                    continue;
+                }
+            }
+        }
+
+        let Some(highlight) = classify(segment.get_type()) else {
             continue;
         };
         let token_type = highlight.token_type();
@@ -1569,6 +1590,126 @@ pub(crate) fn build_semantic_tokens(tree: &ErasedSegment, source: &str) -> Vec<S
     }
 
     data
+}
+
+/// Split a dollar-quoted literal into its body and the length of one delimiter.
+///
+/// Returns `None` for ordinary quoted strings and for malformed literals.
+fn split_dollar_quoted(text: &str) -> Option<(&str, usize)> {
+    let bytes = text.as_bytes();
+    if bytes.first() != Some(&b'$') {
+        return None;
+    }
+
+    let mut i = 1;
+    while i < bytes.len() && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_') {
+        i += 1;
+    }
+    if i >= bytes.len() || bytes[i] != b'$' {
+        return None;
+    }
+
+    let tag_len = i + 1;
+    if text.len() < tag_len * 2 || text[..tag_len] != text[text.len() - tag_len..] {
+        return None;
+    }
+
+    Some((&text[tag_len..text.len() - tag_len], tag_len))
+}
+
+/// Decide whether a dollar-quoted body looks like a routine body rather than a
+/// plain string literal, so we do not colour ordinary data as SQL.
+fn looks_like_routine_body(body: &str) -> bool {
+    const MARKERS: &[&str] = &[
+        "BEGIN",
+        "DECLARE",
+        "RETURN",
+        "PERFORM",
+        "RAISE",
+        "LOOP",
+        "EXCEPTION",
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "WITH",
+        "EXECUTE",
+        "CASE",
+    ];
+
+    body.split(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .filter(|word| !word.is_empty())
+        .take(64)
+        .any(|word| {
+            MARKERS
+                .iter()
+                .any(|marker| word.eq_ignore_ascii_case(marker))
+        })
+}
+
+fn push_dollar_body_tokens(
+    line_index: &LineIndex,
+    literal_start: usize,
+    tag_len: usize,
+    literal: &str,
+    body: &str,
+    tokens: &mut Vec<RawToken>,
+) {
+    let string_type = Highlight::String.token_type();
+
+    // Keep the `$tag$` delimiters coloured as strings.
+    if let Some(opening) = literal.get(..tag_len) {
+        line_index.split_lines(literal_start, opening, |line, start, length| {
+            tokens.push(RawToken {
+                line,
+                start,
+                length,
+                token_type: string_type,
+            });
+        });
+    }
+    let closing_start = literal_start + literal.len() - tag_len;
+    if let Some(closing) = literal.get(literal.len() - tag_len..) {
+        line_index.split_lines(closing_start, closing, |line, start, length| {
+            tokens.push(RawToken {
+                line,
+                start,
+                length,
+                token_type: string_type,
+            });
+        });
+    }
+
+    let body_start = literal_start + tag_len;
+    for token in highlight_tokens(body) {
+        let Some(piece) = body.get(token.start..token.end) else {
+            continue;
+        };
+        if piece.is_empty() {
+            continue;
+        }
+        let token_type = body_highlight(token.kind).token_type();
+        line_index.split_lines(body_start + token.start, piece, |line, start, length| {
+            tokens.push(RawToken {
+                line,
+                start,
+                length,
+                token_type,
+            });
+        });
+    }
+}
+
+fn body_highlight(kind: BodyTokenKind) -> Highlight {
+    match kind {
+        BodyTokenKind::Keyword => Highlight::Keyword,
+        BodyTokenKind::Type => Highlight::Type,
+        BodyTokenKind::Number => Highlight::Number,
+        BodyTokenKind::String => Highlight::String,
+        BodyTokenKind::Comment => Highlight::Comment,
+        BodyTokenKind::Operator => Highlight::Operator,
+        BodyTokenKind::Variable => Highlight::Variable,
+    }
 }
 
 /// A token before delta encoding: absolute line + UTF-16 start column + length.
@@ -1665,6 +1806,56 @@ mod tests {
 
     fn tokens(sql: &str) -> Vec<(u32, u32, u32, u32)> {
         decode(&semantic_tokens(&linter(), sql, None))
+    }
+
+    #[test]
+    fn highlights_plpgsql_body_inside_dollar_quotes() {
+        let src = "CREATE OR REPLACE FUNCTION f() RETURNS void LANGUAGE plpgsql AS $function$\nBEGIN\n  PERFORM 1;\n  IF NOT EXISTS (SELECT 1 FROM t) THEN\n    RAISE EXCEPTION 'x';\n  END IF;\nEND\n$function$;";
+        let config = FluffConfig::from_source("[sqruff]\ndialect = postgres\n", None);
+        let linter = Linter::new(config, None, None, false).unwrap();
+        let decoded = decode(&semantic_tokens(&linter, src, None));
+        let lines: Vec<&str> = src.lines().collect();
+        let text = |line: u32, start: u32, len: u32| -> String {
+            lines[line as usize][start as usize..(start + len) as usize].to_string()
+        };
+
+        let kw = Highlight::Keyword.token_type();
+        let string = Highlight::String.token_type();
+        let comment = Highlight::Comment.token_type();
+
+        let keyword_texts: Vec<String> = decoded
+            .iter()
+            .filter(|&&(_, _, _, ty)| ty == kw)
+            .map(|&(line, start, len, _)| text(line, start, len))
+            .collect();
+        for expected in [
+            "BEGIN", "PERFORM", "IF", "NOT", "EXISTS", "SELECT", "FROM", "THEN", "RAISE", "END",
+        ] {
+            assert!(
+                keyword_texts.iter().any(|word| word == expected),
+                "expected {expected} to be highlighted as a keyword, got {keyword_texts:?}"
+            );
+        }
+
+        // The body must no longer be one giant string token.
+        let body_strings: Vec<String> = decoded
+            .iter()
+            .filter(|&&(_, _, _, ty)| ty == string)
+            .map(|&(line, start, len, _)| text(line, start, len))
+            .filter(|token| token.contains("PERFORM") || token.contains("RAISE"))
+            .collect();
+        assert!(
+            body_strings.is_empty(),
+            "body lines still coloured as strings: {body_strings:?}"
+        );
+
+        // String literals inside the body keep their string colour.
+        assert!(
+            decoded
+                .iter()
+                .any(|&(line, start, len, ty)| { ty == string && text(line, start, len) == "'x'" })
+        );
+        assert!(decoded.iter().all(|&(_, _, _, ty)| ty != comment));
     }
 
     #[test]

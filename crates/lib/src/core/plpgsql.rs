@@ -1682,6 +1682,99 @@ fn normalize_inline_expr(raw: &str) -> String {
     out
 }
 
+// ---------------------------------------------------------------------------
+// Syntax highlighting support
+// ---------------------------------------------------------------------------
+
+/// Token classes emitted for a dollar-quoted body, for LSP semantic tokens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BodyTokenKind {
+    Keyword,
+    Type,
+    Number,
+    String,
+    Comment,
+    Operator,
+    Variable,
+}
+
+/// A classified byte range inside a dollar-quoted body.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BodyToken {
+    pub start: usize,
+    pub end: usize,
+    pub kind: BodyTokenKind,
+}
+
+/// Classify a PL/pgSQL / SQL function body for syntax highlighting.
+///
+/// The ranges are byte offsets into `body` (the text between the dollar-quote
+/// delimiters). Only words that are PL/pgSQL / SQL keywords or built-in type
+/// names are returned; other identifiers are left to the editor theme.
+pub fn highlight_tokens(body: &str) -> Vec<BodyToken> {
+    use std::collections::HashSet;
+    use std::sync::OnceLock;
+
+    static KEYWORDS: OnceLock<HashSet<&'static str>> = OnceLock::new();
+    static TYPES: OnceLock<HashSet<&'static str>> = OnceLock::new();
+
+    let keywords = KEYWORDS.get_or_init(|| PLPGSQL_KEYWORDS.split_whitespace().collect());
+    let types = TYPES.get_or_init(|| PLPGSQL_TYPES.split_whitespace().collect());
+
+    let mut tokens = Vec::new();
+    for tok in lex(body) {
+        let kind = match tok.kind {
+            TokKind::Word => {
+                let word = tok.text(body);
+                let upper = word.to_ascii_uppercase();
+                if keywords.contains(upper.as_str()) {
+                    BodyTokenKind::Keyword
+                } else if types.contains(upper.as_str()) {
+                    BodyTokenKind::Type
+                } else {
+                    continue;
+                }
+            }
+            TokKind::Number => BodyTokenKind::Number,
+            TokKind::SingleQuoted | TokKind::DollarQuoted { .. } => BodyTokenKind::String,
+            TokKind::DoubleQuoted => BodyTokenKind::Variable,
+            TokKind::LineComment | TokKind::BlockComment => BodyTokenKind::Comment,
+            TokKind::Operator => BodyTokenKind::Operator,
+            TokKind::Label => BodyTokenKind::Keyword,
+            TokKind::LParen
+            | TokKind::RParen
+            | TokKind::Semicolon
+            | TokKind::Comma
+            | TokKind::Newline
+            | TokKind::Whitespace => continue,
+        };
+        tokens.push(BodyToken {
+            start: tok.start,
+            end: tok.end,
+            kind,
+        });
+    }
+    tokens
+}
+
+const PLPGSQL_KEYWORDS: &str = "\
+ALL AND ANY ARRAY AS ASC ASSERT BEGIN BETWEEN BOTH BY CALL CASE CAST CHECK CLOSE COLLATE \
+COLUMN COMMIT CONSTRAINT CONTINUE CREATE CURSOR DEALLOCATE DECLARE DEFAULT DELETE DESC \
+DIAGNOSTICS DISTINCT DO ELSE ELSEIF ELSIF END ESCAPE EXCEPTION EXECUTE EXISTS EXIT EXPLAIN \
+FALSE FETCH FILTER FOR FOREACH FROM FULL FUNCTION GET GRANT GROUP HAVING IF ILIKE IMMEDIATE \
+IN INDEX INNER INSERT INTO IS JOIN LANGUAGE LATERAL LEFT LIKE LIMIT LOOP NATURAL NOT NOTICE \
+NOTHING NULL OFFSET ON OPEN OR ORDER OUTER OVER PARTITION PERFORM PRIMARY PROCEDURE QUERY \
+RAISE RECORD REFERENCES RETURN RETURNING RETURNS REVERSE REVOKE RIGHT ROLLBACK ROW ROWS \
+SAVEPOINT SELECT SET SHARE SIMILAR STACKED STRICT TABLE THEN TO TRANSACTION TRIGGER TRUE \
+TRUNCATE UNION UNIQUE UPDATE USING VALUES VIEW WHEN WHERE WHILE WITH WORK";
+
+const PLPGSQL_TYPES: &str = "\
+BIGINT BIGSERIAL BIT BOOLEAN BOX BYTEA CHAR CHARACTER CIDR CIRCLE DATE DECIMAL DOUBLE FLOAT \
+FLOAT4 FLOAT8 INET INT INT2 INT4 INT8 INTEGER INTERVAL JSON JSONB LINE LSEG MACADDR MONEY \
+NAME NUMERIC OID PATH PG_LSN POINT POLYGON PRECISION REAL REGCLASS REGPROC REGTYPE SERIAL \
+SMALLINT SMALLSERIAL TEXT TIME TIMESTAMP TIMESTAMPTZ TSQUERY TSVECTOR UUID VARBIT VARCHAR \
+VOID XML";
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1764,6 +1857,26 @@ SET work_mem TO '8MB' AS $function$
         assert!(pass1.contains("INTO n, sz"));
         assert!(pass1.contains("PERFORM pg_advisory_xact_lock(73124, 881);"));
         assert!(pass1.contains("RETURN QUERY SELECT"));
+    }
+
+    #[test]
+    fn highlights_body_keywords_types_and_literals() {
+        let body = "DECLARE\n  n integer := 1;\nBEGIN\n  -- note\n  IF EXISTS (SELECT 1 FROM t) THEN\n    RAISE EXCEPTION 'x';\n  END IF;\nEND";
+        let tokens = highlight_tokens(body);
+        let text = |token: &BodyToken| &body[token.start..token.end];
+        let kinds: Vec<(&str, BodyTokenKind)> = tokens
+            .iter()
+            .map(|token| (text(token), token.kind))
+            .collect();
+
+        assert!(kinds.contains(&("DECLARE", BodyTokenKind::Keyword)));
+        assert!(kinds.contains(&("integer", BodyTokenKind::Type)));
+        assert!(kinds.contains(&("1", BodyTokenKind::Number)));
+        assert!(kinds.contains(&("-- note", BodyTokenKind::Comment)));
+        assert!(kinds.contains(&("'x'", BodyTokenKind::String)));
+        assert!(kinds.contains(&("RAISE", BodyTokenKind::Keyword)));
+        // Plain identifiers are left to the editor theme.
+        assert!(!kinds.iter().any(|(word, _)| *word == "t"));
     }
 
     #[test]

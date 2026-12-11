@@ -173,6 +173,7 @@ impl RuleLT09 {
                 .iter_after_while(select_head, |seg| {
                     seg.is_type(SyntaxKind::Comment)
                         | seg.is_type(SyntaxKind::Whitespace)
+                        | seg.is_type(SyntaxKind::SelectClauseModifier)
                         | seg.is_meta()
                 })
                 .find(|seg| seg.is_type(SyntaxKind::Comment))

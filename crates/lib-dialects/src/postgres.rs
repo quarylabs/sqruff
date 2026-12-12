@@ -2740,8 +2740,21 @@ pub fn raw_dialect() -> Dialect {
                     Ref::new("NamedWindowSegment").optional().to_matchable(),
                     Ref::new("OrderByClauseSegment").optional().to_matchable(),
                     Ref::new("ForClauseSegment").optional().to_matchable(),
-                    Ref::new("LimitClauseSegment").optional().to_matchable(),
-                    Ref::new("OffsetClauseSegment").optional().to_matchable(),
+                    // PostgreSQL accepts LIMIT and OFFSET in either order.
+                    one_of(vec![
+                        Sequence::new(vec![
+                            Ref::new("LimitClauseSegment").to_matchable(),
+                            Ref::new("OffsetClauseSegment").optional().to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::new("OffsetClauseSegment").to_matchable(),
+                            Ref::new("LimitClauseSegment").optional().to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
                     Ref::new("FetchClauseSegment").optional().to_matchable(),
                     Ref::new("ForClauseSegment").optional().to_matchable(),
                 ]),

@@ -1,0 +1,51 @@
+file:
+- statement:
+  - tag_statement:
+    - keyword: SET
+    - keyword: TAG
+    - keyword: ON
+    - keyword: COLUMN
+    - column_reference:
+      - naked_identifier: catalog
+      - dot: .
+      - naked_identifier: schema
+      - dot: .
+      - naked_identifier: table
+      - dot: .
+      - naked_identifier: column
+    - quoted_identifier: '`pii`'
+    - comparison_operator:
+      - raw_comparison_operator: =
+    - quoted_identifier: '`address`'
+- statement_terminator: ;
+- statement:
+  - tag_statement:
+    - keyword: SET
+    - keyword: TAG
+    - keyword: ON
+    - keyword: COLUMN
+    - column_reference:
+      - naked_identifier: catalog
+      - dot: .
+      - naked_identifier: schema
+      - dot: .
+      - naked_identifier: table
+      - dot: .
+      - naked_identifier: column
+    - quoted_identifier: '`pii`'
+    - comparison_operator:
+      - raw_comparison_operator: =
+    - quoted_identifier: '`phone`'
+- statement_terminator: ;
+- statement:
+  - tag_statement:
+    - keyword: SET
+    - keyword: TAG
+    - keyword: ON
+    - keyword: COLUMN
+    - column_reference:
+      - naked_identifier: table
+      - dot: .
+      - naked_identifier: ssn
+    - naked_identifier: pii
+- statement_terminator: ;

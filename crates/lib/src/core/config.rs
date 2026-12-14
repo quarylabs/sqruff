@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
-use configparser::ini::Ini;
+use configparser::ini::{Ini, IniDefault};
 use hashbrown::HashMap;
 use sqruff_lib_core::dialects::Dialect;
 use sqruff_lib_core::dialects::init::{DialectKind, dialect_readout};
@@ -1329,7 +1329,12 @@ fn parse_ini_config_elems(
     config_path: Option<&Path>,
 ) -> Result<Vec<(Vec<String>, Value)>, SQLFluffUserError> {
     let mut buff = Vec::new();
-    let mut config = Ini::new();
+    // Match SQLFluff, whose Python `ConfigParser` has no inline comment
+    // prefixes: a `#` or `;` after a value is part of the value (e.g. in a
+    // `param_regex`), and only whole-line comments are skipped.
+    let mut defaults = IniDefault::default();
+    defaults.enable_inline_comments = false;
+    let mut config = Ini::new_from_defaults(defaults);
 
     config
         .read(content.to_owned())
@@ -1680,6 +1685,24 @@ mod tests {
         assert_eq!(
             config.get_section("templater")["dbt"]["project_dir"].as_string(),
             expected.to_str(),
+        );
+    }
+
+    /// Regression test for https://github.com/quarylabs/sqruff/issues/5341.
+    ///
+    /// SQLFluff reads config with Python's `ConfigParser`, whose default
+    /// `inline_comment_prefixes=None` disables inline comments, so a `#` inside
+    /// a value is kept. Sqruff must not truncate the value at the first `#`.
+    #[test]
+    fn test_hash_inside_value_is_not_an_inline_comment() {
+        let config = FluffConfig::from_source(
+            "[sqruff:templater:placeholder]\nparam_regex = \\{#[\\s\\S]*?#\\}\n",
+            None,
+        );
+
+        assert_eq!(
+            config.get("placeholder", "templater")["param_regex"].as_string(),
+            Some(r"\{#[\s\S]*?#\}"),
         );
     }
 

@@ -2503,6 +2503,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             Ref::new("TableReferenceSegment").to_matchable(),
             Bracketed::new(vec![
                 Delimited::new(vec![
+                    Ref::new("MaterializedViewExpectationConstraintSegment").to_matchable(),
                     Sequence::new(vec![
                         Ref::new("ColumnReferenceSegment").to_matchable(),
                         Ref::new("CommentClauseSegment").optional().to_matchable(),

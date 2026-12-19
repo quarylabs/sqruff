@@ -624,6 +624,29 @@ fn redshift_rejects_comma_before_select_exclude() {
 }
 
 #[test]
+fn sqlite_targetless_upsert_must_be_last() {
+    let dialect = kind_to_dialect(&DialectKind::Sqlite, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    // Only the last ON CONFLICT clause may omit its conflict target.
+    for source in ["VALUES (1, 2)", "SELECT 1, 2 WHERE true"] {
+        for clauses in [
+            "ON CONFLICT DO NOTHING ON CONFLICT (a) DO NOTHING",
+            "ON CONFLICT DO UPDATE SET b = excluded.b ON CONFLICT (a) DO NOTHING",
+            "ON CONFLICT (a) DO NOTHING ON CONFLICT DO NOTHING ON CONFLICT (b) DO NOTHING",
+        ] {
+            let sql = format!("INSERT INTO t1 (a, b) {source} {clauses};");
+            let (tokens, lex_errors) = lexer.lex(&tables, sql.as_str());
+            assert!(lex_errors.is_empty(), "{sql}");
+            let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+            assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+        }
+    }
+}
+
+#[test]
 fn mariadb_delete_history_rejects_delete_modifiers() {
     let dialect = kind_to_dialect(&DialectKind::Mariadb, None).unwrap();
     let tables = Tables::default();

@@ -5,7 +5,6 @@
 pub(crate) const RESERVED_KEYWORDS: &[&str] = &[
     "ABORT",
     "ADD",
-    "AFTER",
     "ALL",
     "ALTER",
     "ALWAYS",
@@ -15,7 +14,6 @@ pub(crate) const RESERVED_KEYWORDS: &[&str] = &[
     "ASC",
     "ATTACH",
     "AUTOINCREMENT",
-    "BEFORE",
     "BEGIN",
     "BETWEEN",
     "BY",
@@ -151,6 +149,8 @@ pub(crate) const RESERVED_KEYWORDS: &[&str] = &[
 
 pub(crate) const UNRESERVED_KEYWORDS: &[&str] = &[
     "ACTION",
+    "AFTER",
+    "BEFORE",
     "KEY",
     "INT",
     "INTEGER",

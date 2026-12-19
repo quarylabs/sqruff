@@ -1391,6 +1391,19 @@ pub fn raw_dialect() -> Dialect {
                     Ref::new("SingleIdentifierGrammar").to_matchable(),
                     Ref::new("ColonSegment").optional().to_matchable(),
                     Ref::new("DatatypeSegment").to_matchable(),
+                    // complexColType allows NOT NULL before the comment, the
+                    // same way colType does for a top-level column.
+                    Sequence::new(vec![
+                        Ref::keyword("NOT").to_matchable(),
+                        Ref::keyword("NULL").to_matchable(),
+                    ])
+                    .config(|config| config.optional())
+                    .to_matchable(),
+                    // ANSI leaves CollateGrammar as Nothing(), and sparksql
+                    // does not define it, so this slot is inert here.
+                    // Databricks does define it, and documents a per-field
+                    // COLLATE in exactly this position.
+                    Ref::new("CollateGrammar").optional().to_matchable(),
                     Ref::new("CommentGrammar").optional().to_matchable(),
                 ])
                 .to_matchable(),

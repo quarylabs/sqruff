@@ -989,7 +989,54 @@ pub fn raw_dialect() -> Dialect {
                 Sequence::new(vec![
                     Ref::keyword("ON").to_matchable(),
                     Ref::keyword("CONFLICT").to_matchable(),
-                    Ref::new("ConflictTargetSegment").optional().to_matchable(),
+                    Ref::new("ConflictTargetSegment").to_matchable(),
+                    Ref::keyword("DO").to_matchable(),
+                    one_of(vec![
+                        Ref::keyword("NOTHING").to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("UPDATE").to_matchable(),
+                            Ref::keyword("SET").to_matchable(),
+                            MetaSegment::indent().to_matchable(),
+                            Delimited::new(vec![
+                                Sequence::new(vec![
+                                    one_of(vec![
+                                        Ref::new("SingleIdentifierGrammar").to_matchable(),
+                                        Ref::new("BracketedColumnReferenceListGrammar")
+                                            .to_matchable(),
+                                    ])
+                                    .to_matchable(),
+                                    Ref::new("EqualsSegment").to_matchable(),
+                                    Ref::new("ExpressionSegment").to_matchable(),
+                                ])
+                                .to_matchable(),
+                            ])
+                            .to_matchable(),
+                            MetaSegment::dedent().to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("WHERE").to_matchable(),
+                                Ref::new("ExpressionSegment").to_matchable(),
+                            ])
+                            .config(|this| this.optional())
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            // An UPSERT clause without a conflict target, allowed only as the
+            // final clause. Mirrors UpsertClauseSegment but omits
+            // ConflictTargetSegment.
+            "TargetlessUpsertClauseSegment".into(),
+            NodeMatcher::new(SyntaxKind::UpsertClause, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("ON").to_matchable(),
+                    Ref::keyword("CONFLICT").to_matchable(),
                     Ref::keyword("DO").to_matchable(),
                     one_of(vec![
                         Ref::keyword("NOTHING").to_matchable(),
@@ -1063,7 +1110,11 @@ pub fn raw_dialect() -> Dialect {
                     one_of(vec![
                         Sequence::new(vec![
                             Ref::new("ValuesClauseSegment").to_matchable(),
-                            Ref::new("UpsertClauseSegment").optional().to_matchable(),
+                            AnyNumberOf::new(vec![Ref::new("UpsertClauseSegment").to_matchable()])
+                                .to_matchable(),
+                            Ref::new("TargetlessUpsertClauseSegment")
+                                .optional()
+                                .to_matchable(),
                         ])
                         .to_matchable(),
                         Sequence::new(vec![
@@ -1071,7 +1122,11 @@ pub fn raw_dialect() -> Dialect {
                                 Ref::new("SelectableGrammar").to_matchable(),
                             ])
                             .to_matchable(),
-                            Ref::new("UpsertClauseSegment").optional().to_matchable(),
+                            AnyNumberOf::new(vec![Ref::new("UpsertClauseSegment").to_matchable()])
+                                .to_matchable(),
+                            Ref::new("TargetlessUpsertClauseSegment")
+                                .optional()
+                                .to_matchable(),
                         ])
                         .to_matchable(),
                         Ref::new("DefaultValuesGrammar").to_matchable(),

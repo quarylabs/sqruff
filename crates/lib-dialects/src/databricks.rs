@@ -1773,6 +1773,21 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         ),
     ]);
 
+    // Databricks documents an optional MATERIALIZED keyword on DROP VIEW:
+    // https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-drop-view
+    databricks.replace_grammar(
+        "DropViewStatementSegment",
+        Sequence::new(vec![
+            Ref::keyword("DROP").to_matchable(),
+            Ref::keyword("MATERIALIZED").optional().to_matchable(),
+            Ref::keyword("VIEW").to_matchable(),
+            Ref::new("IfExistsGrammar").optional().to_matchable(),
+            Ref::new("TableReferenceSegment").to_matchable(),
+            Ref::new("DropBehaviorGrammar").optional().to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
     databricks.replace_grammar(
         "CollateGrammar",
         Sequence::new(vec![

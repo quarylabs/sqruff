@@ -632,6 +632,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | DescribeDetailStatement
         | GenerateManifestFileStatement
         | ConvertToDeltaStatement
+        | ExecuteImmediateStatement
         | RestoreDatabaseStatement
         | RestoreTableStatement
         | ConstraintStatement

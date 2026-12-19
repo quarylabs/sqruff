@@ -3812,6 +3812,7 @@ pub fn raw_dialect() -> Dialect {
                 Ref::new("DescribeDetailStatementSegment").to_matchable(),
                 Ref::new("GenerateManifestFileStatementSegment").to_matchable(),
                 Ref::new("ConvertToDeltaStatementSegment").to_matchable(),
+                Ref::new("ExecuteImmediateStatementSegment").to_matchable(),
                 Ref::new("RestoreTableStatementSegment").to_matchable(),
                 Ref::new("ConstraintStatementSegment").to_matchable(),
                 Ref::new("CreateWidgetStatementSegment").to_matchable(),
@@ -4385,6 +4386,61 @@ pub fn raw_dialect() -> Dialect {
                         Ref::new("TimestampAsOfGrammar").to_matchable(),
                         Ref::new("VersionAsOfGrammar").to_matchable(),
                     ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ExecuteImmediateStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ExecuteImmediateStatement, |_| {
+                // arg_expr [ AS ] [ alias ] -- the reference makes AS optional,
+                // and the alias only matters for named parameter markers.
+                let argument = Sequence::new(vec![
+                    Ref::new("BaseExpressionElementGrammar").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("AS").optional().to_matchable(),
+                        Ref::new("SingleIdentifierGrammar").to_matchable(),
+                    ])
+                    .config(|config| {
+                        config.optional();
+                    })
+                    .to_matchable(),
+                ]);
+                Sequence::new(vec![
+                    Ref::keyword("EXECUTE").to_matchable(),
+                    Ref::keyword("IMMEDIATE").to_matchable(),
+                    // sql_string is a constant expression, covering a literal or
+                    // a variable.
+                    Ref::new("ExpressionSegment").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("INTO").to_matchable(),
+                        // Spark parses these as multipart identifiers, so a
+                        // session variable may be qualified.
+                        Delimited::new(vec![Ref::new("ObjectReferenceSegment").to_matchable()])
+                            .config(|config| {
+                                config.terminators = vec![Ref::keyword("USING").to_matchable()];
+                            })
+                            .to_matchable(),
+                    ])
+                    .config(|config| {
+                        config.optional();
+                    })
+                    .to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("USING").to_matchable(),
+                        // The bracketed form is offered for compatibility with
+                        // other SQL dialects.
+                        optionally_bracketed(vec![
+                            Delimited::new(vec![argument.to_matchable()]).to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|config| {
+                        config.optional();
+                    })
                     .to_matchable(),
                 ])
                 .to_matchable()

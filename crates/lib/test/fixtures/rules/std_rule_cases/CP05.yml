@@ -286,3 +286,22 @@ test_fail_postgres_alter_type:
   configs:
     core:
       dialect: postgres
+
+test_pass_clickhouse_case_sensitive_types:
+  pass_str: |
+    CREATE TABLE t (
+        a String,
+        b UInt8,
+        c LowCardinality(String),
+        d Nullable(DateTime64(3))
+    ) ENGINE = MergeTree ORDER BY a;
+  configs:
+    core:
+      dialect: clickhouse
+
+test_pass_clickhouse_cast_case_sensitive_type:
+  pass_str: |
+    SELECT CAST(1 AS UInt8) AS x;
+  configs:
+    core:
+      dialect: clickhouse

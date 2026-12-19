@@ -1015,6 +1015,8 @@ Inconsistent capitalisation of datatypes.
 
 **Fixable:** Yes
 
+This rule is disabled for ClickHouse because its data type names are case-sensitive.
+
 **Anti-pattern**
 
 In this example, `int` and `unsigned` are in lower-case whereas `VARCHAR` is in upper-case.

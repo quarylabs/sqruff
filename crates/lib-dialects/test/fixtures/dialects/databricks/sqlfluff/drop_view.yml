@@ -1,0 +1,50 @@
+file:
+- statement:
+  - drop_view_statement:
+    - keyword: DROP
+    - keyword: MATERIALIZED
+    - keyword: VIEW
+    - table_reference:
+      - object_reference:
+        - naked_identifier: employeeview
+- statement_terminator: ;
+- statement:
+  - drop_view_statement:
+    - keyword: DROP
+    - keyword: MATERIALIZED
+    - keyword: VIEW
+    - keyword: IF
+    - keyword: EXISTS
+    - table_reference:
+      - object_reference:
+        - naked_identifier: employeeview
+- statement_terminator: ;
+- statement:
+  - drop_view_statement:
+    - keyword: DROP
+    - keyword: VIEW
+    - table_reference:
+      - object_reference:
+        - naked_identifier: employeeview
+- statement_terminator: ;
+- statement:
+  - drop_view_statement:
+    - keyword: DROP
+    - keyword: VIEW
+    - keyword: IF
+    - keyword: EXISTS
+    - table_reference:
+      - object_reference:
+        - naked_identifier: employeeview
+- statement_terminator: ;
+- statement:
+  - drop_view_statement:
+    - keyword: DROP
+    - keyword: MATERIALIZED
+    - keyword: VIEW
+    - table_reference:
+      - object_reference:
+        - naked_identifier: usersc
+        - dot: .
+        - naked_identifier: employeeview
+- statement_terminator: ;

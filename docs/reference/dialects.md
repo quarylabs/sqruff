@@ -1102,7 +1102,7 @@ Databricks SQL dialect for lakehouse analytics.
 ```
 
 <details>
-<summary>Segment types (311)</summary>
+<summary>Segment types (312)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -1219,6 +1219,7 @@ Databricks SQL dialect for lakehouse analytics.
 <li><code>end_hint</code></li>
 <li><code>end_of_file</code></li>
 <li><code>end_square_bracket</code></li>
+<li><code>execute_immediate_statement</code></li>
 <li><code>explain_statement</code></li>
 <li><code>expression</code></li>
 <li><code>fetch_clause</code></li>
@@ -6167,7 +6168,7 @@ Apache Spark SQL dialect for big data processing.
 ```
 
 <details>
-<summary>Segment types (281)</summary>
+<summary>Segment types (282)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -6271,6 +6272,7 @@ Apache Spark SQL dialect for big data processing.
 <li><code>end_hint</code></li>
 <li><code>end_of_file</code></li>
 <li><code>end_square_bracket</code></li>
+<li><code>execute_immediate_statement</code></li>
 <li><code>explain_statement</code></li>
 <li><code>expression</code></li>
 <li><code>fetch_clause</code></li>

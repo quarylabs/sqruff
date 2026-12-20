@@ -840,6 +840,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | CharacteristicStatement
         | CheckConstraintGrammar
         | CheckTableStatement
+        | CheckpointStatement
         | ChecksumTableStatement
         | CloseCursorStatement
         | ClusterbyClause

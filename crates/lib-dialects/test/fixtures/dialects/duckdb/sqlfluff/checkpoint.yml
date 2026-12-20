@@ -1,0 +1,37 @@
+file:
+- statement:
+  - checkpoint_statement:
+    - keyword: CHECKPOINT
+- statement_terminator: ;
+- statement:
+  - checkpoint_statement:
+    - keyword: CHECKPOINT
+    - naked_identifier: file_db
+- statement_terminator: ;
+- statement:
+  - checkpoint_statement:
+    - keyword: FORCE
+    - keyword: CHECKPOINT
+- statement_terminator: ;
+- statement:
+  - checkpoint_statement:
+    - keyword: FORCE
+    - keyword: CHECKPOINT
+    - naked_identifier: file_db
+- statement_terminator: ;
+- statement:
+  - checkpoint_statement:
+    - keyword: checkpoint
+    - quoted_identifier: '"file db"'
+- statement_terminator: ;
+- statement:
+  - checkpoint_statement:
+    - keyword: force
+    - keyword: checkpoint
+    - quoted_identifier: '"file.db"'
+- statement_terminator: ;
+- statement:
+  - checkpoint_statement:
+    - keyword: CHECKPOINT
+    - quoted_identifier: '"file""db"'
+- statement_terminator: ;

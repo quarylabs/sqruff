@@ -2507,70 +2507,126 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         .to_matchable(),
     );
 
+    // schema_binding: METRICS | SCHEMA { BINDING | COMPENSATION | [TYPE] EVOLUTION }
+    let schema_binding = one_of(vec![
+        Ref::keyword("METRICS").to_matchable(),
+        Sequence::new(vec![
+            Ref::keyword("SCHEMA").to_matchable(),
+            one_of(vec![
+                Ref::keyword("BINDING").to_matchable(),
+                Ref::keyword("COMPENSATION").to_matchable(),
+                Sequence::new(vec![
+                    Ref::keyword("TYPE").optional().to_matchable(),
+                    Ref::keyword("EVOLUTION").to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .to_matchable(),
+        ])
+        .to_matchable(),
+    ])
+    .to_matchable();
+
+    // with_clause: WITH { schema_binding | METRICS | ( ... ) }. The
+    // parenthesised list is the same production in brackets.
+    let with_clause = Sequence::new(vec![
+        Ref::keyword("WITH").to_matchable(),
+        one_of(vec![
+            schema_binding.clone(),
+            Bracketed::new(vec![
+                Delimited::new(vec![schema_binding.clone()]).to_matchable(),
+            ])
+            .to_matchable(),
+        ])
+        .to_matchable(),
+    ])
+    .to_matchable();
+
+    let view_clauses = AnyNumberOf::new(vec![
+        Ref::new("CommentClauseSegment").to_matchable(),
+        Sequence::new(vec![
+            Ref::keyword("DEFAULT").to_matchable(),
+            Ref::keyword("COLLATION").to_matchable(),
+            Ref::new("ObjectReferenceSegment").to_matchable(),
+        ])
+        .to_matchable(),
+        Ref::new("TablePropertiesGrammar").to_matchable(),
+        Sequence::new(vec![
+            Ref::keyword("LANGUAGE").to_matchable(),
+            Ref::keyword("YAML").to_matchable(),
+        ])
+        .to_matchable(),
+        with_clause,
+    ])
+    .to_matchable();
+
+    let column_list = Bracketed::new(vec![
+        Delimited::new(vec![
+            Sequence::new(vec![
+                Ref::new("ColumnReferenceSegment").to_matchable(),
+                Ref::new("CommentClauseSegment").optional().to_matchable(),
+            ])
+            .to_matchable(),
+            // Pipeline expectations, e.g.
+            // CONSTRAINT valid_a EXPECT (a IS NOT NULL)
+            Ref::new("ConstraintStatementSegment")
+                .optional()
+                .to_matchable(),
+        ])
+        .to_matchable(),
+    ])
+    .to_matchable();
+
     databricks.replace_grammar(
         "CreateViewStatementSegment",
-        Sequence::new(vec![
-            Ref::keyword("CREATE").to_matchable(),
-            Ref::new("OrReplaceGrammar").optional().to_matchable(),
-            Ref::new("TemporaryGrammar").optional().to_matchable(),
-            Ref::keyword("VIEW").to_matchable(),
-            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
-            Ref::new("TableReferenceSegment").to_matchable(),
-            Bracketed::new(vec![
-                Delimited::new(vec![
-                    Sequence::new(vec![
-                        Ref::new("ColumnReferenceSegment").to_matchable(),
-                        Ref::new("CommentClauseSegment").optional().to_matchable(),
-                    ])
+        one_of(vec![
+            // The query-backed or metric view.
+            Sequence::new(vec![
+                Ref::keyword("CREATE").to_matchable(),
+                Ref::new("OrReplaceGrammar").optional().to_matchable(),
+                Ref::new("TemporaryGrammar").optional().to_matchable(),
+                // A pipeline view declared against the legacy LIVE schema.
+                // STREAMING is bound to LIVE rather than being independently
+                // optional, because there is no `CREATE STREAMING VIEW`.
+                Sequence::new(vec![
+                    Ref::keyword("STREAMING").optional().to_matchable(),
+                    Ref::keyword("LIVE").to_matchable(),
+                ])
+                .config(|this| this.optional())
+                .to_matchable(),
+                Ref::keyword("VIEW").to_matchable(),
+                Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                Ref::new("TableReferenceSegment").to_matchable(),
+                Sequence::new(vec![column_list.clone()])
+                    .config(|this| this.optional())
                     .to_matchable(),
-                ])
-                .to_matchable(),
-            ])
-            .config(|this| this.optional())
-            .to_matchable(),
-            AnyNumberOf::new(vec![
-                Ref::new("CommentClauseSegment").to_matchable(),
-                Sequence::new(vec![
-                    Ref::keyword("DEFAULT").to_matchable(),
-                    Ref::keyword("COLLATION").to_matchable(),
-                    Ref::new("ObjectReferenceSegment").to_matchable(),
-                ])
-                .to_matchable(),
-                Ref::new("TablePropertiesGrammar").to_matchable(),
-                Sequence::new(vec![
-                    Ref::keyword("LANGUAGE").to_matchable(),
-                    Ref::keyword("YAML").to_matchable(),
-                ])
-                .to_matchable(),
-                Sequence::new(vec![
-                    Ref::keyword("WITH").to_matchable(),
-                    one_of(vec![
-                        Ref::keyword("METRICS").to_matchable(),
-                        Sequence::new(vec![
-                            Ref::keyword("SCHEMA").to_matchable(),
-                            one_of(vec![
-                                Ref::keyword("BINDING").to_matchable(),
-                                Ref::keyword("COMPENSATION").to_matchable(),
-                                Sequence::new(vec![
-                                    Ref::keyword("TYPE").optional().to_matchable(),
-                                    Ref::keyword("EVOLUTION").to_matchable(),
-                                ])
-                                .to_matchable(),
-                            ])
-                            .to_matchable(),
-                        ])
+                view_clauses,
+                Ref::keyword("AS").to_matchable(),
+                one_of(vec![
+                    optionally_bracketed(vec![Ref::new("SelectableGrammar").to_matchable()])
                         .to_matchable(),
-                    ])
-                    .to_matchable(),
+                    // YAML metric view definition: $$ yaml_string $$
+                    Ref::new("DollarQuotedUDFBody").to_matchable(),
                 ])
                 .to_matchable(),
             ])
             .to_matchable(),
-            Ref::keyword("AS").to_matchable(),
-            one_of(vec![
-                optionally_bracketed(vec![Ref::new("SelectableGrammar").to_matchable()])
+            // The temporary view backed by a data source. Unlike the query-backed
+            // production, TEMPORARY is not bracketed here and there is no AS, so
+            // `CREATE VIEW v USING csv` stays rejected.
+            Sequence::new(vec![
+                Ref::keyword("CREATE").to_matchable(),
+                Ref::new("OrReplaceGrammar").optional().to_matchable(),
+                Ref::new("TemporaryGrammar").to_matchable(),
+                Ref::keyword("VIEW").to_matchable(),
+                Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                Ref::new("TableReferenceSegment").to_matchable(),
+                Sequence::new(vec![column_list.clone()])
+                    .config(|this| this.optional())
                     .to_matchable(),
-                Ref::new("DollarQuotedUDFBody").to_matchable(),
+                Ref::keyword("USING").to_matchable(),
+                Ref::new("DataSourceFormatSegment").to_matchable(),
+                Ref::new("OptionsGrammar").optional().to_matchable(),
             ])
             .to_matchable(),
         ])

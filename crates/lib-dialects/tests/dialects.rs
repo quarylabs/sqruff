@@ -506,6 +506,48 @@ fn databricks_materialized_view_rejects_invalid_constraint_order() {
 }
 
 #[test]
+fn databricks_or_refresh_is_not_a_view_clause() {
+    // OR REFRESH belongs to streaming tables and materialized views, not to a
+    // plain CREATE VIEW, so these must not parse as a create_view_statement.
+    let dialect = kind_to_dialect(&DialectKind::Databricks, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    for sql in [
+        "CREATE OR REFRESH VIEW v AS SELECT 1;",
+        "CREATE OR REFRESH LIVE VIEW v AS SELECT 1;",
+        "CREATE OR REFRESH TEMPORARY STREAMING LIVE VIEW v AS SELECT 1;",
+    ] {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+    }
+}
+
+#[test]
+fn databricks_view_requires_bound_clauses() {
+    // `USING` needs a data source, the data-source production is only for a
+    // TEMPORARY view, and `WITH` needs a clause.
+    let dialect = kind_to_dialect(&DialectKind::Databricks, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    for sql in [
+        "CREATE TEMPORARY VIEW v USING;",
+        "CREATE VIEW v USING csv OPTIONS (path '/data');",
+        "CREATE VIEW v WITH AS SELECT a FROM t;",
+    ] {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+    }
+}
+
+#[test]
 fn teradata_rejects_duplicate_data_type_attributes() {
     let dialect = kind_to_dialect(&DialectKind::Teradata, None).unwrap();
     let tables = Tables::default();

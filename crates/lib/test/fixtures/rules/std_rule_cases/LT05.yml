@@ -1076,7 +1076,6 @@ test_fail_list_wrapping_fill_boolean:
       list_wrapping: fill
 
 test_fail_list_wrapping_fill_jinja_loop:
-  ignored: "jinja is not supported"
   # The loop lines stay as they are. The list after the loop is filled.
   fail_str: |
     select a
@@ -1097,12 +1096,12 @@ test_fail_list_wrapping_fill_jinja_loop:
         long_column_name3, long_column_name4
   configs:
     core:
+      templater: jinja
       max_line_length: 45
     indentation:
       list_wrapping: fill
 
 test_fail_list_wrapping_fill_jinja_loop_inline:
-  ignored: "jinja is not supported"
   # The loop and the list share a line. The loop body holds the only break
   # before long_column_name1, so that break is taken, as it is without fill.
   # The columns after the loop are filled.
@@ -1121,12 +1120,12 @@ test_fail_list_wrapping_fill_jinja_loop_inline:
         long_column_name2, long_column_name3
   configs:
     core:
+      templater: jinja
       max_line_length: 45
     indentation:
       list_wrapping: fill
 
 test_fail_list_wrapping_fill_jinja_if_else:
-  ignored: "jinja is not supported"
   # Both branches of the if block have the same length, so both rendered
   # variants take the same breaks. The first line of the list is 56
   # characters long.
@@ -1142,6 +1141,7 @@ test_fail_list_wrapping_fill_jinja_if_else:
         col_d, long_column_name1, long_column_name2
   configs:
     core:
+      templater: jinja
       max_line_length: 57
     indentation:
       list_wrapping: fill
@@ -1151,7 +1151,6 @@ test_fail_list_wrapping_fill_jinja_if_else:
           flag: true
 
 test_fail_list_wrapping_fill_jinja_macro:
-  ignored: "jinja is not supported"
   # Each macro call is measured by its length in the source, not by the
   # length of the column name it renders. The first line of the list is
   # exactly 45 characters long.
@@ -1173,12 +1172,12 @@ test_fail_list_wrapping_fill_jinja_macro:
         {{ col(4) }}, {{ col(5) }}, {{ col(6) }}
   configs:
     core:
+      templater: jinja
       max_line_length: 45
     indentation:
       list_wrapping: fill
 
 test_fail_list_wrapping_fill_jinja_macro_list:
-  ignored: "jinja is not supported"
   # One macro call renders three columns and their commas. The fill does
   # not break inside the macro call.
   fail_str: |
@@ -1199,12 +1198,12 @@ test_fail_list_wrapping_fill_jinja_macro_list:
         long_column_name2, long_column_name3
   configs:
     core:
+      templater: jinja
       max_line_length: 45
     indentation:
       list_wrapping: fill
 
 test_fail_list_wrapping_fill_jinja_source_length:
-  ignored: "jinja is not supported"
   # The variables render to short column names, but each line is measured
   # in the source. The last line is exactly 46 characters long.
   fail_str: |
@@ -1219,6 +1218,7 @@ test_fail_list_wrapping_fill_jinja_source_length:
         {{ second_column_variable }}, col_c, col_d
   configs:
     core:
+      templater: jinja
       max_line_length: 46
     indentation:
       list_wrapping: fill
@@ -1229,7 +1229,6 @@ test_fail_list_wrapping_fill_jinja_source_length:
           second_column_variable: col_b
 
 test_pass_list_wrapping_fill_jinja_source_length:
-  ignored: "jinja is not supported"
   # The rendered list is longer than the limit, but the source line is not.
   pass_str: |
     select a
@@ -1237,6 +1236,7 @@ test_pass_list_wrapping_fill_jinja_source_length:
     group by {{ c1 }}, {{ c2 }}, {{ c3 }}
   configs:
     core:
+      templater: jinja
       max_line_length: 45
     indentation:
       list_wrapping: fill
@@ -1248,9 +1248,9 @@ test_pass_list_wrapping_fill_jinja_source_length:
           c3: rendered_column_name_which_is_long_three
 
 test_fail_no_fix_list_wrapping_fill_jinja:
-  ignored: "jinja is not supported"
   # One template tag renders the whole list. LT05 does not break inside the
   # tag, so the line stays as it is.
+  expect_no_fix: true
   fail_str: |
     select a
     from tbl
@@ -1258,6 +1258,7 @@ test_fail_no_fix_list_wrapping_fill_jinja:
         {{ ['long_column_name1', 'long_column_name2', 'long_column_name3'] | join(', ') }}
   configs:
     core:
+      templater: jinja
       max_line_length: 45
     indentation:
       list_wrapping: fill

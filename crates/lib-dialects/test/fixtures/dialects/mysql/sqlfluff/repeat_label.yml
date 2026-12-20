@@ -14,9 +14,7 @@ file:
           - variable: '@a'
           - binary_operator: +
           - numeric_literal: '1'
-- statement_terminator: ;
-- statement:
-  - repeat_statement:
+    - statement_terminator: ;
     - keyword: until
     - expression:
       - variable: '@a'

@@ -298,6 +298,21 @@ pub fn raw_dialect() -> Dialect {
             .into(),
         ),
         (
+            "CheckpointStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::CheckpointStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("FORCE").optional().to_matchable(),
+                    Ref::keyword("CHECKPOINT").to_matchable(),
+                    Ref::new("SingleIdentifierGrammar")
+                        .optional()
+                        .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
             "InstallStatementSegment".into(),
             Sequence::new(vec![
                 Ref::keyword("FORCE").optional().to_matchable(),
@@ -857,6 +872,7 @@ pub fn raw_dialect() -> Dialect {
             r#"&&&|&<\||<<\||\|&>|\|>>|~=|<->|\|=\||<#>|<<->>|<<#>>"#,
             SyntaxKind::PostgisOperator,
         ),
+        Matcher::regex("double_quote", r#""([^"]|"")*""#, SyntaxKind::DoubleQuote),
     ]);
 
     duckdb_dialect.insert_lexer_matchers(
@@ -2103,6 +2119,7 @@ pub fn raw_dialect() -> Dialect {
                 Ref::new("SimplifiedUnpivotExpressionSegment").to_matchable(),
                 Ref::new("LoadStatementSegment").to_matchable(),
                 Ref::new("InstallStatementSegment").to_matchable(),
+                Ref::new("CheckpointStatementSegment").to_matchable(),
                 Ref::new("SummarizeStatementSegment").to_matchable(),
                 Ref::new("DescribeStatementSegment").to_matchable(),
             ]),

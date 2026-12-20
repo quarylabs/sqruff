@@ -839,6 +839,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | CharacteristicStatement
         | CheckConstraintGrammar
         | CheckTableStatement
+        | CheckpointStatement
         | ChecksumTableStatement
         | CloseCursorStatement
         | ClusterbyClause
@@ -854,6 +855,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | CommandCell
         | CompatibilityLevel
         | CompositeValueExpansion
+        | CompoundStatement
         | ComputedColumnDefinition
         | ConflictClause
         | ConnectionConstraintGrammar

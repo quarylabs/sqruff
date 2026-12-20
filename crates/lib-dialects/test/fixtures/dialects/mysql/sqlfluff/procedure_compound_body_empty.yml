@@ -1,0 +1,16 @@
+file:
+- statement:
+  - create_procedure_statement:
+    - keyword: CREATE
+    - keyword: PROCEDURE
+    - function_name:
+      - function_name_identifier: p4
+    - procedure_parameter_list:
+      - bracketed:
+        - start_bracket: (
+        - end_bracket: )
+    - function_definition:
+      - compound_statement:
+        - keyword: BEGIN
+        - keyword: END
+- statement_terminator: ;

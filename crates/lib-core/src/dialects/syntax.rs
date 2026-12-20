@@ -277,6 +277,7 @@ pub enum SyntaxKind {
     ComparisonOperator,
     CompatibilityLevel,
     CompositeValueExpansion,
+    CompoundStatement,
     CompoundTriggerStatement,
     CompressionType,
     ComputeStatsStatement,

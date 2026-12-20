@@ -7,7 +7,7 @@ file:
     - keyword: for
     - numeric_literal: '1051'
     - statement:
-      - transaction_statement:
+      - compound_statement:
         - keyword: begin
         - statement:
           - select_statement:
@@ -15,8 +15,6 @@ file:
               - keyword: select
               - select_clause_element:
                 - numeric_literal: '1'
-- statement_terminator: ;
-- statement:
-  - transaction_statement:
-    - keyword: end
+        - statement_terminator: ;
+        - keyword: end
 - statement_terminator: ;

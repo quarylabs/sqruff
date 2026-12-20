@@ -21,9 +21,7 @@ file:
     - characteristic_statement:
       - keyword: DETERMINISTIC
     - function_definition:
-      - transaction_statement:
+      - compound_statement:
         - keyword: BEGIN
-        - statement:
-          - transaction_statement:
-            - keyword: END
+        - keyword: END
 - statement_terminator: '~'

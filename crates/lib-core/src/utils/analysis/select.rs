@@ -102,28 +102,38 @@ fn get_struct_alias_refs(segment: &ErasedSegment) -> HashSet<u32> {
     struct_alias_ids
 }
 
-/// References inside `SELECT * EXCEPT (...)` name columns to remove from the
-/// wildcard expansion; they are not ordinary references needing qualification.
-fn get_select_except_refs(segment: &ErasedSegment) -> HashSet<u32> {
-    let mut except_ref_ids = HashSet::new();
+/// Names inside EXCEPT and unqualified names inside EXCLUDE identify output
+/// columns to omit. Qualified EXCLUDE names can still refer to table aliases.
+fn get_select_excluded_refs(segment: &ErasedSegment) -> HashSet<u32> {
+    let mut excluded_ref_ids = HashSet::new();
 
-    for except_clause in segment.recursive_crawl(
-        const { &SyntaxSet::single(SyntaxKind::SelectExceptClause) },
+    for exclusion_clause in segment.recursive_crawl(
+        const {
+            &SyntaxSet::new(&[
+                SyntaxKind::SelectExceptClause,
+                SyntaxKind::SelectExcludeClause,
+            ])
+        },
         true,
         const { &SyntaxSet::new(&[SyntaxKind::SelectStatement, SyntaxKind::MergeStatement]) },
         true,
     ) {
-        for reference in except_clause.recursive_crawl(
+        for reference in exclusion_clause.recursive_crawl(
             const { &SyntaxSet::new(&[SyntaxKind::ObjectReference, SyntaxKind::ColumnReference]) },
             true,
             const { &SyntaxSet::EMPTY },
             true,
         ) {
-            except_ref_ids.insert(reference.id());
+            if exclusion_clause.is_type(SyntaxKind::SelectExcludeClause)
+                && reference.reference().is_qualified()
+            {
+                continue;
+            }
+            excluded_ref_ids.insert(reference.id());
         }
     }
 
-    except_ref_ids
+    excluded_ref_ids
 }
 
 /// Hint arguments name tables or aliases for the planner, not columns needing
@@ -191,7 +201,7 @@ pub fn get_select_statement_info(
 
     let sc = segment.child(const { &SyntaxSet::new(&[SyntaxKind::SelectClause]) })?;
     let mut exclude_ref_ids = get_struct_alias_refs(&sc);
-    exclude_ref_ids.extend(get_select_except_refs(&sc));
+    exclude_ref_ids.extend(get_select_excluded_refs(&sc));
     exclude_ref_ids.extend(get_hint_refs(&sc));
     let mut reference_buffer = get_object_references_excluding(&sc, Some(&exclude_ref_ids), true);
     let mut table_reference_buffer = Vec::new();

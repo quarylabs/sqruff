@@ -1,0 +1,20 @@
+file:
+- statement:
+  - create_procedure_statement:
+    - keyword: CREATE
+    - keyword: PROCEDURE
+    - function_name:
+      - function_name_identifier: p2
+    - procedure_parameter_list:
+      - bracketed:
+        - start_bracket: (
+        - end_bracket: )
+    - function_definition:
+      - statement:
+        - set_statement:
+          - keyword: SET
+          - variable: '@v1'
+          - comparison_operator:
+            - raw_comparison_operator: =
+          - numeric_literal: '1'
+- statement_terminator: ;

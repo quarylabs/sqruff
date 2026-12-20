@@ -22,9 +22,7 @@ file:
             - naked_identifier: _cnt
           - binary_operator: +
           - numeric_literal: '1'
-- statement_terminator: ;
-- statement:
-  - while_statement:
+    - statement_terminator: ;
     - keyword: end
     - keyword: while
 - statement_terminator: ;

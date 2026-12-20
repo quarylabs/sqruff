@@ -23,7 +23,7 @@ file:
     - characteristic_statement:
       - keyword: DETERMINISTIC
     - function_definition:
-      - transaction_statement:
+      - compound_statement:
         - keyword: BEGIN
         - statement:
           - select_statement:
@@ -31,8 +31,6 @@ file:
               - keyword: SELECT
               - select_clause_element:
                 - numeric_literal: '1'
-- statement_terminator: ;
-- statement:
-  - transaction_statement:
-    - keyword: END
+        - statement_terminator: ;
+        - keyword: END
 - statement_terminator: '~'

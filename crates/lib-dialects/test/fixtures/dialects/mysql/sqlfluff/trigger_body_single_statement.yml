@@ -1,0 +1,25 @@
+file:
+- statement:
+  - create_trigger_statement:
+    - keyword: CREATE
+    - keyword: TRIGGER
+    - trigger_reference:
+      - naked_identifier: t3
+    - keyword: BEFORE
+    - keyword: INSERT
+    - keyword: ON
+    - table_reference:
+      - naked_identifier: t4
+    - keyword: FOR
+    - keyword: EACH
+    - keyword: ROW
+    - statement:
+      - set_statement:
+        - keyword: SET
+        - keyword: NEW
+        - dot: .
+        - variable: c1
+        - comparison_operator:
+          - raw_comparison_operator: =
+        - numeric_literal: '1'
+- statement_terminator: ;

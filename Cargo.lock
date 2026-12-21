@@ -898,9 +898,9 @@ dependencies = [
 
 [[package]]
 name = "hashbrown"
-version = "0.17.1"
+version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
+checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 dependencies = [
  "allocator-api2",
  "equivalent",
@@ -1092,7 +1092,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
 dependencies = [
  "equivalent",
- "hashbrown 0.17.1",
+ "hashbrown 0.17.2",
  "serde",
  "serde_core",
 ]
@@ -1282,7 +1282,7 @@ name = "lineage"
 version = "0.45.0"
 dependencies = [
  "append-only-vec",
- "hashbrown 0.17.1",
+ "hashbrown 0.17.2",
  "indexmap",
  "sqruff-lib-core",
  "sqruff-lib-dialects",
@@ -2009,7 +2009,7 @@ version = "0.45.0"
 dependencies = [
  "assert_cmd",
  "expect-test",
- "hashbrown 0.17.1",
+ "hashbrown 0.17.2",
  "pyo3",
  "sqruff-cli-lib",
  "sqruff-lib",
@@ -2030,7 +2030,7 @@ dependencies = [
  "fancy-regex",
  "getrandom 0.2.17",
  "glob",
- "hashbrown 0.17.1",
+ "hashbrown 0.17.2",
  "ignore",
  "indexmap",
  "itertools 0.15.0",
@@ -2061,7 +2061,7 @@ version = "0.45.0"
 dependencies = [
  "enum_dispatch",
  "fancy-regex",
- "hashbrown 0.17.1",
+ "hashbrown 0.17.2",
  "icu_casemap",
  "icu_locale_core",
  "indexmap",
@@ -2086,7 +2086,7 @@ dependencies = [
  "configparser",
  "expect-test",
  "glob",
- "hashbrown 0.17.1",
+ "hashbrown 0.17.2",
  "itertools 0.15.0",
  "rayon",
  "serde_yaml",
@@ -2099,7 +2099,7 @@ name = "sqruff-lsp"
 version = "0.45.0"
 dependencies = [
  "console_error_panic_hook",
- "hashbrown 0.17.1",
+ "hashbrown 0.17.2",
  "js-sys",
  "lsp-server",
  "lsp-types",
@@ -2114,7 +2114,7 @@ dependencies = [
 name = "sqruff-sqlinference"
 version = "0.45.0"
 dependencies = [
- "hashbrown 0.17.1",
+ "hashbrown 0.17.2",
  "sqruff-lib-core",
  "sqruff-lib-dialects",
 ]

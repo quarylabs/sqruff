@@ -65,23 +65,31 @@ pub fn raw_dialect() -> Dialect {
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "ASOF");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "COMPRESSION");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "COMPRESSION_LEVEL");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "DATEFORMAT");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "DELIM");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "GLOB");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "INSTALL");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "MACRO");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "MAP");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "NEW_LINE");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "NULLSTR");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "OVERWRITE");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "OVERWRITE_OR_IGNORE");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PARQUET_VERSION");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PARTITION_BY");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PERCENT");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "POSITIONAL");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PREFIX");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PROGRAM");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "RESERVOIR");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "ROW_GROUP_SIZE");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "ROW_GROUP_SIZE_BYTES");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "SAMPLE");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "SEMI");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "SEP");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "STRUCT");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "SUFFIX");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "TIMESTAMPFORMAT");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "VIRTUAL");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "WRITE_PARTITION_COLUMNS");
 
@@ -1913,6 +1921,51 @@ pub fn raw_dialect() -> Dialect {
                         Sequence::new(vec![
                             Ref::keyword("FORMAT").to_matchable(),
                             Ref::new("SingleIdentifierGrammar").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("HEADER").to_matchable(),
+                            one_of(vec![
+                                Ref::new("BooleanLiteralGrammar").to_matchable(),
+                                Ref::new("NumericLiteralSegment").to_matchable(),
+                                Ref::new("QuotedLiteralSegment").to_matchable(),
+                            ])
+                            .config(|this| this.optional())
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            one_of(vec![
+                                Ref::keyword("DATEFORMAT").to_matchable(),
+                                Ref::keyword("DELIMITER").to_matchable(),
+                                Ref::keyword("DELIM").to_matchable(),
+                                Ref::keyword("SEP").to_matchable(),
+                                Ref::keyword("NULL").to_matchable(),
+                                Ref::keyword("NULLSTR").to_matchable(),
+                                Ref::keyword("QUOTE").to_matchable(),
+                                Ref::keyword("ESCAPE").to_matchable(),
+                                Ref::keyword("NEW_LINE").to_matchable(),
+                                Ref::keyword("PREFIX").to_matchable(),
+                                Ref::keyword("SUFFIX").to_matchable(),
+                                Ref::keyword("TIMESTAMPFORMAT").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Ref::new("QuotedLiteralSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("FORCE_QUOTE").to_matchable(),
+                            one_of(vec![
+                                Bracketed::new(vec![
+                                    Delimited::new(vec![
+                                        Ref::new("ColumnReferenceSegment").to_matchable(),
+                                    ])
+                                    .to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Ref::new("StarSegment").to_matchable(),
+                            ])
+                            .to_matchable(),
                         ])
                         .to_matchable(),
                         Sequence::new(vec![

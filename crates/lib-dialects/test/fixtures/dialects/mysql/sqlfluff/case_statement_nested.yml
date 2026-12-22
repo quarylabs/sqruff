@@ -1,0 +1,87 @@
+file:
+- statement:
+  - create_procedure_statement:
+    - keyword: CREATE
+    - keyword: PROCEDURE
+    - function_name:
+      - function_name_identifier: p1
+    - procedure_parameter_list:
+      - bracketed:
+        - start_bracket: (
+        - parameter: i
+        - data_type:
+          - data_type_identifier: INT
+        - end_bracket: )
+    - function_definition:
+      - compound_statement:
+        - keyword: BEGIN
+        - statement_list:
+          - statement:
+            - case_statement:
+              - keyword: CASE
+              - expression:
+                - column_reference:
+                  - naked_identifier: i
+              - when_clause:
+                - keyword: WHEN
+                - expression:
+                  - numeric_literal: '1'
+                - keyword: THEN
+                - statement_list:
+                  - statement:
+                    - case_statement:
+                      - keyword: CASE
+                      - when_clause:
+                        - keyword: WHEN
+                        - expression:
+                          - column_reference:
+                            - naked_identifier: i
+                          - comparison_operator:
+                            - raw_comparison_operator: '>'
+                          - numeric_literal: '0'
+                        - keyword: THEN
+                        - statement_list:
+                          - statement:
+                            - set_statement:
+                              - keyword: SET
+                              - variable: '@a'
+                              - comparison_operator:
+                                - raw_comparison_operator: =
+                              - numeric_literal: '1'
+                          - statement_terminator: ;
+                      - keyword: END
+                      - keyword: CASE
+                  - statement_terminator: ;
+              - else_clause:
+                - keyword: ELSE
+                - statement_list:
+                  - statement:
+                    - set_statement:
+                      - keyword: SET
+                      - variable: '@a'
+                      - comparison_operator:
+                        - raw_comparison_operator: =
+                      - expression:
+                        - case_expression:
+                          - keyword: CASE
+                          - when_clause:
+                            - keyword: WHEN
+                            - expression:
+                              - column_reference:
+                                - naked_identifier: i
+                              - comparison_operator:
+                                - raw_comparison_operator: '>'
+                              - numeric_literal: '0'
+                            - keyword: THEN
+                            - expression:
+                              - numeric_literal: '1'
+                          - else_clause:
+                            - keyword: ELSE
+                            - expression:
+                              - numeric_literal: '2'
+                          - keyword: END
+                  - statement_terminator: ;
+              - keyword: END
+              - keyword: CASE
+          - statement_terminator: ;
+        - keyword: END

@@ -75,7 +75,7 @@ vertica = []
 [dependencies]
 sqruff-lib-core.workspace = true
 strum.workspace = true
-itertools = "0.15.0"
+itertools = "0.16.0"
 hashbrown.workspace = true
 serde_yaml = "0.9.34+deprecated"
 

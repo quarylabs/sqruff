@@ -9,14 +9,15 @@ def _inputs_impl(ctx):
         "sources": [file.path for file in ctx.files.srcs],
         "packages": dict(zip(ctx.attr.packages, [tree.path for tree in trees])),
     }))
+    cargo = ctx.toolchains["@rules_rust//cargo:toolchain_type"]
     rust = ctx.toolchains["@rules_rust//rust:toolchain_type"]
     args = ctx.actions.args()
-    args.add_all([specification, rust.cargo, rust.rustc, ctx.file.hack])
+    args.add_all([specification, cargo.cargo, rust.rustc, ctx.file.hack])
     ctx.actions.run(
         executable = ctx.executable._prepare,
         arguments = [args],
         inputs = ctx.files.srcs + [specification],
-        tools = [rust.all_files, ctx.file.hack],
+        tools = [cargo.all_files, rust.all_files, ctx.file.hack],
         outputs = trees,
         mnemonic = "CargoHackCoverage",
         progress_message = "Checking Cargo-hack matrix and preparing package sources",
@@ -34,7 +35,7 @@ _inputs = rule(
         "hack": attr.label(default = "@cargo_hack//:cargo-hack", allow_single_file = True),
         "_prepare": attr.label(default = "//:prepare_cargo_hack", executable = True, cfg = "exec"),
     },
-    toolchains = ["@rules_rust//rust:toolchain_type"],
+    toolchains = ["@rules_rust//cargo:toolchain_type", "@rules_rust//rust:toolchain_type"],
 )
 
 def cargo_hack_packages(name, packages, srcs):

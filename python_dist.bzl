@@ -8,6 +8,7 @@ load(":cargo_build.bzl", "CargoVendorInfo")
 def _python_dist_impl(ctx):
     wheels = ctx.actions.declare_directory(ctx.label.name + "/wheels")
     sdist = ctx.actions.declare_directory(ctx.label.name + "/sdist")
+    cargo = ctx.toolchains["@rules_rust//cargo:toolchain_type"]
     rust = ctx.toolchains["@rules_rust//rust:toolchain_type"]
     cc = find_cc_toolchain(ctx)
     features = cc_common.configure_features(ctx = ctx, cc_toolchain = cc)
@@ -17,8 +18,9 @@ def _python_dist_impl(ctx):
         "vendor": ctx.attr.vendor[CargoVendorInfo].vendor_dir.path,
         "tools_python": ctx.file.tools_python.path,
         "interpreters": [file.path for file in ctx.files.interpreters],
-        "cargo": rust.cargo.path,
+        "cargo": cargo.cargo.path,
         "rustc": rust.rustc.path,
+        "rust_sysroot": rust.sysroot,
         "cc": cc_common.get_tool_for_action(feature_configuration = features, action_name = ACTION_NAMES.c_compile),
         "cxx": cc_common.get_tool_for_action(feature_configuration = features, action_name = ACTION_NAMES.cpp_compile),
         "ar": cc_common.get_tool_for_action(feature_configuration = features, action_name = ACTION_NAMES.cpp_link_static_library),
@@ -33,7 +35,7 @@ def _python_dist_impl(ctx):
             ctx.file.tools_python,
             ctx.attr.vendor[CargoVendorInfo].vendor_dir,
         ],
-        tools = [rust.all_files, cc.all_files],
+        tools = [cargo.all_files, rust.all_files, cc.all_files],
         outputs = [wheels, sdist],
         mnemonic = "MaturinDist",
         progress_message = "Building release Python wheels and source distribution",
@@ -54,5 +56,9 @@ python_dist = rule(
         "_build": attr.label(default = "//:build_python_dist", executable = True, cfg = "exec"),
     },
     fragments = ["cpp"],
-    toolchains = ["@rules_rust//rust:toolchain_type", "@bazel_tools//tools/cpp:toolchain_type"],
+    toolchains = [
+        "@rules_rust//cargo:toolchain_type",
+        "@rules_rust//rust:toolchain_type",
+        "@bazel_tools//tools/cpp:toolchain_type",
+    ],
 )

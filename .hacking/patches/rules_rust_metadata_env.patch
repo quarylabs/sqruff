@@ -1,8 +1,31 @@
+--- a/rust/private/rust.bzl
++++ b/rust/private/rust.bzl
+@@ -474,8 +474,8 @@
+         rust_metadata = None
+         rustc_rmeta_output = None
+         if can_build_metadata(toolchain, ctx, crate_type):
+             rust_metadata = ctx.actions.declare_file(
+-                paths.replace_extension("lib" + crate_name, ".rmeta"),
++                "lib{}-{}.rmeta".format(crate_name, output_hash),
+                 sibling = output,
+             )
+             rustc_rmeta_output = generate_output_diagnostics(ctx, rust_metadata)
 --- a/rust/private/rustc.bzl
 +++ b/rust/private/rustc.bzl
-@@ -1449,4 +1449,5 @@
+@@ -2403,7 +2403,7 @@
+             toolchain = toolchain,
+             tool_file = toolchain.rustc,
+             cc_toolchain = cc_toolchain,
+-            emit = emit,
++            emit = [("metadata", build_metadata) if kind == "metadata" else kind for kind in emit],
+             feature_configuration = feature_configuration,
+             crate_info = crate_info,
+             dep_info = dep_info,
+@@ -2419,6 +2419,7 @@
              use_json_output = True,
              build_metadata = True,
 +            skip_expanding_rustc_env = skip_expanding_rustc_env,
              require_explicit_unstable_features = require_explicit_unstable_features,
+             allowed_unstable_rust_features = allowed_unstable_rust_features,
+             link_std_dylib = link_std_dylib,
          )

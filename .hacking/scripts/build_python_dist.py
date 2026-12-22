@@ -47,6 +47,7 @@ def build(specification):
             os.environ,
             CARGO=tools["cargo"],
             RUSTC=tools["rustc"],
+            CARGO_ENCODED_RUSTFLAGS=f"--sysroot={Path(specification['rust_sysroot']).resolve()}",
             CC=tools["cc"],
             CXX=tools["cxx"],
             AR=tools["ar"],

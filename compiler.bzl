@@ -95,14 +95,15 @@ def _workspace_compile_impl(ctx):
     sources = ctx.actions.declare_file(ctx.label.name + ".sources.json")
     ctx.actions.write(sources, json.encode([file.path for file in ctx.files.srcs]))
     marker = ctx.actions.declare_file(ctx.label.name + ".coverage.ok")
-    toolchain = ctx.toolchains["@rules_rust//rust:toolchain_type"]
+    cargo = ctx.toolchains["@rules_rust//cargo:toolchain_type"]
+    rust = ctx.toolchains["@rules_rust//rust:toolchain_type"]
     args = ctx.actions.args()
-    args.add_all([inventory, sources, marker, toolchain.cargo, toolchain.rustc])
+    args.add_all([inventory, sources, marker, cargo.cargo, rust.rustc])
     ctx.actions.run(
         executable = ctx.executable._guard,
         arguments = [args],
         inputs = ctx.files.srcs + [inventory, sources],
-        tools = [toolchain.all_files],
+        tools = [cargo.all_files, rust.all_files],
         outputs = [marker],
         mnemonic = "CargoTargetCoverage",
         progress_message = "Checking native compiler coverage against Cargo targets",
@@ -122,5 +123,5 @@ workspace_compile = rule(
             default = "@bazel_tools//tools/allowlists/function_transition_allowlist",
         ),
     },
-    toolchains = ["@rules_rust//rust:toolchain_type"],
+    toolchains = ["@rules_rust//cargo:toolchain_type", "@rules_rust//rust:toolchain_type"],
 )

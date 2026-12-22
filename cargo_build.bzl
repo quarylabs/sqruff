@@ -12,6 +12,7 @@ load("@rules_cc//cc:action_names.bzl", "ACTION_NAMES")
 load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
 load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 
+_CARGO_TOOLCHAIN_TYPE = "@rules_rust//cargo:toolchain_type"
 _RUST_TOOLCHAIN_TYPE = "@rules_rust//rust:toolchain_type"
 _RUSTFMT_TOOLCHAIN_TYPE = "@rules_rust//rust/rustfmt:toolchain_type"
 _CC_TOOLCHAIN_TYPE = "@bazel_tools//tools/cpp:toolchain_type"
@@ -22,8 +23,8 @@ def _cargo_vendor_impl(ctx):
     cargo_config = ctx.actions.declare_file(".cargo/config.toml")
 
     manifest_files = ctx.files.manifests
+    cargo_toolchain = ctx.toolchains[_CARGO_TOOLCHAIN_TYPE]
     rust_toolchain = ctx.toolchains[_RUST_TOOLCHAIN_TYPE]
-    toolchain_files = rust_toolchain.all_files.to_list()
 
     # Build list of source paths
     src_paths = " ".join([f.path for f in manifest_files])
@@ -85,7 +86,7 @@ replace-with = "vendored-sources"
 directory = "vendor"
 EOF
 """.format(
-        cargo_path = rust_toolchain.cargo.path,
+        cargo_path = cargo_toolchain.cargo.path,
         rustc_path = rust_toolchain.rustc.path,
         srcs = src_paths,
         vendor_out = vendor_dir.path,
@@ -96,7 +97,8 @@ EOF
     ctx.actions.write(script_file, script_content, is_executable = True)
 
     ctx.actions.run(
-        inputs = manifest_files + toolchain_files,
+        inputs = manifest_files,
+        tools = [cargo_toolchain.all_files, rust_toolchain.all_files],
         outputs = [vendor_dir, cargo_config],
         executable = script_file,
         mnemonic = "CargoVendor",
@@ -116,7 +118,7 @@ cargo_vendor = rule(
             doc = "Cargo.toml and Cargo.lock files",
         ),
     },
-    toolchains = [_RUST_TOOLCHAIN_TYPE],
+    toolchains = [_CARGO_TOOLCHAIN_TYPE, _RUST_TOOLCHAIN_TYPE],
 )
 
 # Provider to carry vendored dependencies
@@ -486,6 +488,7 @@ def _cargo_test_impl(ctx):
     so that PyO3/maturin-based tests can run fully sandboxed.
     """
     vendor_info = ctx.attr.vendor[CargoVendorInfo]
+    cargo_toolchain = ctx.toolchains[_CARGO_TOOLCHAIN_TYPE]
     rust_toolchain = ctx.toolchains[_RUST_TOOLCHAIN_TYPE]
     rustfmt_toolchain = ctx.toolchains[_RUSTFMT_TOOLCHAIN_TYPE]
     cc_toolchain = find_cc_toolchain(ctx)
@@ -495,6 +498,7 @@ def _cargo_test_impl(ctx):
     ar_path = cc_common.get_tool_for_action(feature_configuration = cc_features, action_name = ACTION_NAMES.cpp_link_static_library)
     toolchain_files = depset(
         transitive = [
+            cargo_toolchain.all_files,
             rust_toolchain.all_files,
             rustfmt_toolchain.all_files,
             cc_toolchain.all_files,
@@ -602,6 +606,8 @@ export PATH="$CC_BINDIR:$(dirname "$CARGO_BIN"):$PATH"
 export CARGO="$CARGO_BIN"
 export RUSTC="$RUSTC_BIN"
 export RUSTFMT="$RUSTFMT_BIN"
+# The compiler and standard library are assembled into a Bazel sysroot.
+export CARGO_ENCODED_RUSTFLAGS="--sysroot=$RUNFILES/_main/{rust_sysroot}"
 export CC="$CC_BIN"
 export CXX="$CXX_BIN"
 export AR="$AR_BIN"
@@ -641,9 +647,10 @@ export CARGO_TARGET_DIR="$WORK_DIR/target"
 """.format(
         vendor_dir = vendor_info.vendor_dir.short_path,
         cargo_config = vendor_info.cargo_config.short_path,
-        cargo_path = rust_toolchain.cargo.short_path,
+        cargo_path = cargo_toolchain.cargo.short_path,
         rustc_path = rust_toolchain.rustc.short_path,
         rustfmt_path = rustfmt_toolchain.rustfmt.short_path,
+        rust_sysroot = rust_toolchain.sysroot_short_path,
         cc_path = cc_path,
         cxx_path = cxx_path,
         ar_path = ar_path,
@@ -689,6 +696,7 @@ cargo_test = rule(
     attrs = _cargo_attrs,
     fragments = ["cpp"],
     toolchains = [
+        _CARGO_TOOLCHAIN_TYPE,
         _RUST_TOOLCHAIN_TYPE,
         _RUSTFMT_TOOLCHAIN_TYPE,
         _CC_TOOLCHAIN_TYPE,

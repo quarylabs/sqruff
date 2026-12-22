@@ -37,6 +37,7 @@ class PythonDistTest(unittest.TestCase):
                     "interpreters": [],
                     "cargo": sys.executable,
                     "rustc": sys.executable,
+                    "rust_sysroot": str(root / "sysroot"),
                     "cc": sys.executable,
                     "cxx": sys.executable,
                     "ar": sys.executable,

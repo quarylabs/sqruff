@@ -839,7 +839,7 @@ ClickHouse SQL dialect for real-time analytics.
 ```
 
 <details>
-<summary>Segment types (245)</summary>
+<summary>Segment types (249)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -883,6 +883,7 @@ ClickHouse SQL dialect for real-time analytics.
 <li><code>create_database_statement</code></li>
 <li><code>create_dictionary_statement</code></li>
 <li><code>create_function_statement</code></li>
+<li><code>create_hypothetical_projection_statement</code></li>
 <li><code>create_index_statement</code></li>
 <li><code>create_materialized_view_statement</code></li>
 <li><code>create_model_statement</code></li>
@@ -909,10 +910,12 @@ ClickHouse SQL dialect for real-time analytics.
 <li><code>dollar_quote</code></li>
 <li><code>dot</code></li>
 <li><code>double_quote</code></li>
+<li><code>drop_all_hypothetical_projections_statement</code></li>
 <li><code>drop_cast_statement</code></li>
 <li><code>drop_database_statement</code></li>
 <li><code>drop_dictionary_statement</code></li>
 <li><code>drop_function_statement</code></li>
+<li><code>drop_hypothetical_projection_statement</code></li>
 <li><code>drop_index_statement</code></li>
 <li><code>drop_model_statement</code></li>
 <li><code>drop_quota_statement</code></li>
@@ -1001,6 +1004,7 @@ ClickHouse SQL dialect for real-time analytics.
 <li><code>placeholder</code></li>
 <li><code>plus</code></li>
 <li><code>pre_where_clause</code></li>
+<li><code>projection_body</code></li>
 <li><code>projection_definition</code></li>
 <li><code>qualify_clause</code></li>
 <li><code>question</code></li>

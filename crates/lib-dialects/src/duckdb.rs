@@ -486,12 +486,7 @@ pub fn raw_dialect() -> Dialect {
                         Ref::new("EqualsSegment").to_matchable(),
                     ])
                     .to_matchable(),
-                    one_of(vec![
-                        Ref::new("LiteralGrammar").to_matchable(),
-                        Ref::new("NakedIdentifierSegment").to_matchable(),
-                        Ref::new("QuotedIdentifierSegment").to_matchable(),
-                    ])
-                    .to_matchable(),
+                    Ref::new("ExpressionSegment").to_matchable(),
                 ])
                 .to_matchable(),
                 Sequence::new(vec![

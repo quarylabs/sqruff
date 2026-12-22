@@ -1811,7 +1811,6 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>having_clause</code></li>
 <li><code>help_statement</code></li>
 <li><code>identifier_list</code></li>
-<li><code>if_statement_list</code></li>
 <li><code>if_then_statement</code></li>
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
@@ -1912,6 +1911,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>start_curly_bracket</code></li>
 <li><code>start_square_bracket</code></li>
 <li><code>statement</code></li>
+<li><code>statement_list</code></li>
 <li><code>statement_terminator</code></li>
 <li><code>struct_literal</code></li>
 <li><code>struct_type</code></li>
@@ -3876,7 +3876,6 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>having_clause</code></li>
 <li><code>help_statement</code></li>
 <li><code>identifier_list</code></li>
-<li><code>if_statement_list</code></li>
 <li><code>if_then_statement</code></li>
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
@@ -3977,6 +3976,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>start_curly_bracket</code></li>
 <li><code>start_square_bracket</code></li>
 <li><code>statement</code></li>
+<li><code>statement_list</code></li>
 <li><code>statement_terminator</code></li>
 <li><code>struct_literal</code></li>
 <li><code>struct_type</code></li>
@@ -4483,7 +4483,6 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>having_clause</code></li>
 <li><code>help_statement</code></li>
 <li><code>identifier_list</code></li>
-<li><code>if_statement_list</code></li>
 <li><code>if_then_statement</code></li>
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
@@ -4578,6 +4577,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>start_curly_bracket</code></li>
 <li><code>start_square_bracket</code></li>
 <li><code>statement</code></li>
+<li><code>statement_list</code></li>
 <li><code>statement_terminator</code></li>
 <li><code>struct_literal</code></li>
 <li><code>struct_type</code></li>
@@ -6818,7 +6818,6 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>having_clause</code></li>
 <li><code>help_statement</code></li>
 <li><code>identifier_list</code></li>
-<li><code>if_statement_list</code></li>
 <li><code>if_then_statement</code></li>
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
@@ -6925,6 +6924,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>start_curly_bracket</code></li>
 <li><code>start_square_bracket</code></li>
 <li><code>statement</code></li>
+<li><code>statement_list</code></li>
 <li><code>statement_terminator</code></li>
 <li><code>stop_routine_load_statement</code></li>
 <li><code>struct_literal</code></li>

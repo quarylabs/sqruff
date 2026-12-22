@@ -1026,8 +1026,8 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | IdentifierClauseSegment
         | IdentityGrammar
         | IfClause
-        | IfStatementList
         | IfThenStatement
+        | StatementList
         | IndexHintClause
         | IndexOption
         | IndexReference

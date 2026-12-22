@@ -20,31 +20,32 @@ file:
     - function_definition:
       - compound_statement:
         - keyword: BEGIN
-        - statement:
-          - declare_statement:
-            - keyword: DECLARE
-            - variable: v1
-            - data_type:
-              - data_type_identifier: INT
-        - statement_terminator: ;
-        - statement:
-          - set_statement:
-            - keyword: SET
-            - variable: v1
-            - comparison_operator:
-              - raw_comparison_operator: =
-            - expression:
-              - column_reference:
-                - naked_identifier: p1
-              - binary_operator: '*'
-              - numeric_literal: '2'
-        - statement_terminator: ;
-        - statement:
-          - return_statement:
-            - keyword: RETURN
-            - expression:
-              - column_reference:
-                - naked_identifier: v1
-        - statement_terminator: ;
+        - statement_list:
+          - statement:
+            - declare_statement:
+              - keyword: DECLARE
+              - variable: v1
+              - data_type:
+                - data_type_identifier: INT
+          - statement_terminator: ;
+          - statement:
+            - set_statement:
+              - keyword: SET
+              - variable: v1
+              - comparison_operator:
+                - raw_comparison_operator: =
+              - expression:
+                - column_reference:
+                  - naked_identifier: p1
+                - binary_operator: '*'
+                - numeric_literal: '2'
+          - statement_terminator: ;
+          - statement:
+            - return_statement:
+              - keyword: RETURN
+              - expression:
+                - column_reference:
+                  - naked_identifier: v1
+          - statement_terminator: ;
         - keyword: END
 - statement_terminator: ;

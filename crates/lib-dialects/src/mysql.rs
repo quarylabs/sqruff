@@ -2221,6 +2221,94 @@ pub fn raw_dialect() -> Dialect {
         .into(),
     )]);
 
+    // The branches of a CASE statement, shared by its simple and searched forms.
+    mysql.add([(
+        "CaseStatementBranchesGrammar".into(),
+        Sequence::new(vec![
+            MetaSegment::indent().to_matchable(),
+            AnyNumberOf::new(vec![
+                Ref::new("CaseStatementWhenClauseSegment").to_matchable(),
+            ])
+            .config(|this| this.min_times = 1)
+            .to_matchable(),
+            Ref::new("CaseStatementElseClauseSegment")
+                .optional()
+                .to_matchable(),
+            MetaSegment::dedent().to_matchable(),
+            Ref::keyword("END").to_matchable(),
+            Ref::keyword("CASE").to_matchable(),
+        ])
+        .to_matchable()
+        .into(),
+    )]);
+
+    // CaseStatementSegment - a `CASE ... END CASE` statement, the procedural
+    // form of `CASE`. Unlike the `CASE` expression, which ends with a plain
+    // `END` and evaluates to a value, each branch here holds statements. The
+    // simple form compares a case value with each `WHEN` value; the searched
+    // form tests each `WHEN` condition.
+    mysql.add([(
+        "CaseStatementSegment".into(),
+        NodeMatcher::new(SyntaxKind::CaseStatement, |_| {
+            one_of(vec![
+                // Searched form: CASE WHEN search_condition THEN ...
+                Sequence::new(vec![
+                    Ref::keyword("CASE").to_matchable(),
+                    Ref::new("CaseStatementBranchesGrammar").to_matchable(),
+                ])
+                .to_matchable(),
+                // Simple form: CASE case_value WHEN when_value THEN ...
+                Sequence::new(vec![
+                    Ref::keyword("CASE").to_matchable(),
+                    Ref::new("ExpressionSegment").to_matchable(),
+                    Ref::new("CaseStatementBranchesGrammar").to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .to_matchable()
+        })
+        .to_matchable()
+        .into(),
+    )]);
+
+    // CaseStatementWhenClauseSegment - a `WHEN ... THEN` branch of a `CASE`
+    // statement. Shares its type with the `CASE` expression's branch, so that a
+    // rule can treat both alike.
+    mysql.add([(
+        "CaseStatementWhenClauseSegment".into(),
+        NodeMatcher::new(SyntaxKind::WhenClause, |_| {
+            Sequence::new(vec![
+                Ref::keyword("WHEN").to_matchable(),
+                MetaSegment::implicit_indent().to_matchable(),
+                Ref::new("ExpressionSegment").to_matchable(),
+                MetaSegment::dedent().to_matchable(),
+                Ref::keyword("THEN").to_matchable(),
+                MetaSegment::indent().to_matchable(),
+                Ref::new("StatementListSegment").to_matchable(),
+                MetaSegment::dedent().to_matchable(),
+            ])
+            .to_matchable()
+        })
+        .to_matchable()
+        .into(),
+    )]);
+
+    // CaseStatementElseClauseSegment - the `ELSE` branch of a `CASE` statement.
+    mysql.add([(
+        "CaseStatementElseClauseSegment".into(),
+        NodeMatcher::new(SyntaxKind::ElseClause, |_| {
+            Sequence::new(vec![
+                Ref::keyword("ELSE").to_matchable(),
+                MetaSegment::indent().to_matchable(),
+                Ref::new("StatementListSegment").to_matchable(),
+                MetaSegment::dedent().to_matchable(),
+            ])
+            .to_matchable()
+        })
+        .to_matchable()
+        .into(),
+    )]);
+
     // SelectClauseModifierSegment.
     mysql.replace_grammar(
         "SelectClauseModifierSegment",
@@ -4691,6 +4779,7 @@ pub fn raw_dialect() -> Dialect {
                 Ref::new("SetAssignmentStatementSegment").to_matchable(),
                 Ref::new("SetDefaultRoleStatementSegment").to_matchable(),
                 Ref::new("IfExpressionStatement").to_matchable(),
+                Ref::new("CaseStatementSegment").to_matchable(),
                 Ref::new("WhileStatementSegment").to_matchable(),
                 Ref::new("LeaveStatementSegment").to_matchable(),
                 Ref::new("IterateStatementSegment").to_matchable(),

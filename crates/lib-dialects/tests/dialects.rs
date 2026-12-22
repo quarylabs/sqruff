@@ -982,6 +982,31 @@ fn oracle_merge_clauses_require_mandatory_subclauses() {
 }
 
 #[test]
+fn oracle_sqlplus_set_requires_integer_operands() {
+    let dialect = kind_to_dialect(&DialectKind::Oracle, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    for (sql, valid) in [
+        ("SET LONG 42", true),
+        ("SET LONG 10.5", false),
+        ("SET LONG", false),
+        ("SET PAGESIZE -1", false),
+    ] {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert_eq!(
+            check_no_unparsable_segments(&tree).is_empty(),
+            valid,
+            "unexpected parse result for {sql}",
+        );
+    }
+}
+
+#[test]
 fn trino_show_catalog_operands_are_single_identifiers() {
     let dialect = kind_to_dialect(&DialectKind::Trino, None).unwrap();
     let lexer = Lexer::from(&dialect);

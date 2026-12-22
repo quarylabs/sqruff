@@ -606,6 +606,34 @@ fn mysql_rejects_mariadb_alter_table_conditions() {
 }
 
 #[test]
+fn mysql_case_statement_rejects_invalid_syntax() {
+    let dialect = kind_to_dialect(&DialectKind::Mysql, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    // The simple form carries a case value, then compares it with each value;
+    // the searched form tests each condition. Both are rejected the same way.
+    for (head, a, b) in [("CASE @v", "1", "2"), ("CASE", "@v = 1", "@v = 2")] {
+        for body in [
+            // A branch must contain a statement, wherever it is.
+            format!("WHEN {a} THEN SET @x = 1; WHEN {b} THEN END CASE"),
+            format!("WHEN {a} THEN SET @x = 1; WHEN {b} THEN SET @x = 2; ELSE END CASE"),
+            // At least one WHEN is required.
+            "ELSE SET @x = 1; END CASE".to_string(),
+            // The statement ends with END CASE; a plain END ends the expression.
+            format!("WHEN {a} THEN SET @x = 1; WHEN {b} THEN SET @x = 2; END"),
+        ] {
+            let sql = format!("CREATE PROCEDURE p() BEGIN {head} {body}; END");
+            let (tokens, lex_errors) = lexer.lex(&tables, sql.as_str());
+            assert!(lex_errors.is_empty(), "{sql}");
+            let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+            assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+        }
+    }
+}
+
+#[test]
 fn redshift_rejects_postgres_foreign_tables() {
     let dialect = kind_to_dialect(&DialectKind::Redshift, None).unwrap();
     let tables = Tables::default();

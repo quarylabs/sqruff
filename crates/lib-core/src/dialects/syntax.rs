@@ -217,6 +217,7 @@ pub enum SyntaxKind {
     CallWithAnonymousProcedure,
     Caret,
     CaseExpression,
+    CaseStatement,
     CastExpression,
     CastingOperator,
     CatalogReference,

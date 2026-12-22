@@ -54,16 +54,29 @@ pub struct ParsedString {
 /// Maps byte offsets in the newline-normalised source back to the original input.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct NewlineMap {
+    /// Whether the input started with a UTF-8 byte order mark, which was removed.
+    bom: bool,
     /// Offsets, in the normalised text, of each `\n` that replaced a `\r\n`.
     collapsed_crlf: Vec<usize>,
 }
 
 impl NewlineMap {
     /// Normalise newlines to unix-style line endings, recording where `\r\n`
-    /// sequences were collapsed so offsets can later be mapped back.
+    /// sequences were collapsed so offsets can later be mapped back. A leading
+    /// UTF-8 byte order mark is not SQL, so it is removed and remembered.
     pub fn normalise(source: &str) -> (Cow<'_, str>, Self) {
+        let (bom, source) = match source.strip_prefix(Self::BOM) {
+            Some(rest) => (true, rest),
+            None => (false, source),
+        };
         if !source.contains('\r') {
-            return (Cow::Borrowed(source), Self::default());
+            return (
+                Cow::Borrowed(source),
+                Self {
+                    bom,
+                    ..Self::default()
+                },
+            );
         }
 
         let mut normalised = String::with_capacity(source.len());
@@ -81,12 +94,26 @@ impl NewlineMap {
         }
         normalised.push_str(rest);
 
-        (Cow::Owned(normalised), Self { collapsed_crlf })
+        (
+            Cow::Owned(normalised),
+            Self {
+                bom,
+                collapsed_crlf,
+            },
+        )
+    }
+
+    const BOM: char = '\u{feff}';
+
+    /// Whether the original input started with a UTF-8 byte order mark.
+    pub fn has_bom(&self) -> bool {
+        self.bom
     }
 
     /// Translate a byte offset in the normalised text to the original input.
     pub fn to_original_offset(&self, offset: usize) -> usize {
         offset
+            + if self.bom { Self::BOM.len_utf8() } else { 0 }
             + self
                 .collapsed_crlf
                 .partition_point(|&collapsed| collapsed < offset)
@@ -122,6 +149,21 @@ mod tests {
         // Ranges covering a collapsed newline cover the whole `\r\n`.
         assert_eq!(&source[map.to_original_range(6..7)], "\r\n");
         assert_eq!(&source[map.to_original_range(27..28)], "\r\n");
+    }
+
+    #[test]
+    fn newline_map_strips_and_maps_back_a_byte_order_mark() {
+        let source = "\u{feff}SELECT\r\n 1";
+        let (normalised, map) = NewlineMap::normalise(source);
+        assert_eq!(normalised, "SELECT\n 1");
+        assert!(map.has_bom());
+        assert_eq!(&source[map.to_original_range(0..6)], "SELECT");
+        assert_eq!(&source[map.to_original_range(6..7)], "\r\n");
+        assert_eq!(map.to_original_offset(normalised.len()), source.len());
+
+        let (normalised, map) = NewlineMap::normalise("\u{feff}SELECT 1");
+        assert!(matches!(normalised, Cow::Borrowed("SELECT 1")));
+        assert!(map.has_bom());
     }
 
     #[test]

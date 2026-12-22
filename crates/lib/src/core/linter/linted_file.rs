@@ -155,6 +155,7 @@ impl LintedFile {
     }
 
     pub fn fix_string(self) -> String {
+        let has_bom = self.newline_map.has_bom();
         // Patches were filtered and merged across rendered variants during linting.
         let filtered_source_patches = self.patches;
 
@@ -170,11 +171,18 @@ impl LintedFile {
             &self.templated_file.source_str,
         );
 
-        Self::build_up_fixed_source_string(
+        let fixed = Self::build_up_fixed_source_string(
             &slice_buff,
             &filtered_source_patches,
             &self.templated_file.source_str,
-        )
+        );
+
+        // The byte order mark was removed before parsing; write it back.
+        if has_bom {
+            format!("\u{feff}{fixed}")
+        } else {
+            fixed
+        }
     }
 
     pub(crate) fn generate_source_patches(

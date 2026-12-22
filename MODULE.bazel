@@ -26,10 +26,13 @@ archive_override(
     strip_prefix = "rules_playwright-0.6.0",
 )
 
-bazel_dep(name = "rules_python", version = "1.8.3")
+bazel_dep(name = "rules_python", version = "2.5.2")
 
 # Python toolchain for hermetic Python builds (required by pyo3)
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+# Keep the CPython build that shares libpython with the native PyO3 extension
+# on macOS. The 3.12.16 executable embeds a separate Python runtime.
+python.override(minor_mapping = {"3.12": "3.12.12"})
 python.toolchain(
     is_default = True,
     python_version = "3.12",

@@ -16,8 +16,8 @@ load("@aspect_bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
 load("@aspect_rules_js//js:defs.bzl", "js_library")
 load("@npm//:defs.bzl", "npm_link_all_packages")
 load("@npm//playground:@playwright/test/package_json.bzl", playwright_test_bin = "bin")
+load("@npm//playground:@typescript/native/package_json.bzl", tsc_bin = "bin")
 load("@npm//playground:eslint/package_json.bzl", eslint_bin = "bin")
-load("@npm//playground:typescript/package_json.bzl", tsc_bin = "bin")
 load("@npm//playground:vite/package_json.bzl", vite_bin = "bin")
 
 # Export package.json for the pnpm workspace data attribute
@@ -117,11 +117,11 @@ tsc_bin.tsc_test(
         ":node_modules/@types/lodash-es",
         ":node_modules/@types/react",
         ":node_modules/@types/react-dom",
+        ":node_modules/@typescript/native",
         ":node_modules/classnames",
         ":node_modules/fflate",
         ":node_modules/monaco-editor",
         ":node_modules/react-resizable-panels",
-        ":node_modules/typescript",
         ":wasm_pkg",
     ],
 )

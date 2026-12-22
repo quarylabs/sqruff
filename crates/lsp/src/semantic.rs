@@ -1236,6 +1236,8 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | OracleBatch
         | SqlplusSetStatement
         | SqlplusShowStatement
+        | SqlplusCharacter
+        | SqlplusText
         | OracleCommentStatement
         | OracleCreateProcedureStatement
         | OracleDropProcedureStatement

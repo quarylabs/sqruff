@@ -1691,7 +1691,9 @@ pub fn raw_dialect() -> Dialect {
                 Ref::keyword("DUPLICATE").to_matchable(),
                 Ref::keyword("KEY").to_matchable(),
                 Ref::keyword("UPDATE").to_matchable(),
+                MetaSegment::indent().to_matchable(),
                 Delimited::new(vec![Ref::new("SetClauseSegment").to_matchable()]).to_matchable(),
+                MetaSegment::dedent().to_matchable(),
             ])
             .to_matchable()
         })
@@ -1797,7 +1799,7 @@ pub fn raw_dialect() -> Dialect {
                         .to_matchable(),
                     ])
                     .to_matchable(),
-                    Ref::new("StatementSegment").to_matchable(),
+                    Ref::new("ProceduralBodyGrammar").to_matchable(),
                 ])
                 .to_matchable(),
                 // DECLARE condition
@@ -1923,15 +1925,30 @@ pub fn raw_dialect() -> Dialect {
         .into(),
     )]);
 
+    // ProceduralBodyGrammar - the body of a routine, trigger, event or handler:
+    // a `BEGIN ... END` block, which keeps `BEGIN` at the header's level and
+    // indents its own contents, or a single statement, indented under the
+    // header.
+    mysql.add([(
+        "ProceduralBodyGrammar".into(),
+        one_of(vec![
+            Ref::new("CompoundStatementSegment").to_matchable(),
+            Sequence::new(vec![
+                MetaSegment::indent().to_matchable(),
+                Ref::new("StatementSegment").to_matchable(),
+                MetaSegment::dedent().to_matchable(),
+            ])
+            .to_matchable(),
+        ])
+        .to_matchable()
+        .into(),
+    )]);
+
     // FunctionDefinitionGrammar (body of CREATE FUNCTION/PROCEDURE).
     mysql.add([(
         "FunctionDefinitionGrammar".into(),
         NodeMatcher::new(SyntaxKind::FunctionDefinition, |_| {
-            one_of(vec![
-                Ref::new("CompoundStatementSegment").to_matchable(),
-                Ref::new("StatementSegment").to_matchable(),
-            ])
-            .to_matchable()
+            Ref::new("ProceduralBodyGrammar").to_matchable()
         })
         .to_matchable()
         .into(),
@@ -1955,16 +1972,9 @@ pub fn raw_dialect() -> Dialect {
                 .config(|this| this.optional())
                 .to_matchable(),
                 Ref::keyword("BEGIN").to_matchable(),
-                AnyNumberOf::new(vec![
-                    Sequence::new(vec![
-                        Ref::new("StatementSegment")
-                            .exclude(Ref::keyword("END"))
-                            .to_matchable(),
-                        Ref::new("DelimiterGrammar").to_matchable(),
-                    ])
-                    .to_matchable(),
-                ])
-                .to_matchable(),
+                MetaSegment::indent().to_matchable(),
+                Ref::new("StatementListSegment").optional().to_matchable(),
+                MetaSegment::dedent().to_matchable(),
                 Ref::keyword("END").to_matchable(),
                 Ref::new("SingleIdentifierGrammar")
                     .optional()
@@ -2136,21 +2146,23 @@ pub fn raw_dialect() -> Dialect {
         .into(),
     )]);
 
-    // IfStatementListSegment - statements within an IF...END IF statement.
+    // StatementListSegment - the statements in a block, loop or IF branch.
+    //
+    // One or more statements, each followed by its delimiter. A block ends where
+    // the next word cannot start a statement (`END`, `UNTIL`, `ELSEIF`, `ELSE`);
+    // sqruff's `TransactionStatementSegment` can match a bare `END`, so these
+    // terminators are excluded explicitly.
     mysql.add([(
-        "IfStatementListSegment".into(),
-        NodeMatcher::new(SyntaxKind::IfStatementList, |_| {
+        "StatementListSegment".into(),
+        NodeMatcher::new(SyntaxKind::StatementList, |_| {
             AnyNumberOf::new(vec![
                 Sequence::new(vec![
                     Ref::new("StatementSegment")
                         .exclude(one_of(vec![
                             Ref::keyword("ELSEIF").to_matchable(),
                             Ref::keyword("ELSE").to_matchable(),
-                            Sequence::new(vec![
-                                Ref::keyword("END").to_matchable(),
-                                Ref::keyword("IF").to_matchable(),
-                            ])
-                            .to_matchable(),
+                            Ref::keyword("UNTIL").to_matchable(),
+                            Ref::keyword("END").to_matchable(),
                         ]))
                         .to_matchable(),
                     Ref::new("DelimiterGrammar").to_matchable(),
@@ -2170,18 +2182,23 @@ pub fn raw_dialect() -> Dialect {
         NodeMatcher::new(SyntaxKind::IfThenStatement, |_| {
             Sequence::new(vec![
                 Ref::keyword("IF").to_matchable(),
+                // Each condition takes an implicit indent, as a WHERE clause does.
+                MetaSegment::implicit_indent().to_matchable(),
                 Ref::new("ExpressionSegment").to_matchable(),
+                MetaSegment::dedent().to_matchable(),
                 Ref::keyword("THEN").to_matchable(),
                 MetaSegment::indent().to_matchable(),
-                Ref::new("IfStatementListSegment").to_matchable(),
+                Ref::new("StatementListSegment").to_matchable(),
                 MetaSegment::dedent().to_matchable(),
                 AnyNumberOf::new(vec![
                     Sequence::new(vec![
                         Ref::keyword("ELSEIF").to_matchable(),
+                        MetaSegment::implicit_indent().to_matchable(),
                         Ref::new("ExpressionSegment").to_matchable(),
+                        MetaSegment::dedent().to_matchable(),
                         Ref::keyword("THEN").to_matchable(),
                         MetaSegment::indent().to_matchable(),
-                        Ref::new("IfStatementListSegment").to_matchable(),
+                        Ref::new("StatementListSegment").to_matchable(),
                         MetaSegment::dedent().to_matchable(),
                     ])
                     .to_matchable(),
@@ -2190,7 +2207,7 @@ pub fn raw_dialect() -> Dialect {
                 Sequence::new(vec![
                     Ref::keyword("ELSE").to_matchable(),
                     MetaSegment::indent().to_matchable(),
-                    Ref::new("IfStatementListSegment").to_matchable(),
+                    Ref::new("StatementListSegment").to_matchable(),
                     MetaSegment::dedent().to_matchable(),
                 ])
                 .config(|this| this.optional())
@@ -2478,18 +2495,13 @@ pub fn raw_dialect() -> Dialect {
                 .config(|this| this.optional())
                 .to_matchable(),
                 Ref::keyword("WHILE").to_matchable(),
+                MetaSegment::implicit_indent().to_matchable(),
                 Ref::new("ExpressionSegment").to_matchable(),
+                MetaSegment::dedent().to_matchable(),
                 Ref::keyword("DO").to_matchable(),
-                AnyNumberOf::new(vec![
-                    Sequence::new(vec![
-                        Ref::new("StatementSegment")
-                            .exclude(Ref::keyword("END"))
-                            .to_matchable(),
-                        Ref::new("DelimiterGrammar").to_matchable(),
-                    ])
-                    .to_matchable(),
-                ])
-                .to_matchable(),
+                MetaSegment::indent().to_matchable(),
+                Ref::new("StatementListSegment").to_matchable(),
+                MetaSegment::dedent().to_matchable(),
                 Ref::keyword("END").to_matchable(),
                 Ref::keyword("WHILE").to_matchable(),
                 Ref::new("SingleIdentifierGrammar")
@@ -2609,16 +2621,9 @@ pub fn raw_dialect() -> Dialect {
                 .config(|this| this.optional())
                 .to_matchable(),
                 Ref::keyword("LOOP").to_matchable(),
-                AnyNumberOf::new(vec![
-                    Sequence::new(vec![
-                        Ref::new("StatementSegment")
-                            .exclude(Ref::keyword("END"))
-                            .to_matchable(),
-                        Ref::new("DelimiterGrammar").to_matchable(),
-                    ])
-                    .to_matchable(),
-                ])
-                .to_matchable(),
+                MetaSegment::indent().to_matchable(),
+                Ref::new("StatementListSegment").to_matchable(),
+                MetaSegment::dedent().to_matchable(),
                 Ref::keyword("END").to_matchable(),
                 Ref::keyword("LOOP").to_matchable(),
                 Ref::new("SingleIdentifierGrammar")
@@ -2716,21 +2721,13 @@ pub fn raw_dialect() -> Dialect {
                 .config(|this| this.optional())
                 .to_matchable(),
                 Ref::keyword("REPEAT").to_matchable(),
-                AnyNumberOf::new(vec![
-                    Sequence::new(vec![
-                        Ref::new("StatementSegment")
-                            .exclude(one_of(vec![
-                                Ref::keyword("UNTIL").to_matchable(),
-                                Ref::keyword("END").to_matchable(),
-                            ]))
-                            .to_matchable(),
-                        Ref::new("DelimiterGrammar").to_matchable(),
-                    ])
-                    .to_matchable(),
-                ])
-                .to_matchable(),
+                MetaSegment::indent().to_matchable(),
+                Ref::new("StatementListSegment").to_matchable(),
+                MetaSegment::dedent().to_matchable(),
                 Ref::keyword("UNTIL").to_matchable(),
+                MetaSegment::implicit_indent().to_matchable(),
                 Ref::new("ExpressionSegment").to_matchable(),
+                MetaSegment::dedent().to_matchable(),
                 Ref::keyword("END").to_matchable(),
                 Ref::keyword("REPEAT").to_matchable(),
                 Ref::new("SingleIdentifierGrammar")
@@ -3005,6 +3002,7 @@ pub fn raw_dialect() -> Dialect {
             Ref::keyword("ALTER").to_matchable(),
             Ref::keyword("TABLE").to_matchable(),
             Ref::new("TableReferenceSegment").to_matchable(),
+            MetaSegment::indent().to_matchable(),
             Delimited::new(vec![
                 one_of(vec![
                     // Table options
@@ -3262,6 +3260,7 @@ pub fn raw_dialect() -> Dialect {
             Ref::new("AlterTablePartitionActionGrammar")
                 .optional()
                 .to_matchable(),
+            MetaSegment::dedent().to_matchable(),
         ])
         .to_matchable(),
     );
@@ -3867,11 +3866,7 @@ pub fn raw_dialect() -> Dialect {
             ])
             .config(|this| this.optional())
             .to_matchable(),
-            one_of(vec![
-                Ref::new("CompoundStatementSegment").to_matchable(),
-                Ref::new("StatementSegment").to_matchable(),
-            ])
-            .to_matchable(),
+            Ref::new("ProceduralBodyGrammar").to_matchable(),
         ])
         .to_matchable(),
     );
@@ -4576,7 +4571,7 @@ pub fn raw_dialect() -> Dialect {
                 .to_matchable(),
                 Ref::new("CommentClauseSegment").optional().to_matchable(),
                 Ref::keyword("DO").to_matchable(),
-                Ref::new("StatementSegment").to_matchable(),
+                Ref::new("ProceduralBodyGrammar").to_matchable(),
             ])
             .to_matchable()
         })
@@ -4653,7 +4648,7 @@ pub fn raw_dialect() -> Dialect {
                 Ref::new("CommentClauseSegment").optional().to_matchable(),
                 Sequence::new(vec![
                     Ref::keyword("DO").to_matchable(),
-                    Ref::new("StatementSegment").to_matchable(),
+                    Ref::new("ProceduralBodyGrammar").to_matchable(),
                 ])
                 .config(|this| this.optional())
                 .to_matchable(),

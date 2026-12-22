@@ -116,9 +116,9 @@ file:
       - keyword: COMMENT
       - quoted_literal: '''Saves total number of sessions then clears the table each day'''
     - keyword: DO
-    - statement:
-      - compound_statement:
-        - keyword: BEGIN
+    - compound_statement:
+      - keyword: BEGIN
+      - statement_list:
         - statement:
           - insert_statement:
             - keyword: INSERT
@@ -173,7 +173,7 @@ file:
                       - dot: .
                       - naked_identifier: sessions
         - statement_terminator: ;
-        - keyword: END
+      - keyword: END
 - statement_terminator: ;
 - statement:
   - create_event_statement:

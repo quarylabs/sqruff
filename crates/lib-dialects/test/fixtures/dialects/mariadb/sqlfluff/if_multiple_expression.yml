@@ -40,7 +40,7 @@ file:
           - numeric_literal: '1'
         - end_bracket: )
     - keyword: then
-    - if_statement_list:
+    - statement_list:
       - statement:
         - set_statement:
           - keyword: set

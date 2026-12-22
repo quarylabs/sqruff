@@ -14,14 +14,15 @@ file:
         - naked_identifier: b1
         - colon: ':'
         - keyword: BEGIN
-        - statement:
-          - set_statement:
-            - keyword: SET
-            - variable: '@v1'
-            - comparison_operator:
-              - raw_comparison_operator: =
-            - numeric_literal: '1'
-        - statement_terminator: ;
+        - statement_list:
+          - statement:
+            - set_statement:
+              - keyword: SET
+              - variable: '@v1'
+              - comparison_operator:
+                - raw_comparison_operator: =
+              - numeric_literal: '1'
+          - statement_terminator: ;
         - keyword: END
         - naked_identifier: b1
 - statement_terminator: ;

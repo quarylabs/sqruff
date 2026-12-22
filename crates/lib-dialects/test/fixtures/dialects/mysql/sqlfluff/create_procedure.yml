@@ -15,12 +15,13 @@ file:
     - function_definition:
       - compound_statement:
         - keyword: BEGIN
-        - statement:
-          - select_statement:
-            - select_clause:
-              - keyword: SELECT
-              - select_clause_element:
-                - numeric_literal: '1'
-        - statement_terminator: ;
+        - statement_list:
+          - statement:
+            - select_statement:
+              - select_clause:
+                - keyword: SELECT
+                - select_clause_element:
+                  - numeric_literal: '1'
+          - statement_terminator: ;
         - keyword: END
 - statement_terminator: ;

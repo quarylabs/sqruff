@@ -11,8 +11,8 @@ bazel_dep(name = "aspect_bazel_lib", version = "2.22.5")
 tools = use_extension("//:tools.bzl", "tools")
 use_repo(tools, "cargo_hack", "cargo_machete", "keep_sorted", "ratchet", "uv")
 
-bazel_dep(name = "aspect_rules_js", version = "3.2.2")
-bazel_dep(name = "rules_nodejs", version = "6.7.6")
+bazel_dep(name = "aspect_rules_js", version = "3.6.1")
+bazel_dep(name = "rules_nodejs", version = "6.7.7")
 bazel_dep(name = "rules_playwright", version = "0.6.0")
 
 # rules_playwright 0.6.0 hasn't been published to BCR yet (the upstream publish

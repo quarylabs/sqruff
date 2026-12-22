@@ -51,7 +51,7 @@ sqruff-lib-dialects.workspace = true
 
 fancy-regex = "0.21.0"
 glob = "0.3"
-itertools = "0.15.0"
+itertools = "0.16.0"
 regex = "1"
 walkdir = "3.0.0"
 enum_dispatch = "0.3.13"

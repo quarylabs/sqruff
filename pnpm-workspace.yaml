@@ -5,9 +5,11 @@ packages:
 catalog:
   '@eslint/js': ^10.0.1
   '@playwright/test': 1.65.1
+  '@typescript/native': npm:typescript@^7.1.2
   eslint: ^10.16.0
-  typescript: ^6.0.3
-  typescript-eslint: ^8.74.0
+  # ESLint still needs the TypeScript 6 API. The native package provides tsc.
+  typescript: npm:@typescript/typescript6@^6.0.2
+  typescript-eslint: ^8.76.0
 
 overrides:
   # Keep the overrides scoped to versions whose parents still resolve affected releases.

@@ -1675,7 +1675,7 @@ Apache Doris SQL dialect, based on MySQL.
 ```
 
 <details>
-<summary>Segment types (276)</summary>
+<summary>Segment types (277)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -1711,6 +1711,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
@@ -3743,7 +3744,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 ```
 
 <details>
-<summary>Segment types (277)</summary>
+<summary>Segment types (278)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -3780,6 +3781,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
@@ -4349,7 +4351,7 @@ MySQL SQL dialect for the popular open-source database.
 ```
 
 <details>
-<summary>Segment types (269)</summary>
+<summary>Segment types (270)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -4385,6 +4387,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
@@ -6680,7 +6683,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 ```
 
 <details>
-<summary>Segment types (285)</summary>
+<summary>Segment types (286)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -6716,6 +6719,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>

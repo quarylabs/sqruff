@@ -192,8 +192,7 @@ file:
       - column_reference:
         - naked_identifier: column1
       - comma: ','
-      - column_reference:
-        - variable: '@var1'
+      - variable: '@var1'
       - end_bracket: )
     - keyword: SET
     - column_reference:
@@ -244,14 +243,12 @@ file:
       - column_reference:
         - naked_identifier: column1
       - comma: ','
-      - column_reference:
-        - variable: '@dummy'
+      - variable: '@dummy'
       - comma: ','
       - column_reference:
         - naked_identifier: column2
       - comma: ','
-      - column_reference:
-        - variable: '@dummy'
+      - variable: '@dummy'
       - comma: ','
       - column_reference:
         - naked_identifier: column3

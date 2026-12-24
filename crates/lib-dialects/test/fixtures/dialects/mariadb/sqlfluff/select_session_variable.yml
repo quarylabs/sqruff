@@ -4,6 +4,6 @@ file:
     - select_clause:
       - keyword: select
       - select_clause_element:
-        - column_reference:
+        - expression:
           - variable: '@test2'
 - statement_terminator: ;

@@ -606,6 +606,80 @@ fn mysql_rejects_mariadb_alter_table_conditions() {
 }
 
 #[test]
+fn mysql_routine_header_rejects_invalid_syntax() {
+    let dialect = kind_to_dialect(&DialectKind::Mysql, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    for sql in [
+        // In MySQL only procedure parameters take a direction; MariaDB also
+        // allows one on function parameters.
+        "CREATE FUNCTION f(IN a INT) RETURNS INT RETURN a",
+        "CREATE FUNCTION f(OUT a INT) RETURNS INT RETURN 1",
+        "CREATE FUNCTION f(INOUT a INT) RETURNS INT RETURN a",
+        // A characteristic counts only when complete: READS SQL needs DATA,
+        // SQL SECURITY needs DEFINER or INVOKER, NOT needs DETERMINISTIC.
+        "CREATE FUNCTION f() RETURNS INT READS SQL RETURN 1",
+        "CREATE FUNCTION f() RETURNS INT SQL SECURITY OWNER RETURN 1",
+        "CREATE PROCEDURE p() NOT SELECT 1",
+        // A character set is a name, not a variable.
+        "CREATE FUNCTION f() RETURNS VARCHAR(10) CHARACTER SET @cs RETURN 'x'",
+        // A parameter needs a name as well as a type.
+        "CREATE PROCEDURE p(INT) SELECT 1",
+        "CREATE FUNCTION f(INT) RETURNS INT RETURN 1",
+        // The brackets are required even when there are no parameters.
+        "CREATE PROCEDURE p SELECT 1",
+        "CREATE FUNCTION f RETURNS INT RETURN 1",
+        // The header order is fixed: CREATE [DEFINER = user]
+        // {FUNCTION | PROCEDURE} [IF NOT EXISTS] name (params)
+        // [RETURNS type] [characteristics].
+        "CREATE FUNCTION f() DETERMINISTIC RETURNS INT RETURN 1",
+        "CREATE FUNCTION DEFINER = CURRENT_USER f() RETURNS INT RETURN 1",
+        "CREATE IF NOT EXISTS FUNCTION f() RETURNS INT RETURN 1",
+        // OR REPLACE, parameter defaults, AGGREGATE and CURRENT_ROLE() are
+        // MariaDB-only.
+        "CREATE OR REPLACE FUNCTION f() RETURNS INT RETURN 1",
+        "CREATE FUNCTION f(a INT DEFAULT 1) RETURNS INT RETURN a",
+        "CREATE AGGREGATE FUNCTION f(x INT) RETURNS INT RETURN x",
+        "CREATE DEFINER = CURRENT_ROLE() PROCEDURE p() SELECT 1",
+    ] {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+    }
+}
+
+#[test]
+fn mysql_family_user_variable_is_not_a_name() {
+    // Labels, collations, character sets and cursor names are names on the
+    // server; a user variable is a syntax error in each place.
+    for dialect_kind in [DialectKind::Mysql, DialectKind::Mariadb] {
+        let dialect = kind_to_dialect(&dialect_kind, None).unwrap();
+        let tables = Tables::default();
+        let lexer = Lexer::from(&dialect);
+        let parser = Parser::from(&dialect);
+
+        for sql in [
+            "CREATE PROCEDURE p() @lbl: BEGIN END",
+            "CREATE FUNCTION f() RETURNS VARCHAR(10) COLLATE @c RETURN 'x'",
+            "CREATE TABLE t (a TEXT CHARACTER SET @cs)",
+            "CREATE TABLE t (a TEXT COLLATE @c)",
+            "CREATE PROCEDURE p() BEGIN DECLARE c CURSOR FOR SELECT 1; OPEN @c; END",
+        ] {
+            let (tokens, lex_errors) = lexer.lex(&tables, sql);
+            assert!(lex_errors.is_empty(), "{dialect_kind:?}: {sql}");
+            let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+            assert!(
+                !check_no_unparsable_segments(&tree).is_empty(),
+                "{dialect_kind:?}: {sql}"
+            );
+        }
+    }
+}
+
+#[test]
 fn mysql_case_statement_rejects_invalid_syntax() {
     let dialect = kind_to_dialect(&DialectKind::Mysql, None).unwrap();
     let tables = Tables::default();

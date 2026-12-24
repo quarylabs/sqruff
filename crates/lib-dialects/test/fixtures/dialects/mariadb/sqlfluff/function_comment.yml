@@ -15,10 +15,10 @@ file:
     - keyword: RETURNS
     - data_type:
       - data_type_identifier: longtext
-    - comment_clause:
-      - keyword: COMMENT
-      - quoted_literal: '''this is a comment'''
     - characteristic_statement:
+      - comment_clause:
+        - keyword: COMMENT
+        - quoted_literal: '''this is a comment'''
       - keyword: DETERMINISTIC
     - function_definition:
       - compound_statement:

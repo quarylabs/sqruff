@@ -139,20 +139,18 @@ FROM foo
                                 .is_some_and(|other| other.source_position() == comma_pos)
                     })
                 });
-                let fixes = if shared_source {
-                    Vec::new()
-                } else {
-                    vec![LintFix::delete(last_content.clone())]
-                };
-
-                return vec![LintResult::new(
-                    Some(last_content),
-                    fixes,
+                let mut result = LintResult::new(
+                    Some(last_content.clone()),
+                    vec![LintFix::delete(last_content)],
                     "Trailing comma in select statement forbidden"
                         .to_owned()
                         .into(),
                     None,
-                )];
+                );
+                if shared_source {
+                    result.discard_unsafe_fixes();
+                }
+                return vec![result];
             }
         } else if comma_policy == "require" && !last_content.is_type(SyntaxKind::Comma) {
             let new_comma = SegmentBuilder::comma(rule_cx.tables.next_id());

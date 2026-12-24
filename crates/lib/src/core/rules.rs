@@ -69,6 +69,11 @@ impl LintResult {
         }
     }
 
+    pub(crate) fn discard_unsafe_fixes(&mut self) {
+        self.fixes.clear();
+        self.unfixable = true;
+    }
+
     /// Whether the anchor sits in a template-generated (non-literal) region.
     pub fn anchor_in_templated_section(&self) -> bool {
         self.anchor.as_ref().is_some_and(|anchor| {
@@ -281,8 +286,7 @@ pub fn crawl(
                 {
                     // Keep the warning, but discard the entire fix group so a
                     // structural rewrite cannot be applied only partially.
-                    result.fixes.clear();
-                    result.unfixable = true;
+                    result.discard_unsafe_fixes();
                 }
                 on_violation(result);
             }

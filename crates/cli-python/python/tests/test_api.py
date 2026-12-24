@@ -471,6 +471,24 @@ forbid_subquery_in = join
         assert result.fix_string() == source
 
     @pytest.mark.parametrize("fix", [False, True])
+    def test_shared_loop_comma_is_unfixable(self, fix):
+        config = """[sqruff]
+dialect = bigquery
+templater = jinja
+rules = CV03
+[sqruff:rules:convention.select_trailing_comma]
+select_clause_trailing_comma = require_multiline_forbid_single_line
+"""
+        source = "SELECT {% for col in ['a', 'b'] %}{{col}}, {% endfor %} FROM tbl\n"
+        linter = Linter(FluffConfig.from_source(config))
+        result = linter.lint_string(source, fix=fix)
+
+        assert [(v.code, v.fixable) for v in result.violations] == [("CV03", False)]
+        assert result.has_unfixable_violations
+        assert not result.has_fixes
+        assert result.fix_string() == source
+
+    @pytest.mark.parametrize("fix", [False, True])
     def test_safe_subquery_fixes_remain_fixable(self, fix):
         linter = Linter(FluffConfig.from_source(self.CONFIG))
         result = linter.lint_string(self.PLAIN_SQL, fix=fix)

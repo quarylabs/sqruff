@@ -292,6 +292,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | AggregateOrderByClause
         | FunctionName
         | CaseExpression
+        | CaseStatement
         | WhenClause
         | ElseClause
         | PreWhereClause

@@ -126,32 +126,34 @@ FROM foo
                 self.select_clause_trailing_comma.clone()
             };
 
-        if comma_policy == "forbid" && last_content.is_type(SyntaxKind::Comma) {
-            // A comma in a template loop can also supply separators for earlier targets.
-            let shares_source = last_content.get_position_marker().is_some_and(|marker| {
-                let comma_pos = marker.source_position();
-                rule_cx.segment.segments().iter().any(|segment| {
-                    segment.is_type(SyntaxKind::Comma)
-                        && segment.id() != last_content.id()
-                        && segment
-                            .get_position_marker()
-                            .is_some_and(|marker| marker.source_position() == comma_pos)
-                })
-            });
-            let fixes = if shares_source {
-                Vec::new()
-            } else {
-                vec![LintFix::delete(last_content.clone())]
-            };
+        if comma_policy == "forbid" {
+            if last_content.is_type(SyntaxKind::Comma) {
+                // A loop can render the same source comma as both separator and trailing comma.
+                let shared_source = last_content.get_position_marker().is_some_and(|marker| {
+                    let comma_pos = marker.source_position();
+                    rule_cx.segment.segments().iter().any(|seg| {
+                        seg.is_type(SyntaxKind::Comma)
+                            && seg.id() != last_content.id()
+                            && seg
+                                .get_position_marker()
+                                .is_some_and(|other| other.source_position() == comma_pos)
+                    })
+                });
+                let fixes = if shared_source {
+                    Vec::new()
+                } else {
+                    vec![LintFix::delete(last_content.clone())]
+                };
 
-            return vec![LintResult::new(
-                Some(last_content),
-                fixes,
-                "Trailing comma in select statement forbidden"
-                    .to_owned()
-                    .into(),
-                None,
-            )];
+                return vec![LintResult::new(
+                    Some(last_content),
+                    fixes,
+                    "Trailing comma in select statement forbidden"
+                        .to_owned()
+                        .into(),
+                    None,
+                )];
+            }
         } else if comma_policy == "require" && !last_content.is_type(SyntaxKind::Comma) {
             let new_comma = SegmentBuilder::comma(rule_cx.tables.next_id());
 

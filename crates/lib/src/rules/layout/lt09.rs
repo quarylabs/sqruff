@@ -470,8 +470,15 @@ impl RuleLT09 {
                 }
 
                 if let Some(stop_seg) = to_delete.last() {
-                    let move_after_select_clause =
-                        select_children.between_exclusive(&start_seg, stop_seg);
+                    // NOTE: Exclude meta segments. Some dialects place the
+                    // select clause's `Indent` after the leading whitespace,
+                    // i.e. inside this range. Moving it would insert a
+                    // zero-width segment and orphan its `Dedent`.
+                    let move_after_select_clause = select_children
+                        .between_exclusive(&start_seg, stop_seg)
+                        .into_iter()
+                        .filter(|seg| !seg.is_meta())
+                        .collect_vec();
                     let mut all_deletes = fixes
                         .iter()
                         .filter(|fix| matches!(fix, LintFix::Delete { .. }))

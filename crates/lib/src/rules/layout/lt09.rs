@@ -229,7 +229,9 @@ impl RuleLT09 {
         let mut fixes = Vec::new();
 
         let select_clause_raws = segment.get_raw_segments();
-        let mut previous_code: Option<ErasedSegment> = None;
+        // Each search starts just after the previous code, not at the start of
+        // the clause, so that wide select clauses take linear time.
+        let mut search_start = 0;
 
         for (i, select_target) in enumerate(select_targets_info.select_targets.iter()) {
             let target_start_line = select_target.get_position_marker().unwrap().working_line_no;
@@ -244,30 +246,29 @@ impl RuleLT09 {
             // before this target's initial code segment (and strictly after the
             // previously matched code segment). Comparing against the previous
             // target's *end* line is more robust for multiline targets than
-            // comparing the previous target's *start* line.
-            let start_index = previous_code
-                .as_ref()
-                .and_then(|prev| select_clause_raws.iter().position(|it| it == prev))
-                .map_or(0, |idx| idx + 1);
-            let stop_index = select_clause_raws
+            // comparing the previous target's *start* line. Both scans resume
+            // from `search_start`, so the whole loop stays linear.
+            let stop_index = select_clause_raws[search_start..]
                 .iter()
                 .position(|it| it == target_initial_code)
-                .unwrap_or(select_clause_raws.len());
+                .map_or(select_clause_raws.len(), |rel| search_start + rel);
 
-            let previous_code_seg = select_clause_raws[start_index..stop_index]
-                .iter()
-                // A comma separates select targets rather than belonging to either
-                // one. In leading-comma style it sits on the current target's line,
-                // so it must not be treated as the previous target's final code.
-                .rfind(|it| it.is_code() && !it.is_type(SyntaxKind::Comma))
-                .cloned()
-                .expect("no previous code segment found before select target");
+            let previous_index = search_start
+                + select_clause_raws[search_start..stop_index]
+                    .iter()
+                    // A comma separates select targets rather than belonging to
+                    // either one. In leading-comma style it sits on the current
+                    // target's line, so it must not be treated as the previous
+                    // target's final code.
+                    .rposition(|it| it.is_code() && !it.is_type(SyntaxKind::Comma))
+                    .expect("no previous code segment found before select target");
+            let previous_code_seg = select_clause_raws[previous_index].clone();
 
             let previous_end_line = previous_code_seg
                 .get_position_marker()
                 .unwrap()
                 .working_line_no;
-            previous_code = Some(previous_code_seg);
+            search_start = previous_index + 1;
 
             // Check whether this target *starts* on the same line that the
             // previous one *ends* on. If they are on the same line, insert a

@@ -32,7 +32,11 @@ bazel_dep(name = "rules_python", version = "2.5.2")
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 # Keep the CPython build that shares libpython with the native PyO3 extension
 # on macOS. The 3.12.16 executable embeds a separate Python runtime.
-python.override(minor_mapping = {"3.12": "3.12.12"})
+python.override(
+    # The Linux interpreter is static, but the PyO3 extension needs libpython in runfiles.
+    libpython = "include",
+    minor_mapping = {"3.12": "3.12.12"},
+)
 python.toolchain(
     is_default = True,
     python_version = "3.12",

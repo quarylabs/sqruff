@@ -1,0 +1,25 @@
+file:
+- statement:
+  - drop_object_statement:
+    - keyword: DROP
+    - keyword: STORAGE
+    - keyword: LIFECYCLE
+    - keyword: POLICY
+    - object_reference:
+      - naked_identifier: my_slp
+- statement_terminator: ;
+- statement:
+  - drop_object_statement:
+    - keyword: DROP
+    - keyword: STORAGE
+    - keyword: LIFECYCLE
+    - keyword: POLICY
+    - keyword: IF
+    - keyword: EXISTS
+    - object_reference:
+      - naked_identifier: my_db
+      - dot: .
+      - naked_identifier: my_schema
+      - dot: .
+      - naked_identifier: my_slp
+- statement_terminator: ;

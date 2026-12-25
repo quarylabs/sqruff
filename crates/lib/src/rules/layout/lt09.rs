@@ -171,11 +171,12 @@ impl RuleLT09 {
             let select_head = selects.first().unwrap();
             if let Some(first_comment) = children
                 .iter_after_while(select_head, |seg| {
-                    seg.is_type(SyntaxKind::Comment)
+                    seg.is_comment()
                         | seg.is_type(SyntaxKind::Whitespace)
+                        | seg.is_type(SyntaxKind::SelectClauseModifier)
                         | seg.is_meta()
                 })
-                .find(|seg| seg.is_type(SyntaxKind::Comment))
+                .find(|seg| seg.is_comment())
             {
                 comment_after_select_idx = children.find(first_comment);
             }

@@ -3072,6 +3072,8 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                 Ref::new("DropPasswordPolicyStatementSegment").to_matchable(),
                 Ref::new("CreateRowAccessPolicyStatementSegment").to_matchable(),
                 Ref::new("AlterRowAccessPolicyStatementSegment").to_matchable(),
+                Ref::new("CreateStorageLifecyclePolicyStatementSegment").to_matchable(),
+                Ref::new("AlterStorageLifecyclePolicyStatementSegment").to_matchable(),
                 Ref::new("CreateSessionPolicyStatementSegment").to_matchable(),
                 Ref::new("AlterSessionPolicyStatementSegment").to_matchable(),
                 Ref::new("AlterTagStatementSegment").to_matchable(),
@@ -13689,6 +13691,12 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                         Ref::keyword("MONITORS").to_matchable(),
                     ])
                     .to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("STORAGE").to_matchable(),
+                        Ref::keyword("LIFECYCLE").to_matchable(),
+                        Ref::keyword("POLICIES").to_matchable(),
+                    ])
+                    .to_matchable(),
                 ]);
 
                 let object_scope_types = one_of(vec![
@@ -14648,6 +14656,14 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                             Ref::new("ObjectReferenceSegment").to_matchable(),
                         ])
                         .to_matchable(),
+                        // https://docs.snowflake.com/en/sql-reference/sql/desc-storage-lifecycle-policy
+                        Sequence::new(vec![
+                            Ref::keyword("STORAGE").to_matchable(),
+                            Ref::keyword("LIFECYCLE").to_matchable(),
+                            Ref::keyword("POLICY").to_matchable(),
+                            Ref::new("ObjectReferenceSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
                         Sequence::new(vec![
                             Ref::keyword("FILE").to_matchable(),
                             Ref::keyword("FORMAT").to_matchable(),
@@ -15262,6 +15278,12 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                                 Sequence::new(vec![
                                     Ref::keyword("ROW").to_matchable(),
                                     Ref::keyword("ACCESS").to_matchable(),
+                                    Ref::keyword("POLICY").to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Sequence::new(vec![
+                                    Ref::keyword("STORAGE").to_matchable(),
+                                    Ref::keyword("LIFECYCLE").to_matchable(),
                                     Ref::keyword("POLICY").to_matchable(),
                                 ])
                                 .to_matchable(),
@@ -16460,6 +16482,141 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                         Sequence::new(vec![
                             Ref::keyword("UNSET").to_matchable(),
                             Ref::keyword("COMMENT").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            // A `CREATE STORAGE LIFECYCLE POLICY` statement.
+            // https://docs.snowflake.com/en/sql-reference/sql/create-storage-lifecycle-policy
+            "CreateStorageLifecyclePolicyStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::CreateStorageLifecyclePolicyStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("CREATE").to_matchable(),
+                    Ref::new("OrReplaceGrammar").optional().to_matchable(),
+                    Ref::keyword("STORAGE").to_matchable(),
+                    Ref::keyword("LIFECYCLE").to_matchable(),
+                    Ref::keyword("POLICY").to_matchable(),
+                    Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    Ref::keyword("AS").to_matchable(),
+                    Ref::new("FunctionParameterListGrammar").to_matchable(),
+                    Ref::keyword("RETURNS").to_matchable(),
+                    Ref::keyword("BOOLEAN").to_matchable(),
+                    Ref::new("FunctionAssignerSegment").to_matchable(),
+                    Ref::new("ExpressionSegment").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("ARCHIVE_TIER").to_matchable(),
+                        Ref::new("EqualsSegment").to_matchable(),
+                        one_of(vec![
+                            Ref::keyword("COOL").to_matchable(),
+                            Ref::keyword("COLD").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("ARCHIVE_FOR_DAYS").to_matchable(),
+                        Ref::new("EqualsSegment").to_matchable(),
+                        Ref::new("NumericLiteralSegment").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                    Ref::new("CommentEqualsClauseSegment")
+                        .optional()
+                        .to_matchable(),
+                    Ref::new("TagBracketedEqualsSegment")
+                        .optional()
+                        .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            // An `ALTER STORAGE LIFECYCLE POLICY` statement.
+            // https://docs.snowflake.com/en/sql-reference/sql/alter-storage-lifecycle-policy
+            "AlterStorageLifecyclePolicyStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::AlterStorageLifecyclePolicyStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("ALTER").to_matchable(),
+                    Ref::keyword("STORAGE").to_matchable(),
+                    Ref::keyword("LIFECYCLE").to_matchable(),
+                    Ref::keyword("POLICY").to_matchable(),
+                    Ref::new("IfExistsGrammar").optional().to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    one_of(vec![
+                        Sequence::new(vec![
+                            Ref::keyword("RENAME").to_matchable(),
+                            Ref::keyword("TO").to_matchable(),
+                            Ref::new("ObjectReferenceSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("SET").to_matchable(),
+                            one_of(vec![
+                                Sequence::new(vec![
+                                    Ref::keyword("BODY").to_matchable(),
+                                    Ref::new("FunctionAssignerSegment").to_matchable(),
+                                    Ref::new("ExpressionSegment").to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Sequence::new(vec![
+                                    Ref::keyword("ARCHIVE_TIER").to_matchable(),
+                                    Ref::new("EqualsSegment").to_matchable(),
+                                    one_of(vec![
+                                        Ref::keyword("COOL").to_matchable(),
+                                        Ref::keyword("COLD").to_matchable(),
+                                    ])
+                                    .to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Sequence::new(vec![
+                                    Ref::keyword("ARCHIVE_FOR_DAYS").to_matchable(),
+                                    Ref::new("EqualsSegment").to_matchable(),
+                                    Ref::new("NumericLiteralSegment").to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Sequence::new(vec![
+                                    Ref::keyword("COMMENT").to_matchable(),
+                                    Ref::new("EqualsSegment").to_matchable(),
+                                    Ref::new("QuotedLiteralSegment").to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Ref::new("TagEqualsSegment").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("UNSET").to_matchable(),
+                            one_of(vec![
+                                Delimited::new(vec![
+                                    one_of(vec![
+                                        Ref::keyword("ARCHIVE_FOR_DAYS").to_matchable(),
+                                        Ref::keyword("COMMENT").to_matchable(),
+                                    ])
+                                    .to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Sequence::new(vec![
+                                    Ref::keyword("TAG").to_matchable(),
+                                    Delimited::new(vec![
+                                        Ref::new("TagReferenceSegment").to_matchable(),
+                                    ])
+                                    .to_matchable(),
+                                ])
+                                .to_matchable(),
+                            ])
+                            .to_matchable(),
                         ])
                         .to_matchable(),
                     ])

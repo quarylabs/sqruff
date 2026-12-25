@@ -126,46 +126,32 @@ FROM foo
                 self.select_clause_trailing_comma.clone()
             };
 
-        let mut fixes = Vec::new();
-
-        if comma_policy == "forbid" {
-            if last_content.is_type(SyntaxKind::Comma) {
-                if last_content.get_position_marker().is_none() {
-                    fixes = vec![LintFix::delete(last_content.clone())];
-                } else {
-                    let comma_pos = last_content
-                        .get_position_marker()
-                        .unwrap()
-                        .source_position();
-
-                    for seg in rule_cx.segment.segments() {
-                        if seg.is_type(SyntaxKind::Comma) {
-                            if seg.get_position_marker().is_none() {
-                                continue;
-                            }
-                        } else if seg
+        if comma_policy == "forbid" && last_content.is_type(SyntaxKind::Comma) {
+            // A comma in a template loop can also supply separators for earlier targets.
+            let shares_source = last_content.get_position_marker().is_some_and(|marker| {
+                let comma_pos = marker.source_position();
+                rule_cx.segment.segments().iter().any(|segment| {
+                    segment.is_type(SyntaxKind::Comma)
+                        && segment.id() != last_content.id()
+                        && segment
                             .get_position_marker()
-                            .map(|marker| marker.source_position() == comma_pos)
-                            .unwrap_or(false)
-                        {
-                            if seg != &last_content {
-                                break;
-                            }
-                        } else {
-                            fixes = vec![LintFix::delete(last_content.clone())];
-                        }
-                    }
-                }
+                            .is_some_and(|marker| marker.source_position() == comma_pos)
+                })
+            });
+            let fixes = if shares_source {
+                Vec::new()
+            } else {
+                vec![LintFix::delete(last_content.clone())]
+            };
 
-                return vec![LintResult::new(
-                    Some(last_content),
-                    fixes,
-                    "Trailing comma in select statement forbidden"
-                        .to_owned()
-                        .into(),
-                    None,
-                )];
-            }
+            return vec![LintResult::new(
+                Some(last_content),
+                fixes,
+                "Trailing comma in select statement forbidden"
+                    .to_owned()
+                    .into(),
+                None,
+            )];
         } else if comma_policy == "require" && !last_content.is_type(SyntaxKind::Comma) {
             let new_comma = SegmentBuilder::comma(rule_cx.tables.next_id());
 

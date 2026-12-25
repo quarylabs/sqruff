@@ -60,8 +60,12 @@ SELECT a, b FROM table_2
         &[
             DialectKind::Duckdb,
             DialectKind::Exasol,
+            DialectKind::Oracle,
             DialectKind::Postgres,
             DialectKind::Sparksql,
+            DialectKind::Sqlite,
+            DialectKind::Teradata,
+            DialectKind::Tsql,
         ]
     }
 

@@ -153,10 +153,12 @@ fn known_missing_references(dialect: DialectKind) -> &'static [&'static str] {
         ],
         DialectKind::Redshift => &[
             "ALLOW_CONNECTIONS",
+            "BUFFER_USAGE_LIMIT",
             "COMMUTATOR",
             "CORRELATION",
             "DEPENDENCIES",
             "FORMATS",
+            "GENERIC_PLAN",
             "HASHES",
             "ICU",
             "IS_TEMPLATE",
@@ -166,6 +168,7 @@ fn known_missing_references(dialect: DialectKind) -> &'static [&'static str] {
             "LIBC",
             "LOCALE",
             "MCV",
+            "MEMORY",
             "MERGES",
             "NDISTINCT",
             "NEGATOR",
@@ -174,6 +177,7 @@ fn known_missing_references(dialect: DialectKind) -> &'static [&'static str] {
             "PROVIDER",
             "RESTRICTIVE",
             "RIGHTARG",
+            "SERIALIZE",
             "SKIP_LOCKED",
             "SUMMARY",
             "TIMING",
@@ -973,6 +977,31 @@ fn oracle_merge_clauses_require_mandatory_subclauses() {
         assert!(
             !check_no_unparsable_segments(&tree).is_empty(),
             "expected Oracle MERGE clause missing a mandatory subclause to be rejected: {sql}",
+        );
+    }
+}
+
+#[test]
+fn oracle_sqlplus_set_requires_integer_operands() {
+    let dialect = kind_to_dialect(&DialectKind::Oracle, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    for (sql, valid) in [
+        ("SET LONG 42", true),
+        ("SET LONG 10.5", false),
+        ("SET LONG", false),
+        ("SET PAGESIZE -1", false),
+    ] {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert_eq!(
+            check_no_unparsable_segments(&tree).is_empty(),
+            valid,
+            "unexpected parse result for {sql}",
         );
     }
 }

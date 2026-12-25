@@ -11,8 +11,8 @@ bazel_dep(name = "aspect_bazel_lib", version = "2.22.5")
 tools = use_extension("//:tools.bzl", "tools")
 use_repo(tools, "cargo_hack", "cargo_machete", "keep_sorted", "ratchet", "uv")
 
-bazel_dep(name = "aspect_rules_js", version = "3.2.2")
-bazel_dep(name = "rules_nodejs", version = "6.7.6")
+bazel_dep(name = "aspect_rules_js", version = "3.6.1")
+bazel_dep(name = "rules_nodejs", version = "6.7.7")
 bazel_dep(name = "rules_playwright", version = "0.6.0")
 
 # rules_playwright 0.6.0 hasn't been published to BCR yet (the upstream publish
@@ -26,10 +26,13 @@ archive_override(
     strip_prefix = "rules_playwright-0.6.0",
 )
 
-bazel_dep(name = "rules_python", version = "1.8.3")
+bazel_dep(name = "rules_python", version = "2.5.2")
 
 # Python toolchain for hermetic Python builds (required by pyo3)
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+# Keep the CPython build that shares libpython with the native PyO3 extension
+# on macOS. The 3.12.16 executable embeds a separate Python runtime.
+python.override(minor_mapping = {"3.12": "3.12.12"})
 python.toolchain(
     is_default = True,
     python_version = "3.12",
@@ -43,7 +46,7 @@ bazel_dep(name = "aspect_rules_lint", version = "2.5.0")
 # rules_go release. keep-sorted itself uses the prebuilt binary above.
 bazel_dep(name = "rules_go", version = "0.60.0")
 bazel_dep(name = "rules_cc", version = "0.2.17")
-bazel_dep(name = "rules_rust", version = "0.68.1")
+bazel_dep(name = "rules_rust", version = "0.69.0")
 # Wrapped tests must preserve already-expanded library environments when
 # constructing metadata actions, just as their normal compilation actions do.
 single_version_override(
@@ -52,8 +55,8 @@ single_version_override(
     patch_strip = 1,
 )
 
-bazel_dep(name = "rules_rust_wasm_bindgen", version = "0.68.1")
-bazel_dep(name = "rules_rust_pyo3", version = "0.68.1")
+bazel_dep(name = "rules_rust_wasm_bindgen", version = "0.69.0")
+bazel_dep(name = "rules_rust_pyo3", version = "0.69.0")
 bazel_dep(name = "rules_shell", version = "0.6.1")
 bazel_dep(name = "rules_shellcheck", version = "0.4.0")
 
@@ -102,7 +105,7 @@ use_repo(pnpm, "pnpm")
 playwright = use_extension("@rules_playwright//playwright:extensions.bzl", "playwright")
 playwright.repo(
     name = "playwright",
-    playwright_version = "1.64.1",
+    playwright_version = "1.65.1",
 )
 use_repo(playwright, "playwright")
 
@@ -111,8 +114,8 @@ rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
 rust.toolchain(
     edition = "2024",
     extra_target_triples = ["wasm32-unknown-unknown", "wasm32-wasip2"],
-    rustfmt_version = "1.99.0",
-    versions = ["1.99.0"],
+    rustfmt_version = "1.100.1",
+    versions = ["1.100.1"],
 )
 use_repo(rust, "rust_toolchains")
 

@@ -5748,7 +5748,7 @@ Snowflake SQL dialect for cloud data platform.
 ```
 
 <details>
-<summary>Segment types (412)</summary>
+<summary>Segment types (414)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -5785,6 +5785,7 @@ Snowflake SQL dialect for cloud data platform.
 <li><code>alter_share_statement</code></li>
 <li><code>alter_stage_statement</code></li>
 <li><code>alter_storage_integration_statement</code></li>
+<li><code>alter_storage_lifecycle_policy_statement</code></li>
 <li><code>alter_stream_statement</code></li>
 <li><code>alter_streamlit_statement</code></li>
 <li><code>alter_table_clustering_action</code></li>
@@ -5877,6 +5878,7 @@ Snowflake SQL dialect for cloud data platform.
 <li><code>create_session_policy_statement</code></li>
 <li><code>create_stage_statement</code></li>
 <li><code>create_statement</code></li>
+<li><code>create_storage_lifecycle_policy_statement</code></li>
 <li><code>create_stream_statement</code></li>
 <li><code>create_streamlit_statement</code></li>
 <li><code>create_table_statement</code></li>

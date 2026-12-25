@@ -6222,6 +6222,26 @@ pub fn raw_dialect() -> Dialect {
                         Ref::new("ForeignKeyGrammar").to_matchable(),
                         Ref::new("ReferencesConstraintGrammar").to_matchable(),
                         Ref::new("CommentClauseSegment").to_matchable(),
+                        // GENERATED ALWAYS AS ROW START/END for temporal
+                        // (system-versioned) tables.
+                        Sequence::new(vec![
+                            Ref::keyword("GENERATED").to_matchable(),
+                            Ref::keyword("ALWAYS").to_matchable(),
+                            Ref::keyword("AS").to_matchable(),
+                            one_of(vec![
+                                Ref::keyword("ROW").to_matchable(),
+                                Ref::keyword("TRANSACTION_ID").to_matchable(),
+                                Ref::keyword("SEQUENCE_NUMBER").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            one_of(vec![
+                                Ref::keyword("START").to_matchable(),
+                                Ref::keyword("END").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Ref::keyword("HIDDEN").optional().to_matchable(),
+                        ])
+                        .to_matchable(),
                         // COLLATE
                         Sequence::new(vec![
                             Ref::keyword("COLLATE").to_matchable(),
@@ -9164,6 +9184,10 @@ pub fn raw_dialect() -> Dialect {
                     ])
                     .to_matchable(),
                 ])
+                // SQL Server auto-names the history table when this is left
+                // out, so plain `SYSTEM_VERSIONING = ON` with no options is
+                // valid on its own.
+                .config(|this| this.optional())
                 .to_matchable(),
             ])
             .to_matchable(),

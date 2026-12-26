@@ -1,0 +1,22 @@
+file:
+- statement:
+  - statement:
+    - keyword: CREATE
+    - keyword: GOVERNED
+    - keyword: TAG
+    - naked_identifier: pii
+    - keyword: VALUES
+    - bracketed:
+      - start_bracket: (
+      - quoted_literal: '''address'''
+      - comma: ','
+      - quoted_literal: '''phone'''
+      - end_bracket: )
+- statement_terminator: ;
+- statement:
+  - statement:
+    - keyword: CREATE
+    - keyword: GOVERNED
+    - keyword: TAG
+    - naked_identifier: secret
+- statement_terminator: ;

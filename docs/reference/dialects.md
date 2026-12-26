@@ -6488,7 +6488,7 @@ SQLite SQL dialect for embedded database.
 ```
 
 <details>
-<summary>Segment types (179)</summary>
+<summary>Segment types (180)</summary>
 <ul>
 <li><code>alias_expression</code></li>
 <li><code>alias_operator</code></li>
@@ -6576,6 +6576,7 @@ SQLite SQL dialect for embedded database.
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
 <li><code>index_column_definition</code></li>
+<li><code>index_hint_clause</code></li>
 <li><code>inline_comment</code></li>
 <li><code>inline_path_operator</code></li>
 <li><code>insert_statement</code></li>

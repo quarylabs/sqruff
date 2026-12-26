@@ -1,0 +1,104 @@
+file:
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - expression:
+          - column_reference:
+            - naked_identifier: email
+          - comparison_operator:
+            - raw_comparison_operator: =
+          - function:
+            - function_name:
+              - function_name_identifier: trim
+            - function_contents:
+              - bracketed:
+                - start_bracket: (
+                - expression:
+                  - column_reference:
+                    - naked_identifier: email
+                - end_bracket: )
+          - keyword: COLLATE
+          - collation_reference:
+            - naked_identifier: BINARY
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: example
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - expression:
+          - column_reference:
+            - naked_identifier: email
+          - keyword: COLLATE
+          - collation_reference:
+            - naked_identifier: NOCASE
+          - comparison_operator:
+            - raw_comparison_operator: =
+          - quoted_literal: '''a@b.com'''
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: example
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - column_reference:
+          - naked_identifier: email
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: example
+    - orderby_clause:
+      - keyword: ORDER
+      - keyword: BY
+      - expression:
+        - column_reference:
+          - naked_identifier: email
+        - keyword: COLLATE
+        - collation_reference:
+          - naked_identifier: RTRIM
+      - keyword: DESC
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - column_reference:
+          - naked_identifier: email
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: example
+    - where_clause:
+      - keyword: WHERE
+      - expression:
+        - column_reference:
+          - naked_identifier: email
+        - keyword: COLLATE
+        - collation_reference:
+          - naked_identifier: NOCASE
+        - keyword: LIKE
+        - quoted_literal: '''%@example.com'''
+- statement_terminator: ;

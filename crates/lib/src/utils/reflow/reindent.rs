@@ -1845,6 +1845,17 @@ fn fix_long_line_with_comment(
         .position(|elem| elem == line_buffer.last().unwrap())
         .unwrap();
 
+    // If the source of the comment contains a template tag, neither move is
+    // safe. Moving it before the line rebuilds it from its rendered text, so
+    // the tags are lost. The placeholders for the tags sit before the comment,
+    // so a break before the comment splits its source.
+    if !comment_seg
+        .get_position_marker()
+        .is_none_or(|position_marker| position_marker.is_literal())
+    {
+        return (elements.clone(), Vec::new());
+    }
+
     if trailing_comments == TrailingComments::After {
         let mut elements = elements.clone();
         let anchor_point = line_buffer[line_buffer.len() - 2].as_point().unwrap();

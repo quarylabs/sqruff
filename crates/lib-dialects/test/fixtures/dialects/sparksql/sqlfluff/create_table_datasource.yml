@@ -486,3 +486,53 @@ file:
           - naked_identifier: col1
         - end_bracket: )
 - statement_terminator: ;
+- statement:
+  - create_table_statement:
+    - keyword: CREATE
+    - keyword: TEMPORARY
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: consolidationboard
+    - using_clause:
+      - keyword: USING
+      - data_source_format:
+        - object_reference:
+          - naked_identifier: elastic
+- statement_terminator: ;
+- statement:
+  - create_table_statement:
+    - keyword: CREATE
+    - keyword: TEMPORARY
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: student_tmp
+    - bracketed:
+      - start_bracket: (
+      - column_definition:
+        - column_reference:
+          - naked_identifier: id
+        - data_type:
+          - primitive_type:
+            - keyword: INT
+      - comma: ','
+      - column_definition:
+        - column_reference:
+          - naked_identifier: student_name
+        - data_type:
+          - primitive_type:
+            - keyword: STRING
+      - end_bracket: )
+    - using_clause:
+      - keyword: USING
+      - data_source_format:
+        - keyword: CSV
+    - keyword: OPTIONS
+    - bracketed:
+      - start_bracket: (
+      - property_name_identifier:
+        - quoted_identifier: '"header"'
+      - comparison_operator:
+        - raw_comparison_operator: =
+      - quoted_literal: '"true"'
+      - end_bracket: )
+- statement_terminator: ;

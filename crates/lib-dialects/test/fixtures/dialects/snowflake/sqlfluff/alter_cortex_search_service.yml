@@ -86,6 +86,28 @@ file:
     - keyword: SERVICE
     - object_reference:
       - naked_identifier: mysvc
+    - keyword: REFRESH
+- statement_terminator: ;
+- statement:
+  - alter_cortex_search_service_statement:
+    - keyword: ALTER
+    - keyword: CORTEX
+    - keyword: SEARCH
+    - keyword: SERVICE
+    - keyword: IF
+    - keyword: EXISTS
+    - object_reference:
+      - naked_identifier: mysvc
+    - keyword: REFRESH
+- statement_terminator: ;
+- statement:
+  - alter_cortex_search_service_statement:
+    - keyword: ALTER
+    - keyword: CORTEX
+    - keyword: SEARCH
+    - keyword: SERVICE
+    - object_reference:
+      - naked_identifier: mysvc
     - keyword: SET
     - keyword: WAREHOUSE
     - comparison_operator:

@@ -341,10 +341,6 @@ impl MatchableTrait for RegexParser {
         &[]
     }
 
-    fn is_optional(&self) -> bool {
-        unimplemented!()
-    }
-
     fn simple(
         &self,
         _parse_context: &ParseContext,

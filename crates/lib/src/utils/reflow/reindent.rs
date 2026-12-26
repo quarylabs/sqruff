@@ -1539,8 +1539,25 @@ pub fn lint_indent_points(
                 .any(|class_types| exclusions.implicit_indents.intersects(class_types))
         });
 
+        // NOTE: Use the original `elements` rather than the working copy.
+        // The line pass above may have swapped points in `elem_buffer` for
+        // ones holding newly created segments, which can't be fix anchors.
         let mut implicit_results =
-            convert_newlines_to_spaces(tables, &elem_buffer, &implicit_indent_locs);
+            convert_newlines_to_spaces(tables, &elements, &implicit_indent_locs);
+
+        // The line break is being removed, so drop any indent results for the
+        // same point. Otherwise they would be conflicting fixes on the same
+        // anchor, and neither would be applied.
+        let collapsed_anchors: HashSet<u32> = implicit_results
+            .iter()
+            .flat_map(|res| res.fixes.iter().map(|fix| fix.anchor().id()))
+            .collect();
+        results.retain(|res| {
+            !res.fixes
+                .iter()
+                .any(|fix| collapsed_anchors.contains(&fix.anchor().id()))
+        });
+
         implicit_results.extend(results);
         results = implicit_results;
     }

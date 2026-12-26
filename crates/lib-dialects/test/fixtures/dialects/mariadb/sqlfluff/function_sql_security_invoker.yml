@@ -21,7 +21,7 @@ file:
       - keyword: SECURITY
       - keyword: INVOKER
     - function_definition:
-      - transaction_statement:
+      - compound_statement:
         - keyword: BEGIN
         - statement:
           - select_statement:
@@ -32,8 +32,6 @@ file:
                   - numeric_literal: '1'
                   - binary_operator: +
                   - numeric_literal: '2'
-- statement_terminator: ;
-- statement:
-  - transaction_statement:
-    - keyword: END
+        - statement_terminator: ;
+        - keyword: END
 - statement_terminator: '~'

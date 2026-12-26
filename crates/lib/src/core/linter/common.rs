@@ -103,7 +103,7 @@ impl NewlineMap {
         )
     }
 
-    const BOM: char = '\u{feff}';
+    pub(crate) const BOM: char = '\u{feff}';
 
     /// Whether the original input started with a UTF-8 byte order mark.
     pub fn has_bom(&self) -> bool {

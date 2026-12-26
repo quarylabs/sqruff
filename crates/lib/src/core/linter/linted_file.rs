@@ -90,6 +90,11 @@ impl LintedFile {
         &self.violations
     }
 
+    /// Maps parser and violation offsets back to the caller's input.
+    pub fn newline_map(&self) -> &NewlineMap {
+        &self.newline_map
+    }
+
     pub fn source_position(&self, byte_pos: usize) -> (usize, usize) {
         self.templated_file.get_line_pos_of_char_pos(byte_pos, true)
     }

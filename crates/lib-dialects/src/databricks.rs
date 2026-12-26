@@ -3475,47 +3475,17 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             ),
     );
 
-    // Enhance `GROUP BY` clause like in `SELECT` for `CUBE`, `ROLLUP`, and `ALL`.
-    // https://docs.databricks.com/en/sql/language-manual/sql-ref-syntax-qry-select-groupby.html
+    // KEYS follows the source table in APPLY CHANGES INTO and AUTO CDC INTO.
     databricks.replace_grammar(
-        "GroupByClauseSegment",
-        Sequence::new(vec![
-            Ref::keyword("GROUP").to_matchable(),
-            Ref::keyword("BY").to_matchable(),
-            MetaSegment::indent().to_matchable(),
-            one_of(vec![
-                Ref::keyword("ALL").to_matchable(),
-                Delimited::new(vec![
-                    Ref::new("CubeRollupClauseSegment").to_matchable(),
-                    Ref::new("GroupingSetsClauseSegment").to_matchable(),
-                    Ref::new("ColumnReferenceSegment").to_matchable(),
-                    // Can `GROUP BY 1`
-                    Ref::new("NumericLiteralSegment").optional().to_matchable(),
-                    // Can `GROUP BY coalesce(col, 1)`
-                    Ref::new("ExpressionSegment").optional().to_matchable(),
-                ])
-                .to_matchable(),
-                Sequence::new(vec![
-                    Delimited::new(vec![
-                        Ref::new("ColumnReferenceSegment").to_matchable(),
-                        // Can `GROUP BY 1`
-                        Ref::new("NumericLiteralSegment").optional().to_matchable(),
-                        // Can `GROUP BY coalesce(col, 1)`
-                        Ref::new("ExpressionSegment").optional().to_matchable(),
-                    ])
-                    .to_matchable(),
-                    one_of(vec![
-                        Ref::new("WithCubeRollupClauseSegment").to_matchable(),
-                        Ref::new("GroupingSetsClauseSegment").to_matchable(),
-                    ])
-                    .to_matchable(),
-                ])
-                .to_matchable(),
-            ])
-            .to_matchable(),
-            MetaSegment::dedent().to_matchable(),
-        ])
-        .to_matchable(),
+        "FromClauseTerminatorGrammar",
+        raw_sparksql.grammar("FromClauseTerminatorGrammar").copy(
+            Some(vec![Ref::keyword("KEYS").to_matchable()]),
+            None,
+            None,
+            None,
+            Vec::new(),
+            false,
+        ),
     );
 
     databricks.expand();

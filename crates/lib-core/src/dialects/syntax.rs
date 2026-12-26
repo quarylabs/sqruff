@@ -594,6 +594,7 @@ pub enum SyntaxKind {
     ExecuteFileStatement,
     ExecuteImmediate,
     ExecuteImmediateClause,
+    ExecuteImmediateStatement,
     ExecuteOption,
     ExecuteScriptStatement,
     ExecuteSegment,

@@ -22,15 +22,13 @@ file:
     - characteristic_statement:
       - keyword: DETERMINISTIC
     - function_definition:
-      - transaction_statement:
+      - compound_statement:
         - keyword: BEGIN
         - statement:
           - return_statement:
             - keyword: RETURN
             - expression:
               - quoted_literal: '"foo"'
-- statement_terminator: ;
-- statement:
-  - transaction_statement:
-    - keyword: END
+        - statement_terminator: ;
+        - keyword: END
 - statement_terminator: '~'

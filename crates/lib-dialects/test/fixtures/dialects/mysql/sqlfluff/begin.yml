@@ -1,6 +1,6 @@
 file:
 - statement:
-  - transaction_statement:
+  - compound_statement:
     - naked_identifier: blocks
     - colon: ':'
     - keyword: BEGIN
@@ -10,9 +10,7 @@ file:
           - keyword: select
           - select_clause_element:
             - numeric_literal: '1'
-- statement_terminator: ;
-- statement:
-  - transaction_statement:
+    - statement_terminator: ;
     - keyword: END
     - naked_identifier: blocks
 - statement_terminator: '~'

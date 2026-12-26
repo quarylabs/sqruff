@@ -229,6 +229,7 @@ pub enum SyntaxKind {
     CheckConstraintGrammar,
     CheckOptionClause,
     CheckTableStatement,
+    CheckpointStatement,
     ChecksumTableStatement,
     ClearCache,
     CloseCursorStatement,

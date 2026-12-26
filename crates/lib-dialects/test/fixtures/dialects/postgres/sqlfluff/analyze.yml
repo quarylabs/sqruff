@@ -149,3 +149,50 @@ file:
     - table_reference:
       - naked_identifier: foo
 - statement_terminator: ;
+- statement:
+  - analyze_statement:
+    - keyword: ANALYZE
+    - keyword: ONLY
+    - table_reference:
+      - naked_identifier: foo
+- statement_terminator: ;
+- statement:
+  - analyze_statement:
+    - keyword: ANALYZE
+    - keyword: VERBOSE
+    - keyword: ONLY
+    - table_reference:
+      - naked_identifier: foo
+    - bracketed:
+      - start_bracket: (
+      - column_reference:
+        - naked_identifier: bar
+      - comma: ','
+      - column_reference:
+        - naked_identifier: bat
+      - end_bracket: )
+    - comma: ','
+    - table_reference:
+      - naked_identifier: foo2
+    - star: '*'
+- statement_terminator: ;
+- statement:
+  - analyze_statement:
+    - keyword: ANALYZE
+    - bracketed:
+      - start_bracket: (
+      - keyword: SKIP_LOCKED
+      - end_bracket: )
+    - keyword: ONLY
+    - table_reference:
+      - naked_identifier: foo
+    - comma: ','
+    - keyword: ONLY
+    - table_reference:
+      - naked_identifier: foo2
+    - bracketed:
+      - start_bracket: (
+      - column_reference:
+        - naked_identifier: bar2
+      - end_bracket: )
+- statement_terminator: ;

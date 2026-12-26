@@ -5740,7 +5740,9 @@ pub fn raw_dialect() -> Dialect {
                     .to_matchable(),
                     Delimited::new(vec![
                         Sequence::new(vec![
+                            Ref::keyword("ONLY").optional().to_matchable(),
                             Ref::new("TableReferenceSegment").to_matchable(),
+                            Ref::new("StarSegment").optional().to_matchable(),
                             Ref::new("BracketedColumnReferenceListGrammar")
                                 .optional()
                                 .to_matchable(),
@@ -7222,7 +7224,9 @@ pub fn raw_dialect() -> Dialect {
                 ]);
 
                 let tables_and_columns = Sequence::new(vec![
+                    Ref::keyword("ONLY").optional().to_matchable(),
                     Ref::new("TableReferenceSegment").to_matchable(),
+                    Ref::new("StarSegment").optional().to_matchable(),
                     Bracketed::new(vec![
                         Delimited::new(vec![Ref::new("ColumnReferenceSegment").to_matchable()])
                             .to_matchable(),

@@ -1,0 +1,48 @@
+file:
+- statement:
+  - copy_statement:
+    - keyword: COPY
+    - bracketed:
+      - start_bracket: (
+      - select_statement:
+        - select_clause:
+          - keyword: SELECT
+          - select_clause_element:
+            - numeric_literal: '1'
+      - end_bracket: )
+    - keyword: TO
+    - quoted_literal: '''a.gpkg'''
+    - bracketed:
+      - start_bracket: (
+      - keyword: FORMAT
+      - naked_identifier: GDAL
+      - comma: ','
+      - keyword: DRIVER
+      - quoted_literal: '''GPKG'''
+      - end_bracket: )
+- statement_terminator: ;
+- statement:
+  - copy_statement:
+    - keyword: COPY
+    - bracketed:
+      - start_bracket: (
+      - select_statement:
+        - select_clause:
+          - keyword: SELECT
+          - select_clause_element:
+            - numeric_literal: '1'
+      - end_bracket: )
+    - keyword: TO
+    - quoted_literal: '''a.gpkg'''
+    - bracketed:
+      - start_bracket: (
+      - keyword: FORMAT
+      - naked_identifier: GDAL
+      - comma: ','
+      - keyword: DRIVER
+      - quoted_literal: '''GPKG'''
+      - comma: ','
+      - keyword: LAYER_NAME
+      - quoted_literal: '''a'''
+      - end_bracket: )
+- statement_terminator: ;

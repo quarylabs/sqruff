@@ -14,3 +14,7 @@ SELECT * FROM STREAM source_table WITH (SKIPCHANGECOMMITS);
 SELECT * FROM STREAM source_table WITH (SKIPCHANGECOMMITS=TRUE) AS s;
 
 SELECT * FROM STREAM source_table AS s WITH (SKIPCHANGECOMMITS=TRUE);
+
+SELECT with.renamed FROM (SELECT 1) with (renamed);
+
+SELECT with.`renamed` FROM (SELECT 1) with (`renamed`);

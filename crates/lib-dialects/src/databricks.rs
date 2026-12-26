@@ -1945,57 +1945,26 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         Ref::keyword("STREAM").to_matchable(),
     );
 
-    databricks.replace_grammar(
-        "FromExpressionElementSegment",
-        Sequence::new(vec![
-            Ref::new("PreTableFunctionKeywordsGrammar")
-                .optional()
-                .to_matchable(),
-            optionally_bracketed(vec![Ref::new("TableExpressionSegment").to_matchable()])
-                .to_matchable(),
-            Ref::new("SamplingExpressionSegment")
-                .optional()
-                .to_matchable(),
-            Ref::new("PostTableExpressionGrammar")
-                .optional()
-                .to_matchable(),
-            Ref::new("AliasExpressionSegment")
-                .exclude(one_of(vec![
-                    Ref::new("FromClauseTerminatorGrammar").to_matchable(),
-                    Ref::new("JoinLikeClauseGrammar").to_matchable(),
-                    LookaheadExclude::new("WITH", "(").to_matchable(),
-                ]))
-                .optional()
-                .to_matchable(),
-            AnyNumberOf::new(vec![Ref::new("LateralViewClauseSegment").to_matchable()])
-                .to_matchable(),
-            Ref::new("NamedWindowSegment").optional().to_matchable(),
-            Ref::new("PostTableExpressionGrammar")
-                .optional()
-                .to_matchable(),
-        ])
-        .to_matchable(),
-    );
-
-    databricks.replace_grammar(
-        "PostTableExpressionGrammar",
-        Sequence::new(vec![
-            Ref::keyword("WITH").to_matchable(),
-            Bracketed::new(vec![
-                Delimited::new(vec![
+    // Outside FROM STREAM, WITH (col, ...) can be a table alias with a column list.
+    let spark_from_element = databricks
+        .grammar("FromExpressionElementSegment")
+        .match_grammar(&databricks)
+        .unwrap();
+    let stream_read_options = Sequence::new(vec![
+        Ref::keyword("WITH").to_matchable(),
+        Bracketed::new(vec![
+            Delimited::new(vec![
+                Sequence::new(vec![
+                    Ref::new("NakedIdentifierSegment").to_matchable(),
                     Sequence::new(vec![
-                        Ref::new("NakedIdentifierSegment").to_matchable(),
-                        Sequence::new(vec![
-                            Ref::new("EqualsSegment").to_matchable(),
-                            one_of(vec![
-                                Ref::new("LiteralGrammar").to_matchable(),
-                                Ref::new("NakedIdentifierSegment").to_matchable(),
-                            ])
-                            .to_matchable(),
+                        Ref::new("EqualsSegment").to_matchable(),
+                        one_of(vec![
+                            Ref::new("LiteralGrammar").to_matchable(),
+                            Ref::new("NakedIdentifierSegment").to_matchable(),
                         ])
-                        .config(|this| this.optional())
                         .to_matchable(),
                     ])
+                    .config(|this| this.optional())
                     .to_matchable(),
                 ])
                 .to_matchable(),
@@ -2003,6 +1972,33 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             .to_matchable(),
         ])
         .to_matchable(),
+    ])
+    .to_matchable();
+    let stream_from_element = Sequence::new(vec![
+        Ref::new("PreTableFunctionKeywordsGrammar").to_matchable(),
+        optionally_bracketed(vec![Ref::new("TableExpressionSegment").to_matchable()])
+            .to_matchable(),
+        Ref::new("SamplingExpressionSegment")
+            .optional()
+            .to_matchable(),
+        any_set_of(vec![
+            stream_read_options,
+            Ref::new("AliasExpressionSegment")
+                .exclude(one_of(vec![
+                    Ref::new("FromClauseTerminatorGrammar").to_matchable(),
+                    Ref::new("JoinLikeClauseGrammar").to_matchable(),
+                    LookaheadExclude::new("WITH", "(").to_matchable(),
+                ]))
+                .to_matchable(),
+        ])
+        .to_matchable(),
+        AnyNumberOf::new(vec![Ref::new("LateralViewClauseSegment").to_matchable()]).to_matchable(),
+        Ref::new("NamedWindowSegment").optional().to_matchable(),
+    ])
+    .to_matchable();
+    databricks.replace_grammar(
+        "FromExpressionElementSegment",
+        one_of(vec![stream_from_element, spark_from_element]).to_matchable(),
     );
 
     databricks.replace_grammar(

@@ -557,6 +557,13 @@ test_pass_bigquery_cross_join_array:
     core:
       dialect: bigquery
 
+test_pass_redshift_alias_used_in_exclude:
+  pass_str: |
+    SELECT * EXCLUDE (t.col2) FROM table1 AS t;
+  configs:
+    core:
+      dialect: redshift
+
 test_pass_redshift_qualify_follows_from:
   pass_str: |
     SELECT *

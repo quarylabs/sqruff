@@ -90,6 +90,11 @@ impl LintedFile {
         &self.violations
     }
 
+    /// Maps parser and violation offsets back to the caller's input.
+    pub fn newline_map(&self) -> &NewlineMap {
+        &self.newline_map
+    }
+
     pub fn source_position(&self, byte_pos: usize) -> (usize, usize) {
         self.templated_file.get_line_pos_of_char_pos(byte_pos, true)
     }
@@ -155,6 +160,7 @@ impl LintedFile {
     }
 
     pub fn fix_string(self) -> String {
+        let has_bom = self.newline_map.has_bom();
         // Patches were filtered and merged across rendered variants during linting.
         let filtered_source_patches = self.patches;
 
@@ -170,11 +176,18 @@ impl LintedFile {
             &self.templated_file.source_str,
         );
 
-        Self::build_up_fixed_source_string(
+        let fixed = Self::build_up_fixed_source_string(
             &slice_buff,
             &filtered_source_patches,
             &self.templated_file.source_str,
-        )
+        );
+
+        // The byte order mark was removed before parsing; write it back.
+        if has_bom {
+            format!("\u{feff}{fixed}")
+        } else {
+            fixed
+        }
     }
 
     pub(crate) fn generate_source_patches(

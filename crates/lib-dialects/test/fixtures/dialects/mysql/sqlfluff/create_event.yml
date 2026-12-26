@@ -117,7 +117,7 @@ file:
       - quoted_literal: '''Saves total number of sessions then clears the table each day'''
     - keyword: DO
     - statement:
-      - transaction_statement:
+      - compound_statement:
         - keyword: BEGIN
         - statement:
           - insert_statement:
@@ -159,23 +159,21 @@ file:
                         - naked_identifier: site_activity
                         - dot: .
                         - naked_identifier: sessions
-- statement_terminator: ;
-- statement:
-  - delete_statement:
-    - keyword: DELETE
-    - from_clause:
-      - keyword: FROM
-      - from_expression:
-        - from_expression_element:
-          - table_expression:
-            - table_reference:
-              - naked_identifier: site_activity
-              - dot: .
-              - naked_identifier: sessions
-- statement_terminator: ;
-- statement:
-  - transaction_statement:
-    - keyword: END
+        - statement_terminator: ;
+        - statement:
+          - delete_statement:
+            - keyword: DELETE
+            - from_clause:
+              - keyword: FROM
+              - from_expression:
+                - from_expression_element:
+                  - table_expression:
+                    - table_reference:
+                      - naked_identifier: site_activity
+                      - dot: .
+                      - naked_identifier: sessions
+        - statement_terminator: ;
+        - keyword: END
 - statement_terminator: ;
 - statement:
   - create_event_statement:

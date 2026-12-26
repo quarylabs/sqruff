@@ -1,0 +1,38 @@
+file:
+- statement:
+  - create_trigger_statement:
+    - keyword: CREATE
+    - keyword: TRIGGER
+    - trigger_reference:
+      - naked_identifier: t1
+    - keyword: AFTER
+    - keyword: UPDATE
+    - keyword: ON
+    - table_reference:
+      - naked_identifier: t2
+    - keyword: FOR
+    - keyword: EACH
+    - keyword: ROW
+    - compound_statement:
+      - keyword: BEGIN
+      - statement:
+        - set_statement:
+          - keyword: SET
+          - variable: '@v1'
+          - comparison_operator:
+            - raw_comparison_operator: =
+          - numeric_literal: '1'
+      - statement_terminator: ;
+      - statement:
+        - set_statement:
+          - keyword: SET
+          - variable: '@v2'
+          - comparison_operator:
+            - raw_comparison_operator: =
+          - expression:
+            - variable: '@v1'
+            - binary_operator: +
+            - numeric_literal: '1'
+      - statement_terminator: ;
+      - keyword: END
+- statement_terminator: ;

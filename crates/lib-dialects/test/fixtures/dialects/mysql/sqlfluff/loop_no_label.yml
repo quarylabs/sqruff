@@ -8,9 +8,7 @@ file:
           - keyword: select
           - select_clause_element:
             - numeric_literal: '1'
-- statement_terminator: ;
-- statement:
-  - loop_statement:
+    - statement_terminator: ;
     - keyword: end
     - keyword: loop
 - statement_terminator: ;

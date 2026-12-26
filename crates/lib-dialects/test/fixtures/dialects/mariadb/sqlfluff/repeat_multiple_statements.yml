@@ -12,16 +12,14 @@ file:
           - variable: '@a'
           - binary_operator: +
           - numeric_literal: '1'
-- statement_terminator: ;
-- statement:
-  - select_statement:
-    - select_clause:
-      - keyword: select
-      - select_clause_element:
-        - numeric_literal: '1'
-- statement_terminator: ;
-- statement:
-  - repeat_statement:
+    - statement_terminator: ;
+    - statement:
+      - select_statement:
+        - select_clause:
+          - keyword: select
+          - select_clause_element:
+            - numeric_literal: '1'
+    - statement_terminator: ;
     - keyword: until
     - expression:
       - variable: '@a'

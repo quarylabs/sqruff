@@ -1,11 +1,11 @@
 file:
 - statement:
-  - transaction_statement:
+  - compound_statement:
     - naked_identifier: blocks
     - colon: ':'
     - keyword: BEGIN
     - statement:
-      - transaction_statement:
+      - compound_statement:
         - naked_identifier: nest
         - colon: ':'
         - keyword: begin
@@ -16,14 +16,10 @@ file:
             - comparison_operator:
               - raw_comparison_operator: =
             - numeric_literal: '1'
-- statement_terminator: ;
-- statement:
-  - transaction_statement:
-    - keyword: end
-    - naked_identifier: nest
-- statement_terminator: ;
-- statement:
-  - transaction_statement:
+        - statement_terminator: ;
+        - keyword: end
+        - naked_identifier: nest
+    - statement_terminator: ;
     - keyword: END
     - naked_identifier: blocks
 - statement_terminator: '~'

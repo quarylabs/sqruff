@@ -1102,7 +1102,7 @@ Databricks SQL dialect for lakehouse analytics.
 ```
 
 <details>
-<summary>Segment types (311)</summary>
+<summary>Segment types (312)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -1219,6 +1219,7 @@ Databricks SQL dialect for lakehouse analytics.
 <li><code>end_hint</code></li>
 <li><code>end_of_file</code></li>
 <li><code>end_square_bracket</code></li>
+<li><code>execute_immediate_statement</code></li>
 <li><code>explain_statement</code></li>
 <li><code>expression</code></li>
 <li><code>fetch_clause</code></li>
@@ -1670,7 +1671,7 @@ Apache Doris SQL dialect, based on MySQL.
 ```
 
 <details>
-<summary>Segment types (274)</summary>
+<summary>Segment types (276)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -1723,6 +1724,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>comment_clause</code></li>
 <li><code>common_table_expression</code></li>
 <li><code>comparison_operator</code></li>
+<li><code>compound_statement</code></li>
 <li><code>create_cast_statement</code></li>
 <li><code>create_database_statement</code></li>
 <li><code>create_event_statement</code></li>
@@ -1828,6 +1830,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>json_table_columns_clause</code></li>
 <li><code>keyword</code></li>
 <li><code>kill_statement</code></li>
+<li><code>leave_statement</code></li>
 <li><code>like_operator</code></li>
 <li><code>limit_clause</code></li>
 <li><code>list_partition_definition</code></li>
@@ -1966,7 +1969,7 @@ DuckDB SQL dialect for in-process analytical database.
 ```
 
 <details>
-<summary>Segment types (367)</summary>
+<summary>Segment types (368)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -2033,6 +2036,7 @@ DuckDB SQL dialect for in-process analytical database.
 <li><code>case_expression</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
+<li><code>checkpoint_statement</code></li>
 <li><code>cluster_statement</code></li>
 <li><code>collation_reference</code></li>
 <li><code>colon</code></li>
@@ -3735,7 +3739,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 ```
 
 <details>
-<summary>Segment types (275)</summary>
+<summary>Segment types (277)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -3789,6 +3793,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>comment_clause</code></li>
 <li><code>common_table_expression</code></li>
 <li><code>comparison_operator</code></li>
+<li><code>compound_statement</code></li>
 <li><code>create_cast_statement</code></li>
 <li><code>create_database_statement</code></li>
 <li><code>create_event_statement</code></li>
@@ -3891,6 +3896,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>json_table_columns_clause</code></li>
 <li><code>keyword</code></li>
 <li><code>kill_statement</code></li>
+<li><code>leave_statement</code></li>
 <li><code>like_operator</code></li>
 <li><code>limit_clause</code></li>
 <li><code>load_data_statement</code></li>
@@ -4339,7 +4345,7 @@ MySQL SQL dialect for the popular open-source database.
 ```
 
 <details>
-<summary>Segment types (267)</summary>
+<summary>Segment types (269)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -4392,6 +4398,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>comment_clause</code></li>
 <li><code>common_table_expression</code></li>
 <li><code>comparison_operator</code></li>
+<li><code>compound_statement</code></li>
 <li><code>create_cast_statement</code></li>
 <li><code>create_database_statement</code></li>
 <li><code>create_event_statement</code></li>
@@ -4494,6 +4501,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>json_table_columns_clause</code></li>
 <li><code>keyword</code></li>
 <li><code>kill_statement</code></li>
+<li><code>leave_statement</code></li>
 <li><code>like_operator</code></li>
 <li><code>limit_clause</code></li>
 <li><code>load_data_statement</code></li>
@@ -6167,7 +6175,7 @@ Apache Spark SQL dialect for big data processing.
 ```
 
 <details>
-<summary>Segment types (281)</summary>
+<summary>Segment types (282)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -6271,6 +6279,7 @@ Apache Spark SQL dialect for big data processing.
 <li><code>end_hint</code></li>
 <li><code>end_of_file</code></li>
 <li><code>end_square_bracket</code></li>
+<li><code>execute_immediate_statement</code></li>
 <li><code>explain_statement</code></li>
 <li><code>expression</code></li>
 <li><code>fetch_clause</code></li>
@@ -6667,7 +6676,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 ```
 
 <details>
-<summary>Segment types (283)</summary>
+<summary>Segment types (285)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -6720,6 +6729,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>comment_clause</code></li>
 <li><code>common_table_expression</code></li>
 <li><code>comparison_operator</code></li>
+<li><code>compound_statement</code></li>
 <li><code>create_cast_statement</code></li>
 <li><code>create_database_statement</code></li>
 <li><code>create_event_statement</code></li>
@@ -6828,6 +6838,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>json_table_columns_clause</code></li>
 <li><code>keyword</code></li>
 <li><code>kill_statement</code></li>
+<li><code>leave_statement</code></li>
 <li><code>like_operator</code></li>
 <li><code>limit_clause</code></li>
 <li><code>load_data_desc</code></li>

@@ -9,6 +9,7 @@ use sqruff_lib_core::parser::grammar::anyof::{
 use sqruff_lib_core::parser::grammar::delimited::Delimited;
 use sqruff_lib_core::parser::grammar::sequence::Bracketed;
 use sqruff_lib_core::parser::lexer::{Matcher, Pattern};
+use sqruff_lib_core::parser::lookahead::LookaheadExclude;
 use sqruff_lib_core::parser::matchable::MatchableTrait;
 use sqruff_lib_core::parser::node_matcher::NodeMatcher;
 use sqruff_lib_core::parser::parsers::{RegexParser, StringParser, TypedParser};
@@ -1363,10 +1364,174 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                         Ref::new("NakedIdentifierSegment").to_matchable(),
                     ])
                     .to_matchable(),
-                    Ref::new("EqualsSegment").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::new("EqualsSegment").to_matchable(),
+                        one_of(vec![
+                            Ref::new("BackQuotedIdentifierSegment").to_matchable(),
+                            Ref::new("NakedIdentifierSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            // `CREATE GOVERNED TAG` statement.
+            // https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-governed-tag
+            "CreateGovernedTagStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::Statement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("CREATE").to_matchable(),
+                    Ref::keyword("GOVERNED").to_matchable(),
+                    Ref::keyword("TAG").to_matchable(),
                     one_of(vec![
                         Ref::new("BackQuotedIdentifierSegment").to_matchable(),
                         Ref::new("NakedIdentifierSegment").to_matchable(),
+                    ])
+                    .to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("VALUES").to_matchable(),
+                        Bracketed::new(vec![
+                            Delimited::new(vec![Ref::new("QuotedLiteralSegment").to_matchable()])
+                                .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            // `CREATE POLICY` statement.
+            // https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-policy
+            "CreatePolicyStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::Statement, |_| {
+                let principal = || {
+                    one_of(vec![
+                        Ref::new("BackQuotedIdentifierSegment").to_matchable(),
+                        Ref::new("NakedIdentifierSegment").to_matchable(),
+                    ])
+                    .to_matchable()
+                };
+
+                let match_column_item = Sequence::new(vec![
+                    Ref::new("ExpressionSegment").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("AS").optional().to_matchable(),
+                        Ref::new("NakedIdentifierSegment").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable();
+
+                let common_tail = vec![
+                    Ref::keyword("TO").to_matchable(),
+                    Delimited::new(vec![principal()]).to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("EXCEPT").to_matchable(),
+                        Delimited::new(vec![principal()]).to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                    Ref::keyword("FOR").to_matchable(),
+                    Ref::keyword("TABLES").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("WHEN").to_matchable(),
+                        Ref::new("ExpressionSegment").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("MATCH").to_matchable(),
+                        Ref::keyword("COLUMNS").to_matchable(),
+                        Delimited::new(vec![match_column_item]).to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ];
+
+                let mut column_mask_seq = vec![
+                    Ref::keyword("COLUMN").to_matchable(),
+                    Ref::keyword("MASK").to_matchable(),
+                    Ref::new("FunctionNameSegment").to_matchable(),
+                ];
+                column_mask_seq.extend(common_tail.clone());
+                column_mask_seq.extend(vec![
+                    Ref::keyword("ON").to_matchable(),
+                    Ref::keyword("COLUMN").to_matchable(),
+                    Ref::new("NakedIdentifierSegment").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("USING").to_matchable(),
+                        Ref::keyword("COLUMNS").to_matchable(),
+                        Bracketed::new(vec![
+                            Delimited::new(vec![Ref::new("ExpressionSegment").to_matchable()])
+                                .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ]);
+
+                let mut row_filter_seq = vec![
+                    Ref::keyword("ROW").to_matchable(),
+                    Ref::keyword("FILTER").to_matchable(),
+                    Ref::new("FunctionNameSegment").to_matchable(),
+                ];
+                row_filter_seq.extend(common_tail);
+                row_filter_seq.push(
+                    Sequence::new(vec![
+                        Ref::keyword("USING").to_matchable(),
+                        Ref::keyword("COLUMNS").to_matchable(),
+                        Bracketed::new(vec![
+                            Delimited::new(vec![Ref::new("ExpressionSegment").to_matchable()])
+                                .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                );
+
+                Sequence::new(vec![
+                    Ref::keyword("CREATE").to_matchable(),
+                    Ref::new("OrReplaceGrammar").optional().to_matchable(),
+                    Ref::keyword("POLICY").to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    Ref::keyword("ON").to_matchable(),
+                    one_of(vec![
+                        Ref::keyword("METASTORE").to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("CATALOG").to_matchable(),
+                            Ref::new("CatalogReferenceSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("SCHEMA").to_matchable(),
+                            Ref::new("DatabaseReferenceSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("TABLE").to_matchable(),
+                            Ref::new("TableReferenceSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                    Ref::new("CommentGrammar").optional().to_matchable(),
+                    one_of(vec![
+                        Sequence::new(column_mask_seq).to_matchable(),
+                        Sequence::new(row_filter_seq).to_matchable(),
                     ])
                     .to_matchable(),
                 ])
@@ -1945,6 +2110,66 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
     );
 
     databricks.replace_grammar(
+        "FromExpressionElementSegment",
+        Sequence::new(vec![
+            Ref::new("PreTableFunctionKeywordsGrammar")
+                .optional()
+                .to_matchable(),
+            optionally_bracketed(vec![Ref::new("TableExpressionSegment").to_matchable()])
+                .to_matchable(),
+            Ref::new("SamplingExpressionSegment")
+                .optional()
+                .to_matchable(),
+            Ref::new("PostTableExpressionGrammar")
+                .optional()
+                .to_matchable(),
+            Ref::new("AliasExpressionSegment")
+                .exclude(one_of(vec![
+                    Ref::new("FromClauseTerminatorGrammar").to_matchable(),
+                    Ref::new("JoinLikeClauseGrammar").to_matchable(),
+                    LookaheadExclude::new("WITH", "(").to_matchable(),
+                ]))
+                .optional()
+                .to_matchable(),
+            AnyNumberOf::new(vec![Ref::new("LateralViewClauseSegment").to_matchable()])
+                .to_matchable(),
+            Ref::new("NamedWindowSegment").optional().to_matchable(),
+            Ref::new("PostTableExpressionGrammar")
+                .optional()
+                .to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
+    databricks.replace_grammar(
+        "PostTableExpressionGrammar",
+        Sequence::new(vec![
+            Ref::keyword("WITH").to_matchable(),
+            Bracketed::new(vec![
+                Delimited::new(vec![
+                    Sequence::new(vec![
+                        Ref::new("NakedIdentifierSegment").to_matchable(),
+                        Sequence::new(vec![
+                            Ref::new("EqualsSegment").to_matchable(),
+                            one_of(vec![
+                                Ref::new("LiteralGrammar").to_matchable(),
+                                Ref::new("NakedIdentifierSegment").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .config(|this| this.optional())
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
+    databricks.replace_grammar(
         "FunctionNameIdentifierSegment",
         one_of(vec![
             TypedParser::new(SyntaxKind::Word, SyntaxKind::FunctionNameIdentifier).to_matchable(),
@@ -2503,6 +2728,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             Ref::new("TableReferenceSegment").to_matchable(),
             Bracketed::new(vec![
                 Delimited::new(vec![
+                    Ref::new("MaterializedViewExpectationConstraintSegment").to_matchable(),
                     Sequence::new(vec![
                         Ref::new("ColumnReferenceSegment").to_matchable(),
                         Ref::new("CommentClauseSegment").optional().to_matchable(),
@@ -3167,6 +3393,8 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                     Ref::new("CommentOnStatementSegment").to_matchable(),
                     Ref::new("DeclareOrReplaceVariableStatementSegment").to_matchable(),
                     Ref::new("TagStatementSegment").to_matchable(),
+                    Ref::new("CreateGovernedTagStatementSegment").to_matchable(),
+                    Ref::new("CreatePolicyStatementSegment").to_matchable(),
                     Ref::new("UnsetTagStatementSegment").to_matchable(),
                     Ref::new("MagicCellStatementSegment").to_matchable(),
                     Ref::new("ApplyChangesIntoStatementSegment").to_matchable(),

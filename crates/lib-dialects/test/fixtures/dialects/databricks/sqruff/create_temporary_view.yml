@@ -1,0 +1,162 @@
+file:
+- statement:
+  - create_view_statement:
+    - keyword: CREATE
+    - keyword: TEMPORARY
+    - keyword: VIEW
+    - table_reference:
+      - object_reference:
+        - naked_identifier: customer_updates_clean
+    - bracketed:
+      - start_bracket: (
+      - constraint_statement:
+        - keyword: CONSTRAINT
+        - object_reference:
+          - naked_identifier: valid_customer_phone
+        - keyword: EXPECT
+        - bracketed:
+          - start_bracket: (
+          - expression:
+            - column_reference:
+              - naked_identifier: operation
+            - comparison_operator:
+              - raw_comparison_operator: =
+            - quoted_literal: '''DELETE'''
+            - binary_operator: OR
+            - column_reference:
+              - naked_identifier: is_valid_phone
+            - binary_operator: OR
+            - column_reference:
+              - naked_identifier: is_legacy
+          - end_bracket: )
+        - keyword: ON
+        - keyword: VIOLATION
+        - keyword: DROP
+        - keyword: ROW
+      - comma: ','
+      - constraint_statement:
+        - keyword: CONSTRAINT
+        - object_reference:
+          - naked_identifier: valid_process_date
+        - keyword: EXPECT
+        - bracketed:
+          - start_bracket: (
+          - expression:
+            - column_reference:
+              - naked_identifier: is_valid_process_date
+          - end_bracket: )
+        - keyword: ON
+        - keyword: VIOLATION
+        - keyword: FAIL
+        - keyword: UPDATE
+      - end_bracket: )
+    - keyword: AS
+    - select_statement:
+      - select_clause:
+        - keyword: SELECT
+        - select_clause_element:
+          - wildcard_expression:
+            - wildcard_identifier:
+              - star: '*'
+            - select_except_clause:
+              - keyword: EXCEPT
+              - bracketed:
+                - start_bracket: (
+                - column_reference:
+                  - naked_identifier: process_date
+                - comma: ','
+                - column_reference:
+                  - naked_identifier: process_date_ts
+                - end_bracket: )
+        - comma: ','
+        - select_clause_element:
+          - column_reference:
+            - naked_identifier: process_date_ts
+          - alias_expression:
+            - alias_operator:
+              - keyword: AS
+            - naked_identifier: process_date
+      - from_clause:
+        - keyword: FROM
+        - from_expression:
+          - from_expression_element:
+            - keyword: STREAM
+            - table_expression:
+              - table_reference:
+                - object_reference:
+                  - naked_identifier: customer_updates_validated
+- statement_terminator: ;
+- statement:
+  - create_view_statement:
+    - keyword: CREATE
+    - keyword: TEMPORARY
+    - keyword: VIEW
+    - table_reference:
+      - object_reference:
+        - naked_identifier: contacts_clean
+    - bracketed:
+      - start_bracket: (
+      - column_reference:
+        - naked_identifier: name
+      - comment_clause:
+        - keyword: COMMENT
+        - quoted_literal: '''Contact full name'''
+      - comma: ','
+      - column_reference:
+        - naked_identifier: email
+      - comma: ','
+      - constraint_statement:
+        - keyword: CONSTRAINT
+        - object_reference:
+          - naked_identifier: valid_contact_phone
+        - keyword: EXPECT
+        - bracketed:
+          - start_bracket: (
+          - expression:
+            - column_reference:
+              - naked_identifier: operation
+            - comparison_operator:
+              - raw_comparison_operator: =
+            - quoted_literal: '''DELETE'''
+            - binary_operator: OR
+            - column_reference:
+              - naked_identifier: is_valid_phone
+          - end_bracket: )
+        - keyword: ON
+        - keyword: VIOLATION
+        - keyword: DROP
+        - keyword: ROW
+      - comma: ','
+      - constraint_statement:
+        - keyword: CONSTRAINT
+        - object_reference:
+          - naked_identifier: valid_email
+        - keyword: EXPECT
+        - bracketed:
+          - start_bracket: (
+          - expression:
+            - column_reference:
+              - naked_identifier: email
+            - keyword: IS
+            - keyword: NOT
+            - null_literal: 'NULL'
+          - end_bracket: )
+      - end_bracket: )
+    - keyword: AS
+    - select_statement:
+      - select_clause:
+        - keyword: SELECT
+        - select_clause_element:
+          - wildcard_expression:
+            - wildcard_identifier:
+              - star: '*'
+      - from_clause:
+        - keyword: FROM
+        - from_expression:
+          - from_expression_element:
+            - keyword: STREAM
+            - table_expression:
+              - table_reference:
+                - object_reference:
+                  - naked_identifier: contacts_validated
+- statement_terminator: ;

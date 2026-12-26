@@ -1,0 +1,147 @@
+file:
+- statement:
+  - create_view_statement:
+    - keyword: CREATE
+    - keyword: TEMPORARY
+    - keyword: VIEW
+    - table_reference:
+      - object_reference:
+        - naked_identifier: contacts_validated
+    - keyword: AS
+    - select_statement:
+      - select_clause:
+        - keyword: SELECT
+        - select_clause_element:
+          - column_reference:
+            - naked_identifier: id
+        - comma: ','
+        - select_clause_element:
+          - column_reference:
+            - naked_identifier: firstName
+        - comma: ','
+        - select_clause_element:
+          - column_reference:
+            - naked_identifier: lastName
+        - comma: ','
+        - select_clause_element:
+          - column_reference:
+            - naked_identifier: email
+        - comma: ','
+        - select_clause_element:
+          - column_reference:
+            - naked_identifier: phone
+      - from_clause:
+        - keyword: FROM
+        - from_expression:
+          - from_expression_element:
+            - keyword: STREAM
+            - table_expression:
+              - table_reference:
+                - object_reference:
+                  - naked_identifier: contact
+            - keyword: WITH
+            - bracketed:
+              - start_bracket: (
+              - naked_identifier: readChangeFeed
+              - comparison_operator:
+                - raw_comparison_operator: =
+              - boolean_literal: 'true'
+              - end_bracket: )
+      - where_clause:
+        - keyword: WHERE
+        - expression:
+          - column_reference:
+            - naked_identifier: _change_type
+          - keyword: IN
+          - bracketed:
+            - start_bracket: (
+            - quoted_literal: '''insert'''
+            - comma: ','
+            - quoted_literal: '''update_postimage'''
+            - comma: ','
+            - quoted_literal: '''delete'''
+            - end_bracket: )
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - wildcard_expression:
+          - wildcard_identifier:
+            - star: '*'
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - keyword: STREAM
+          - table_expression:
+            - table_reference:
+              - object_reference:
+                - naked_identifier: source_table
+          - keyword: WITH
+          - bracketed:
+            - start_bracket: (
+            - naked_identifier: SKIPCHANGECOMMITS
+            - end_bracket: )
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - wildcard_expression:
+          - wildcard_identifier:
+            - star: '*'
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - keyword: STREAM
+          - table_expression:
+            - table_reference:
+              - object_reference:
+                - naked_identifier: source_table
+          - keyword: WITH
+          - bracketed:
+            - start_bracket: (
+            - naked_identifier: SKIPCHANGECOMMITS
+            - comparison_operator:
+              - raw_comparison_operator: =
+            - boolean_literal: 'TRUE'
+            - end_bracket: )
+          - alias_expression:
+            - alias_operator:
+              - keyword: AS
+            - naked_identifier: s
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - wildcard_expression:
+          - wildcard_identifier:
+            - star: '*'
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - keyword: STREAM
+          - table_expression:
+            - table_reference:
+              - object_reference:
+                - naked_identifier: source_table
+          - alias_expression:
+            - alias_operator:
+              - keyword: AS
+            - naked_identifier: s
+          - keyword: WITH
+          - bracketed:
+            - start_bracket: (
+            - naked_identifier: SKIPCHANGECOMMITS
+            - comparison_operator:
+              - raw_comparison_operator: =
+            - boolean_literal: 'TRUE'
+            - end_bracket: )
+- statement_terminator: ;

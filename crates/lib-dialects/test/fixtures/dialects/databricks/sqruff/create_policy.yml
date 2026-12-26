@@ -1,0 +1,186 @@
+file:
+- statement:
+  - statement:
+    - keyword: CREATE
+    - keyword: POLICY
+    - object_reference:
+      - naked_identifier: mask_address
+    - keyword: ON
+    - keyword: CATALOG
+    - catalog_reference:
+      - naked_identifier: prep_prod
+    - keyword: COLUMN
+    - keyword: MASK
+    - function_name:
+      - function_name_identifier: mask_pii
+    - keyword: TO
+    - quoted_identifier: '`account users`'
+    - keyword: EXCEPT
+    - quoted_identifier: '`admins`'
+    - keyword: FOR
+    - keyword: TABLES
+    - keyword: MATCH
+    - keyword: COLUMNS
+    - expression:
+      - function:
+        - function_name:
+          - function_name_identifier: has_tag_value
+        - function_contents:
+          - bracketed:
+            - start_bracket: (
+            - expression:
+              - quoted_literal: '''pii'''
+            - comma: ','
+            - expression:
+              - quoted_literal: '''address'''
+            - end_bracket: )
+    - keyword: AS
+    - naked_identifier: address_col
+    - keyword: ON
+    - keyword: COLUMN
+    - naked_identifier: address_col
+    - keyword: USING
+    - keyword: COLUMNS
+    - bracketed:
+      - start_bracket: (
+      - expression:
+        - numeric_literal: '4'
+      - end_bracket: )
+- statement_terminator: ;
+- statement:
+  - statement:
+    - keyword: CREATE
+    - keyword: OR
+    - keyword: REPLACE
+    - keyword: POLICY
+    - object_reference:
+      - naked_identifier: rls_policy
+    - keyword: ON
+    - keyword: CATALOG
+    - catalog_reference:
+      - naked_identifier: main
+    - keyword: COMMENT
+    - quoted_literal: '''Filter rows by region'''
+    - keyword: ROW
+    - keyword: FILTER
+    - function_name:
+      - naked_identifier: main
+      - dot: .
+      - naked_identifier: security
+      - dot: .
+      - function_name_identifier: region_filter
+    - keyword: TO
+    - quoted_identifier: '`account users`'
+    - keyword: EXCEPT
+    - naked_identifier: admins
+    - keyword: FOR
+    - keyword: TABLES
+    - keyword: WHEN
+    - expression:
+      - function:
+        - function_name:
+          - function_name_identifier: has_tag
+        - function_contents:
+          - bracketed:
+            - start_bracket: (
+            - expression:
+              - quoted_literal: '''region'''
+            - end_bracket: )
+    - keyword: MATCH
+    - keyword: COLUMNS
+    - expression:
+      - function:
+        - function_name:
+          - function_name_identifier: has_tag
+        - function_contents:
+          - bracketed:
+            - start_bracket: (
+            - expression:
+              - quoted_literal: '''region'''
+            - end_bracket: )
+    - keyword: AS
+    - naked_identifier: reg_col
+    - keyword: USING
+    - keyword: COLUMNS
+    - bracketed:
+      - start_bracket: (
+      - expression:
+        - column_reference:
+          - naked_identifier: reg_col
+      - end_bracket: )
+- statement_terminator: ;
+- statement:
+  - statement:
+    - keyword: CREATE
+    - keyword: POLICY
+    - object_reference:
+      - naked_identifier: multi_match_policy
+    - keyword: ON
+    - keyword: SCHEMA
+    - object_reference:
+      - naked_identifier: main
+      - dot: .
+      - naked_identifier: sales
+    - keyword: COLUMN
+    - keyword: MASK
+    - function_name:
+      - naked_identifier: main
+      - dot: .
+      - naked_identifier: security
+      - dot: .
+      - function_name_identifier: mask_val
+    - keyword: TO
+    - quoted_identifier: '`analysts`'
+    - comma: ','
+    - quoted_identifier: '`data_engineers`'
+    - keyword: FOR
+    - keyword: TABLES
+    - keyword: MATCH
+    - keyword: COLUMNS
+    - expression:
+      - function:
+        - function_name:
+          - function_name_identifier: has_tag_value
+        - function_contents:
+          - bracketed:
+            - start_bracket: (
+            - expression:
+              - quoted_literal: '''pii'''
+            - comma: ','
+            - expression:
+              - quoted_literal: '''email'''
+            - end_bracket: )
+    - keyword: AS
+    - naked_identifier: col1
+    - comma: ','
+    - expression:
+      - function:
+        - function_name:
+          - function_name_identifier: has_tag_value
+        - function_contents:
+          - bracketed:
+            - start_bracket: (
+            - expression:
+              - quoted_literal: '''pii'''
+            - comma: ','
+            - expression:
+              - quoted_literal: '''phone'''
+            - end_bracket: )
+    - keyword: AS
+    - naked_identifier: col2
+    - keyword: ON
+    - keyword: COLUMN
+    - naked_identifier: col1
+    - keyword: USING
+    - keyword: COLUMNS
+    - bracketed:
+      - start_bracket: (
+      - expression:
+        - column_reference:
+          - naked_identifier: col1
+      - comma: ','
+      - expression:
+        - column_reference:
+          - naked_identifier: col2
+      - end_bracket: )
+- statement_terminator: ;

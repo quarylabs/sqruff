@@ -1,4 +1,5 @@
 use hashbrown::HashMap;
+use sqruff_lib_core::dialects::init::DialectKind;
 use sqruff_lib_core::dialects::syntax::{SyntaxKind, SyntaxSet};
 
 use super::cp01::handle_segment;
@@ -33,6 +34,8 @@ impl Rule for RuleCP05 {
 
     fn long_description(&self) -> &'static str {
         r#"
+This rule is disabled for ClickHouse because its data type names are case-sensitive.
+
 **Anti-pattern**
 
 In this example, `int` and `unsigned` are in lower-case whereas `VARCHAR` is in upper-case.
@@ -66,6 +69,12 @@ CREATE TABLE t (
     }
 
     fn eval(&self, context: &RuleContext) -> Vec<LintResult> {
+        // Most ClickHouse data type names (`String`, `UInt8`, `Nullable`, ...)
+        // are case-sensitive, so recasing them breaks the query.
+        if context.dialect.name == DialectKind::Clickhouse {
+            return Vec::new();
+        }
+
         let mut results = Vec::new();
 
         if context.segment.is_type(SyntaxKind::PrimitiveType)

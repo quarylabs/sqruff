@@ -1,4 +1,4 @@
-use line_index::LineIndex;
+use line_index::{LineIndex, WideEncoding};
 use lineage::{Lineage, Node};
 use serde::Serialize;
 use sqruff_lib::core::config::FluffConfig;
@@ -113,13 +113,20 @@ impl Linter {
                 };
             }
         };
+        let position = |offset: usize| {
+            let location = line_index.line_col(offset.try_into().unwrap());
+            line_index.to_wide(WideEncoding::Utf16, location).unwrap()
+        };
         let violations = result.violations();
 
         let diagnostics = violations
             .iter()
             .map(|violation| {
-                let start = line_index.line_col(violation.source_slice.start.try_into().unwrap());
-                let end = line_index.line_col(violation.source_slice.end.try_into().unwrap());
+                let range = result
+                    .newline_map()
+                    .to_original_range(violation.source_slice.clone());
+                let start = position(range.start);
+                let end = position(range.end);
 
                 Diagnostic {
                     message: violation.description.clone(),
@@ -271,4 +278,20 @@ fn format_lexer_output(segments: &[ErasedSegment]) -> String {
 
     let output = LexerOutput { tokens };
     serde_yaml::to_string(&output).unwrap_or_else(|e| format!("Error serializing: {}", e))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn diagnostics_use_original_utf16_columns_after_a_bom() {
+        let linter = Linter::new("[sqruff]\ndialect = ansi\nrules = CP01\n");
+        let result = linter.check("\u{feff}SELECT 'é' from foo\n", Tool::Format);
+        let diagnostics = result.diagnostics();
+        assert_eq!(diagnostics.len(), 1);
+        assert_eq!(diagnostics[0].start_column, 13);
+        assert_eq!(diagnostics[0].end_column, 17);
+        assert_eq!(result.secondary(), "\u{feff}SELECT 'é' FROM foo\n");
+    }
 }

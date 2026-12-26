@@ -330,6 +330,8 @@ impl LanguageServer {
             }
         };
 
+        // The parser omits a leading BOM. In the editor it occupies one UTF-16 unit.
+        let has_bom = result.newline_map().has_bom();
         let diagnostics = result
             .into_violations()
             .into_iter()
@@ -337,7 +339,8 @@ impl LanguageServer {
                 let range = {
                     let pos = Position::new(
                         (violation.line_no as u32).saturating_sub(1),
-                        (violation.line_pos as u32).saturating_sub(1),
+                        (violation.line_pos as u32).saturating_sub(1)
+                            + u32::from(has_bom && violation.line_no == 1),
                     );
                     lsp_types::Range::new(pos, pos)
                 };
@@ -710,6 +713,25 @@ mod tests {
         );
 
         (lsp, diagnostics)
+    }
+
+    #[test]
+    fn diagnostics_use_document_columns_after_a_bom() {
+        let root = TempRoot::new();
+        fs::write(
+            root.path.join(".sqruff"),
+            "[sqruff]\ndialect = ansi\nrules = CP01\n",
+        )
+        .unwrap();
+        let (lsp, diagnostics) = diagnostics_lsp(&root.path);
+        let path = root.path.join("query.sql");
+        let sql = "\u{feff}SELECT a from foo\n";
+        fs::write(&path, sql).unwrap();
+        lsp.check_file(path_to_uri(&path), sql);
+        let messages = diagnostics.lock().unwrap();
+        let violations = &messages.last().unwrap().diagnostics;
+        assert_eq!(violations.len(), 1);
+        assert_eq!(violations[0].range.start, Position::new(0, 10));
     }
 
     #[test]

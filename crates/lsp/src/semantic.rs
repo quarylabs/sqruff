@@ -8,6 +8,7 @@
 //! listed so new dialect kinds require a deliberate classification.
 
 use lsp_types::{SemanticToken, SemanticTokenType, SemanticTokensLegend};
+use sqruff_lib::core::linter::common::NewlineMap;
 use sqruff_lib::core::linter::core::Linter;
 use sqruff_lib_core::dialects::syntax::SyntaxKind;
 use sqruff_lib_core::parser::segments::{ErasedSegment, Tables};
@@ -1506,7 +1507,7 @@ pub fn semantic_tokens(
     match linter.parse_string(&tables, source, filename) {
         Ok(parsed) => parsed
             .tree
-            .map(|tree| build_semantic_tokens(&tree, source))
+            .map(|tree| build_semantic_tokens(&tree, source, &parsed.newline_map))
             .unwrap_or_default(),
         Err(e) => {
             eprintln!("Failed to parse for semantic tokens: {}", e.value);
@@ -1516,7 +1517,11 @@ pub fn semantic_tokens(
 }
 
 /// Build delta-encoded LSP semantic tokens from a parsed `tree` over `source`.
-pub(crate) fn build_semantic_tokens(tree: &ErasedSegment, source: &str) -> Vec<SemanticToken> {
+fn build_semantic_tokens(
+    tree: &ErasedSegment,
+    source: &str,
+    newline_map: &NewlineMap,
+) -> Vec<SemanticToken> {
     let line_index = LineIndex::new(source);
     let mut tokens: Vec<RawToken> = Vec::new();
 
@@ -1528,11 +1533,10 @@ pub(crate) fn build_semantic_tokens(tree: &ErasedSegment, source: &str) -> Vec<S
             continue;
         };
 
-        let range = marker.source_slice.clone();
-        if range.is_empty() || range.end > source.len() {
+        let range = newline_map.to_original_range(marker.source_slice.clone());
+        let Some(text) = source.get(range.clone()) else {
             continue;
-        }
-        let text = &source[range.clone()];
+        };
         let token_type = highlight.token_type();
 
         // The LSP wire format cannot represent a token spanning multiple lines,
@@ -1719,6 +1723,14 @@ mod tests {
         assert_eq!(comment_tokens.len(), 2);
         assert_eq!(comment_tokens[0].0, 0);
         assert_eq!(comment_tokens[1].0, 1);
+    }
+
+    #[test]
+    fn token_ranges_account_for_a_leading_bom_and_crlf() {
+        let decoded = tokens("\u{feff}SELECT 'éa';\r\nSELECT 1;");
+        assert_eq!(decoded[0], (0, 1, 6, Highlight::Keyword.token_type()));
+        assert_eq!(decoded[1], (0, 8, 4, Highlight::String.token_type()));
+        assert!(decoded.contains(&(1, 0, 6, Highlight::Keyword.token_type())));
     }
 
     #[test]

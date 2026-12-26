@@ -116,6 +116,7 @@ impl Linter {
     }
 
     fn with_inline_config(&self, sql: &str) -> Result<Option<Self>, SQLFluffUserError> {
+        let sql = sql.strip_prefix(NewlineMap::BOM).unwrap_or(sql);
         if !sql.lines().any(|line| {
             let line = line.trim();
             line.starts_with("-- sqlfluff:") || line.starts_with("-- sqruff:")
@@ -1315,6 +1316,7 @@ mod tests {
             .unwrap();
         for (sql, expected) in [
             ("-- sqruff:rules:ZZ01\nselect  1", "ZZ01"),
+            ("\u{feff}-- sqlfluff:rules:ZZ01\nselect  1", "ZZ01"),
             (
                 "-- sqruff:rules:capitalisation.keywords:capitalisation_policy:upper\nselect  1",
                 "CP01",

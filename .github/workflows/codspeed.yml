@@ -28,7 +28,7 @@ jobs:
       - name: Setup rust toolchain, cache and cargo-codspeed binary
         uses: moonrepo/setup-rust@abb2d32350334249b178c401e5ec5836e0cd88d3 # ratchet:moonrepo/setup-rust@v1
         with:
-          channel: 1.99.0
+          channel: 1.100.1
           cache-target: release
           bins: cargo-codspeed
 
@@ -41,7 +41,7 @@ jobs:
         run: cargo codspeed build --package sqruff-lib
 
       - name: Run the benchmarks
-        uses: CodSpeedHQ/action@61efe07e57e55bedeab750c434504de272a56e8c # ratchet:CodSpeedHQ/action@v5.6.1
+        uses: CodSpeedHQ/action@3035313c2eadbc2a714709ef24bffd2f82b9c469 # ratchet:CodSpeedHQ/action@v5.8.2
         with:
           run: cargo codspeed run --package sqruff-lib
           mode: walltime

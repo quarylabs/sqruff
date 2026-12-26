@@ -220,4 +220,27 @@ mod tests {
             "SELECT a FROM foo"
         );
     }
+
+    #[test]
+    fn run_fix_keeps_utf8_byte_order_mark() {
+        let mut tmp = tempfile::Builder::new().suffix(".sql").tempfile().unwrap();
+        tmp.write_all("\u{feff}SELECT a from foo\n".as_bytes())
+            .unwrap();
+        tmp.flush().unwrap();
+
+        let args = FixArgs {
+            paths: vec![tmp.path().to_path_buf()],
+            format: Format::None,
+            quiet: false,
+            verbose: 0,
+            disregard_sqruffignores: false,
+        };
+        let config = FluffConfig::from_source("[sqruff]\ndialect = ansi\nrules = CP01\n", None);
+
+        assert_eq!(run_fix(args, config, ignore_none, true), 0);
+        assert_eq!(
+            std::fs::read_to_string(tmp.path()).unwrap(),
+            "\u{feff}SELECT a FROM foo\n"
+        );
+    }
 }

@@ -555,7 +555,7 @@ UNION DISTINCT
 SELECT a, b FROM table_2
 ```
 
-**Dialects where this rule is skipped:** `duckdb`, `exasol`, `postgres`, `sparksql`
+**Dialects where this rule is skipped:** `duckdb`, `exasol`, `oracle`, `postgres`, `sparksql`, `sqlite`, `teradata`, `tsql`
 
 ### ambiguous.order_by
 
@@ -1014,6 +1014,8 @@ Inconsistent capitalisation of datatypes.
 **Groups:** `all`, `core`, `capitalisation`
 
 **Fixable:** Yes
+
+This rule is disabled for ClickHouse because its data type names are case-sensitive.
 
 **Anti-pattern**
 

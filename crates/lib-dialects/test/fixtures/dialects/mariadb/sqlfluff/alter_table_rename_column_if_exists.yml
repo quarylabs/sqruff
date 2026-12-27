@@ -1,0 +1,75 @@
+file:
+- statement:
+  - alter_table_statement:
+    - keyword: ALTER
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: example_error
+    - keyword: RENAME
+    - keyword: COLUMN
+    - keyword: IF
+    - keyword: EXISTS
+    - column_reference:
+      - naked_identifier: example_column
+    - keyword: TO
+    - column_reference:
+      - naked_identifier: new_name
+- statement_terminator: ;
+- statement:
+  - alter_table_statement:
+    - keyword: ALTER
+    - keyword: TABLE
+    - keyword: IF
+    - keyword: EXISTS
+    - table_reference:
+      - quoted_identifier: '`example_error`'
+    - keyword: RENAME
+    - keyword: COLUMN
+    - keyword: IF
+    - keyword: EXISTS
+    - column_reference:
+      - quoted_identifier: '`example_column`'
+    - keyword: TO
+    - column_reference:
+      - quoted_identifier: '`new_name`'
+- statement_terminator: ;
+- statement:
+  - alter_table_statement:
+    - keyword: ALTER
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: example_error
+    - keyword: RENAME
+    - keyword: COLUMN
+    - keyword: IF
+    - keyword: EXISTS
+    - column_reference:
+      - naked_identifier: example_column
+    - keyword: TO
+    - column_reference:
+      - naked_identifier: new_name
+    - comma: ','
+    - keyword: RENAME
+    - keyword: COLUMN
+    - keyword: IF
+    - keyword: EXISTS
+    - column_reference:
+      - naked_identifier: other_column
+    - keyword: TO
+    - column_reference:
+      - naked_identifier: other_name
+- statement_terminator: ;
+- statement:
+  - alter_table_statement:
+    - keyword: ALTER
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: example_error
+    - keyword: RENAME
+    - keyword: COLUMN
+    - column_reference:
+      - naked_identifier: example_column
+    - keyword: TO
+    - column_reference:
+      - naked_identifier: new_name
+- statement_terminator: ;

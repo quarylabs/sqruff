@@ -4632,7 +4632,7 @@ Oracle SQL dialect for Oracle Database.
 ```
 
 <details>
-<summary>Segment types (294)</summary>
+<summary>Segment types (293)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -4817,7 +4817,6 @@ Oracle SQL dialect for Oracle Database.
 <li><code>oracle_execute_immediate_statement</code></li>
 <li><code>oracle_exit_statement</code></li>
 <li><code>oracle_fetch_statement</code></li>
-<li><code>oracle_function_name</code></li>
 <li><code>oracle_if_clause</code></li>
 <li><code>oracle_if_then_statement</code></li>
 <li><code>oracle_index_physical_attributes</code></li>

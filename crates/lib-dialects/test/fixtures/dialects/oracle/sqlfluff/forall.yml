@@ -23,7 +23,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: NumList
             - function_contents:
               - bracketed:
@@ -69,7 +69,7 @@ file:
                 - comparison_operator:
                   - raw_comparison_operator: =
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: depts
                   - function_contents:
                     - bracketed:
@@ -194,7 +194,7 @@ file:
                     - pipe: '|'
                     - pipe: '|'
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: TO_CHAR
                     - function_contents:
                       - bracketed:
@@ -249,7 +249,7 @@ file:
                     - start_bracket: (
                     - expression:
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: pnums
                         - function_contents:
                           - bracketed:
@@ -261,7 +261,7 @@ file:
                     - comma: ','
                     - expression:
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: pnames
                         - function_contents:
                           - bracketed:
@@ -314,7 +314,7 @@ file:
                 - start_bracket: (
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: pnums
                     - function_contents:
                       - bracketed:
@@ -326,7 +326,7 @@ file:
                 - comma: ','
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: pnames
                     - function_contents:
                       - bracketed:
@@ -350,7 +350,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -363,7 +363,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -376,7 +376,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -389,7 +389,7 @@ file:
                   - pipe: '|'
                   - pipe: '|'
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: TO_CHAR
                   - function_contents:
                     - bracketed:
@@ -411,7 +411,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -424,7 +424,7 @@ file:
                   - pipe: '|'
                   - pipe: '|'
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: TO_CHAR
                   - function_contents:
                     - bracketed:
@@ -476,7 +476,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: NumList
             - function_contents:
               - bracketed:
@@ -539,7 +539,7 @@ file:
                 - comparison_operator:
                   - raw_comparison_operator: =
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: depts
                   - function_contents:
                     - bracketed:
@@ -560,7 +560,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: p
       - keyword: AUTHID
       - keyword: DEFINER
@@ -581,7 +581,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: NumList
             - function_contents:
               - bracketed:
@@ -719,7 +719,7 @@ file:
                   - comparison_operator:
                     - raw_comparison_operator: =
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: depts
                     - function_contents:
                       - bracketed:
@@ -744,7 +744,7 @@ file:
         - statement_terminator: ;
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE

@@ -7,7 +7,7 @@ file:
       - keyword: IF
       - keyword: NOT
       - keyword: EXISTS
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: get_bal
       - function_parameter_list:
         - bracketed:
@@ -64,7 +64,7 @@ file:
         - statement_terminator: ;
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: RETURN
             - function_contents:
               - bracketed:
@@ -85,7 +85,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: FUNCTION
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: text_length
       - function_parameter_list:
         - bracketed:
@@ -106,7 +106,7 @@ file:
             - keyword: RETURN
             - expression:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_LOB
                   - dot: .
                   - function_name_identifier: GETLENGTH
@@ -129,7 +129,7 @@ file:
         - keyword: DECLARE
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: square
           - function_parameter_list:
             - bracketed:
@@ -173,7 +173,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -182,7 +182,7 @@ file:
               - start_bracket: (
               - expression:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: square
                   - function_contents:
                     - bracketed:
@@ -207,7 +207,7 @@ file:
         - statement_terminator: ;
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: f
           - function_parameter_list:
             - bracketed:
@@ -224,7 +224,7 @@ file:
             - keyword: BEGIN
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - function_name_identifier: RETURN
                 - function_contents:
                   - bracketed:
@@ -242,7 +242,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -255,7 +255,7 @@ file:
                   - pipe: '|'
                   - pipe: '|'
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: f
                   - function_contents:
                     - bracketed:
@@ -276,7 +276,7 @@ file:
           - oracle_assignment_operator: :=
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: f
               - function_contents:
                 - bracketed:
@@ -287,7 +287,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -309,7 +309,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: FUNCTION
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: f
       - function_parameter_list:
         - bracketed:
@@ -372,7 +372,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: FUNCTION
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: f
       - function_parameter_list:
         - bracketed:
@@ -456,7 +456,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -478,7 +478,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: f
                         - function_contents:
                           - bracketed:
@@ -500,7 +500,7 @@ file:
   - statement:
     - oracle_create_function_statement:
       - keyword: FUNCTION
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: ex_func
       - function_parameter_list:
         - bracketed:
@@ -523,7 +523,7 @@ file:
   - statement:
     - oracle_create_function_statement:
       - keyword: FUNCTION
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: f_ex
       - function_parameter_list:
         - bracketed:
@@ -546,7 +546,7 @@ file:
   - statement:
     - oracle_create_function_statement:
       - keyword: FUNCTION
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: f_ex
       - function_parameter_list:
         - bracketed:

@@ -40,7 +40,7 @@ file:
             - bracketed:
               - start_bracket: (
               - function:
-                - oracle_function_name:
+                - function_name:
                   - function_name_identifier: count
                 - function_contents:
                   - bracketed:
@@ -111,7 +111,7 @@ file:
             - bracketed:
               - start_bracket: (
               - function:
-                - oracle_function_name:
+                - function_name:
                   - function_name_identifier: count
                 - function_contents:
                   - bracketed:
@@ -184,7 +184,7 @@ file:
             - bracketed:
               - start_bracket: (
               - function:
-                - oracle_function_name:
+                - function_name:
                   - function_name_identifier: count
                 - function_contents:
                   - bracketed:
@@ -390,7 +390,7 @@ file:
             - bracketed:
               - start_bracket: (
               - function:
-                - oracle_function_name:
+                - function_name:
                   - function_name_identifier: count
                 - function_contents:
                   - bracketed:
@@ -453,7 +453,7 @@ file:
             - bracketed:
               - start_bracket: (
               - function:
-                - oracle_function_name:
+                - function_name:
                   - function_name_identifier: count
                 - function_contents:
                   - bracketed:

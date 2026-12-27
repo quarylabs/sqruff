@@ -4,7 +4,7 @@ file:
     - oracle_create_procedure_statement:
       - keyword: CREATE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: account_status
       - function_parameter_list:
         - bracketed:
@@ -53,7 +53,7 @@ file:
         - keyword: THEN
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE
@@ -73,7 +73,7 @@ file:
     - oracle_create_procedure_statement:
       - keyword: CREATE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: p
       - function_parameter_list:
         - bracketed:
@@ -124,7 +124,7 @@ file:
                     - start_bracket: (
                     - expression:
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: TO_NUMBER
                         - function_contents:
                           - bracketed:
@@ -146,7 +146,7 @@ file:
         - keyword: THEN
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE
@@ -242,7 +242,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -264,7 +264,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -305,7 +305,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE

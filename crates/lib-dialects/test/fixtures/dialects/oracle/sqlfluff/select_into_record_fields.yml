@@ -6,7 +6,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: test_proc
       - function_parameter_list:
         - bracketed:

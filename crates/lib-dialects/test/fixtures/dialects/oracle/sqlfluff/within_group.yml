@@ -6,7 +6,7 @@ file:
         - keyword: SELECT
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LISTAGG
             - function_contents:
               - bracketed:
@@ -37,7 +37,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: MIN
             - function_contents:
               - bracketed:
@@ -76,7 +76,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LISTAGG
             - function_contents:
               - bracketed:
@@ -131,7 +131,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LISTAGG
             - function_contents:
               - bracketed:
@@ -203,7 +203,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LISTAGG
             - function_contents:
               - bracketed:

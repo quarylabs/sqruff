@@ -2192,7 +2192,7 @@ pub fn raw_dialect() -> Dialect {
         // FunctionNameSegment
         (
             "FunctionNameSegment".into(),
-            NodeMatcher::new(SyntaxKind::OracleFunctionName, |_| {
+            NodeMatcher::new(SyntaxKind::FunctionName, |_| {
                 Sequence::new(vec![
                     AnyNumberOf::new(vec![
                         Sequence::new(vec![

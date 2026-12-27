@@ -13,7 +13,7 @@ file:
       - oracle_declare_segment:
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: hire
           - function_parameter_list:
             - bracketed:
@@ -48,7 +48,7 @@ file:
           - statement_terminator: ;
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: create_dept
           - function_parameter_list:
             - bracketed:
@@ -67,7 +67,7 @@ file:
           - statement_terminator: ;
         - oracle_create_procedure_statement:
           - keyword: PROCEDURE
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: remove_emp
           - function_parameter_list:
             - bracketed:
@@ -79,7 +79,7 @@ file:
           - statement_terminator: ;
         - oracle_create_procedure_statement:
           - keyword: PROCEDURE
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: remove_dept
           - function_parameter_list:
             - bracketed:
@@ -91,7 +91,7 @@ file:
           - statement_terminator: ;
         - oracle_create_procedure_statement:
           - keyword: PROCEDURE
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: increase_sal
           - function_parameter_list:
             - bracketed:
@@ -107,7 +107,7 @@ file:
           - statement_terminator: ;
         - oracle_create_procedure_statement:
           - keyword: PROCEDURE
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: increase_comm
           - function_parameter_list:
             - bracketed:
@@ -148,7 +148,7 @@ file:
       - oracle_declare_segment:
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: any_function_with_result_cache
           - keyword: RETURN
           - data_type:
@@ -172,7 +172,7 @@ file:
       - oracle_declare_segment:
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: skip_col
           - function_parameter_list:
             - bracketed:
@@ -197,7 +197,7 @@ file:
           - statement_terminator: ;
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: describe
           - function_parameter_list:
             - bracketed:
@@ -224,7 +224,7 @@ file:
           - statement_terminator: ;
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: skip_col
           - function_parameter_list:
             - bracketed:
@@ -256,7 +256,7 @@ file:
           - statement_terminator: ;
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: describe
           - function_parameter_list:
             - bracketed:

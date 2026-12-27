@@ -93,7 +93,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: UPPER
             - function_contents:
               - bracketed:
@@ -107,7 +107,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LENGTH
             - function_contents:
               - bracketed:
@@ -162,7 +162,7 @@ file:
                     - keyword: SELECT
                     - select_clause_element:
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: MAX
                         - function_contents:
                           - bracketed:
@@ -312,7 +312,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: ROW_NUMBER
             - function_contents:
               - bracketed:
@@ -338,7 +338,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: AVG
             - function_contents:
               - bracketed:
@@ -408,7 +408,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: CONCAT
             - function_contents:
               - bracketed:
@@ -425,7 +425,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: SUBSTR
             - function_contents:
               - bracketed:

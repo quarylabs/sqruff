@@ -106,7 +106,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -283,7 +283,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -383,7 +383,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -421,7 +421,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -434,7 +434,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: enums
                         - function_contents:
                           - bracketed:
@@ -451,7 +451,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: names
                         - function_contents:
                           - bracketed:
@@ -561,7 +561,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -599,7 +599,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -608,7 +608,7 @@ file:
                     - start_bracket: (
                     - expression:
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: names
                         - function_contents:
                           - bracketed:
@@ -625,7 +625,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: old_sals
                         - function_contents:
                           - bracketed:
@@ -642,7 +642,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: new_sals
                         - function_contents:
                           - bracketed:
@@ -680,7 +680,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: NumList
             - function_contents:
               - bracketed:
@@ -762,7 +762,7 @@ file:
                 - comparison_operator:
                   - raw_comparison_operator: =
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: depts
                   - function_contents:
                     - bracketed:
@@ -786,7 +786,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -824,7 +824,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -837,7 +837,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: e_ids
                         - function_contents:
                           - bracketed:
@@ -854,7 +854,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: d_ids
                         - function_contents:
                           - bracketed:
@@ -925,7 +925,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: t_desc_tab
             - function_contents:
               - bracketed:
@@ -979,7 +979,7 @@ file:
                 - comma: ','
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: l_desc_tab
                     - function_contents:
                       - bracketed:
@@ -1019,7 +1019,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: put_line
@@ -1032,7 +1032,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: l_id_tab
                         - function_contents:
                           - bracketed:
@@ -1049,7 +1049,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: l_desc_out_tab
                         - function_contents:
                           - bracketed:
@@ -1216,7 +1216,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: put_line
@@ -1229,7 +1229,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: l_empno
                         - function_contents:
                           - bracketed:
@@ -1246,7 +1246,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: l_salo
                         - function_contents:
                           - bracketed:
@@ -1263,7 +1263,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: l_saln
                         - function_contents:
                           - bracketed:

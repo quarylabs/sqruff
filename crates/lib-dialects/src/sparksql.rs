@@ -3184,6 +3184,15 @@ pub fn raw_dialect() -> Dialect {
                                 Delimited::new(vec![
                                     Ref::new("SingleIdentifierGrammar").to_matchable(),
                                 ])
+                                .config(|config| {
+                                    config.terminators = vec![
+                                        Sequence::new(vec![
+                                            Ref::keyword("LATERAL").to_matchable(),
+                                            Ref::keyword("VIEW").to_matchable(),
+                                        ])
+                                        .to_matchable(),
+                                    ];
+                                })
                                 .to_matchable(),
                             ])
                             .config(|this| this.optional())

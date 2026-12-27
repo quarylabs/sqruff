@@ -811,6 +811,85 @@ pub fn raw_dialect() -> Dialect {
         .to_matchable(),
     );
 
+    // MariaDB gives function parameters the same form as procedure parameters,
+    // including a direction (IN, OUT or INOUT), which MySQL forbids on
+    // functions. The two-word IN OUT is Oracle mode only, so not accepted here.
+    // https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-function
+    mariadb.replace_grammar(
+        "FunctionParameterGrammar",
+        Ref::new("ProcedureParameterGrammar").to_matchable(),
+    );
+
+    // A parameter may have a default value (`sp_opt_default`), used when the
+    // caller leaves it out. MySQL has no parameter defaults.
+    // https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-procedure
+    mariadb.replace_grammar(
+        "ProcedureParameterGrammar",
+        Sequence::new(vec![
+            one_of(vec![
+                Ref::new("OutputParameterSegment").to_matchable(),
+                Ref::new("InputParameterSegment").to_matchable(),
+                Ref::new("InputOutputParameterSegment").to_matchable(),
+            ])
+            .config(|this| this.optional())
+            .to_matchable(),
+            Ref::new("ParameterNameSegment").to_matchable(),
+            Ref::new("RoutineDatatypeGrammar").to_matchable(),
+            Sequence::new(vec![
+                Ref::keyword("DEFAULT").to_matchable(),
+                Ref::new("ExpressionSegment").to_matchable(),
+            ])
+            .config(|this| this.optional())
+            .to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
+    // A user or a role (`user_or_role` in the server's grammar): any account
+    // reference, or CURRENT_ROLE. It belongs in DEFINER, GRANT and REVOKE lists,
+    // role grants and SHOW GRANTS FOR, not where a statement names a specific
+    // user account (CREATE USER, DROP USER, KILL USER), where CURRENT_ROLE can
+    // never work.
+    mariadb.add([(
+        "UserOrRoleGrammar".into(),
+        one_of(vec![
+            Ref::new("RoleReferenceSegment").to_matchable(),
+            Ref::new("CurrentRoleSegment").to_matchable(),
+        ])
+        .to_matchable()
+        .into(),
+    )]);
+
+    // `CURRENT_ROLE`, with or without brackets: the session's active role. Typed
+    // like an account reference, as `CURRENT_USER` is.
+    mariadb.add([(
+        "CurrentRoleSegment".into(),
+        NodeMatcher::new(SyntaxKind::RoleReference, |_| {
+            Sequence::new(vec![
+                Ref::keyword("CURRENT_ROLE").to_matchable(),
+                Bracketed::new(vec![])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+            ])
+            .to_matchable()
+        })
+        .to_matchable()
+        .into(),
+    )]);
+
+    // `DEFINER = user_or_role`. As in MySQL, a user or a role is named like any
+    // account. MariaDB also accepts CURRENT_ROLE here; in MySQL, CURRENT_ROLE()
+    // is only a function.
+    mariadb.replace_grammar(
+        "DefinerSegment",
+        Sequence::new(vec![
+            Ref::keyword("DEFINER").to_matchable(),
+            Ref::new("EqualsSegment").to_matchable(),
+            Ref::new("UserOrRoleGrammar").to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
     // MariaDB's INSERT, single-table DELETE, and REPLACE statements support a
     // trailing RETURNING clause.
     // https://mariadb.com/kb/en/insertreturning/
@@ -945,19 +1024,17 @@ pub fn raw_dialect() -> Dialect {
     // MariaDB permits OR REPLACE before PROCEDURE and FUNCTION.
     // https://mariadb.com/docs/server/server-usage/stored-routines/stored-procedures/create-procedure
     // https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-function
+    // OR REPLACE comes straight after CREATE, before any DEFINER.
     mariadb.replace_grammar(
         "CreateProcedureStatementSegment",
         Sequence::new(vec![
             Ref::keyword("CREATE").to_matchable(),
-            Ref::new("DefinerSegment").optional().to_matchable(),
             Ref::new("OrReplaceGrammar").optional().to_matchable(),
+            Ref::new("DefinerSegment").optional().to_matchable(),
             Ref::keyword("PROCEDURE").to_matchable(),
             Ref::new("IfNotExistsGrammar").optional().to_matchable(),
             Ref::new("FunctionNameSegment").to_matchable(),
-            Ref::new("ProcedureParameterListGrammar")
-                .optional()
-                .to_matchable(),
-            Ref::new("CommentClauseSegment").optional().to_matchable(),
+            Ref::new("ProcedureParameterListGrammar").to_matchable(),
             Ref::new("CharacteristicStatement")
                 .optional()
                 .to_matchable(),
@@ -965,25 +1042,68 @@ pub fn raw_dialect() -> Dialect {
         ])
         .to_matchable(),
     );
+    // OR REPLACE comes straight after CREATE, before any DEFINER; AGGREGATE comes
+    // just before FUNCTION.
     mariadb.replace_grammar(
         "CreateFunctionStatementSegment",
         Sequence::new(vec![
             Ref::keyword("CREATE").to_matchable(),
-            Ref::new("DefinerSegment").optional().to_matchable(),
             Ref::new("OrReplaceGrammar").optional().to_matchable(),
+            Ref::new("DefinerSegment").optional().to_matchable(),
+            Ref::keyword("AGGREGATE").optional().to_matchable(),
             Ref::keyword("FUNCTION").to_matchable(),
+            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
             Ref::new("FunctionNameSegment").to_matchable(),
-            Ref::new("FunctionParameterListGrammar")
-                .optional()
-                .to_matchable(),
+            Ref::new("FunctionParameterListGrammar").to_matchable(),
             Sequence::new(vec![
                 Ref::keyword("RETURNS").to_matchable(),
-                Ref::new("DatatypeSegment").to_matchable(),
+                Ref::new("RoutineDatatypeGrammar").to_matchable(),
             ])
             .to_matchable(),
-            Ref::new("CommentClauseSegment").optional().to_matchable(),
-            Ref::new("CharacteristicStatement").to_matchable(),
+            Ref::new("CharacteristicStatement")
+                .optional()
+                .to_matchable(),
             Ref::new("FunctionDefinitionGrammar").to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
+    // MariaDB adds `OR REPLACE`, straight after `CREATE`, to `CREATE EVENT`.
+    // https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-event
+    let create_event = mariadb
+        .grammar("CreateEventStatementSegment")
+        .match_grammar(&mariadb)
+        .expect("MySQL CREATE EVENT has a grammar");
+    mariadb.replace_grammar(
+        "CreateEventStatementSegment",
+        create_event.copy(
+            Some(vec![Ref::new("OrReplaceGrammar").optional().to_matchable()]),
+            None,
+            Some(Ref::new("DefinerSegment").optional().to_matchable()),
+            None,
+            vec![],
+            false,
+        ),
+    );
+
+    // MariaDB adds `FETCH GROUP NEXT ROW`, which an aggregate function uses to
+    // read its next row.
+    // https://mariadb.com/docs/server/server-usage/stored-routines/stored-functions/stored-aggregate-functions
+    let cursor_fetch = mariadb
+        .grammar("CursorFetchSegment")
+        .match_grammar(&mariadb)
+        .expect("MySQL FETCH has a grammar");
+    mariadb.replace_grammar(
+        "CursorFetchSegment",
+        one_of(vec![
+            Sequence::new(vec![
+                Ref::keyword("FETCH").to_matchable(),
+                Ref::keyword("GROUP").to_matchable(),
+                Ref::keyword("NEXT").to_matchable(),
+                Ref::keyword("ROW").to_matchable(),
+            ])
+            .to_matchable(),
+            cursor_fetch,
         ])
         .to_matchable(),
     );

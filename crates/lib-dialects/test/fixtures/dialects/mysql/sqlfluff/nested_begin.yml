@@ -4,22 +4,24 @@ file:
     - naked_identifier: blocks
     - colon: ':'
     - keyword: BEGIN
-    - statement:
-      - compound_statement:
-        - naked_identifier: nest
-        - colon: ':'
-        - keyword: begin
-        - statement:
-          - set_statement:
-            - keyword: set
-            - variable: '@abc'
-            - comparison_operator:
-              - raw_comparison_operator: =
-            - numeric_literal: '1'
-        - statement_terminator: ;
-        - keyword: end
-        - naked_identifier: nest
-    - statement_terminator: ;
+    - statement_list:
+      - statement:
+        - compound_statement:
+          - naked_identifier: nest
+          - colon: ':'
+          - keyword: begin
+          - statement_list:
+            - statement:
+              - set_statement:
+                - keyword: set
+                - variable: '@abc'
+                - comparison_operator:
+                  - raw_comparison_operator: =
+                - numeric_literal: '1'
+            - statement_terminator: ;
+          - keyword: end
+          - naked_identifier: nest
+      - statement_terminator: ;
     - keyword: END
     - naked_identifier: blocks
 - statement_terminator: '~'

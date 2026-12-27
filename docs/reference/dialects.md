@@ -7433,7 +7433,7 @@ T-SQL dialect for Microsoft SQL Server and Azure SQL.
 ```
 
 <details>
-<summary>Segment types (332)</summary>
+<summary>Segment types (333)</summary>
 <ul>
 <li><code>action_parameter</code></li>
 <li><code>aggregate_order_by_clause</code></li>
@@ -7570,6 +7570,7 @@ T-SQL dialect for Microsoft SQL Server and Azure SQL.
 <li><code>edition</code></li>
 <li><code>else_clause</code></li>
 <li><code>end_bracket</code></li>
+<li><code>end_conversation_statement</code></li>
 <li><code>end_curly_bracket</code></li>
 <li><code>end_of_file</code></li>
 <li><code>end_square_bracket</code></li>

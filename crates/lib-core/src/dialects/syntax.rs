@@ -580,6 +580,7 @@ pub enum SyntaxKind {
     EncryptedWithGrammar,
     EndAngleBracket,
     EndBracket,
+    EndConversationStatement,
     EndCurlyBracket,
     EndExcludeBracket,
     EndHint,

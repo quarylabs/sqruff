@@ -931,6 +931,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | DatabaseRoleReference
         | DateFormat
         | DeallocateCursorStatement
+        | EndConversationStatement
         | DeallocateSegment
         | DeallocateStatement
         | DeclareOrReplaceVariableStatement

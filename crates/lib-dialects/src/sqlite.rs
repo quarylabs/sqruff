@@ -1671,6 +1671,19 @@ pub fn raw_dialect() -> Dialect {
                                 .to_matchable(),
                             ])
                             .to_matchable(),
+                            Sequence::new(vec![
+                                one_of(vec![
+                                    Ref::new("SingleIdentifierGrammar").to_matchable(),
+                                    TypedParser::new(
+                                        SyntaxKind::SingleQuote,
+                                        SyntaxKind::QuotedIdentifier,
+                                    )
+                                    .to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Ref::keyword("UNINDEXED").to_matchable(),
+                            ])
+                            .to_matchable(),
                             Ref::new("QuotedLiteralSegment").to_matchable(),
                             Ref::new("NumericLiteralSegment").to_matchable(),
                             Ref::new("SingleIdentifierGrammar").to_matchable(),

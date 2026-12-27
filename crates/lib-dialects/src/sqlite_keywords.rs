@@ -202,4 +202,5 @@ pub(crate) const UNRESERVED_KEYWORDS: &[&str] = &[
     "NOCASE",
     "RTRIM",
     "STORED",
+    "UNINDEXED",
 ];

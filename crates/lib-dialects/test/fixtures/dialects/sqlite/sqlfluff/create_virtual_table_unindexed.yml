@@ -1,0 +1,97 @@
+file:
+- statement:
+  - create_virtual_table_statement:
+    - keyword: CREATE
+    - keyword: VIRTUAL
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: customers
+    - keyword: USING
+    - naked_identifier: fts5
+    - bracketed:
+      - start_bracket: (
+      - naked_identifier: name
+      - comma: ','
+      - naked_identifier: addr
+      - comma: ','
+      - naked_identifier: uuid
+      - keyword: UNINDEXED
+      - end_bracket: )
+- statement_terminator: ;
+- statement:
+  - create_virtual_table_statement:
+    - keyword: CREATE
+    - keyword: VIRTUAL
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: documents
+    - keyword: USING
+    - naked_identifier: fts5
+    - bracketed:
+      - start_bracket: (
+      - naked_identifier: title
+      - comma: ','
+      - naked_identifier: document_id
+      - keyword: UNINDEXED
+      - comma: ','
+      - naked_identifier: content
+      - comparison_operator:
+        - raw_comparison_operator: =
+      - quoted_literal: ''''''
+      - comma: ','
+      - naked_identifier: body
+      - comma: ','
+      - naked_identifier: source_id
+      - keyword: unindexed
+      - comma: ','
+      - naked_identifier: tokenize
+      - comparison_operator:
+        - raw_comparison_operator: =
+      - quoted_literal: '''porter ascii'''
+      - comma: ','
+      - naked_identifier: prefix
+      - comparison_operator:
+        - raw_comparison_operator: =
+      - numeric_literal: '2'
+      - end_bracket: )
+- statement_terminator: ;
+- statement:
+  - create_virtual_table_statement:
+    - keyword: CREATE
+    - keyword: VIRTUAL
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: quoted_columns
+    - keyword: USING
+    - naked_identifier: fts5
+    - bracketed:
+      - start_bracket: (
+      - quoted_identifier: '"document id"'
+      - keyword: UNINDEXED
+      - comma: ','
+      - quoted_identifier: '''source id'''
+      - keyword: UNINDEXED
+      - comma: ','
+      - quoted_identifier: '`external id`'
+      - keyword: Unindexed
+      - comma: ','
+      - naked_identifier: body
+      - end_bracket: )
+- statement_terminator: ;
+- statement:
+  - create_virtual_table_statement:
+    - keyword: CREATE
+    - keyword: VIRTUAL
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: keyword_column
+    - keyword: USING
+    - naked_identifier: fts5
+    - bracketed:
+      - start_bracket: (
+      - naked_identifier: unindexed
+      - comma: ','
+      - naked_identifier: body
+      - keyword: UNINDEXED
+      - end_bracket: )
+- statement_terminator: ;

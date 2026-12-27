@@ -82,21 +82,16 @@ FROM foo
             .unwrap();
 
         if self.check_trail_lead_shortcut(
-            &context.segment,
+            context.segment_idx,
             context.parent_stack.last().unwrap(),
             comma_positioning,
         ) {
             return vec![LintResult::new(None, Vec::new(), None, None)];
         };
 
-        ReflowSequence::from_around_target(
-            &context.segment,
-            context.parent_stack.first().unwrap(),
-            TargetSide::Both,
-            context.config,
-        )
-        .rebreak(context.tables, RebreakType::Lines)
-        .results()
+        ReflowSequence::around_context(context, TargetSide::Both)
+            .rebreak(context.tables, RebreakType::Lines)
+            .results()
     }
 
     fn is_fix_compatible(&self) -> bool {

@@ -89,7 +89,7 @@ FROM foo
                 .unwrap();
 
             if self.check_trail_lead_shortcut(
-                &context.segment,
+                context.segment_idx,
                 context.parent_stack.last().unwrap(),
                 comparison_positioning,
             ) {
@@ -103,7 +103,7 @@ FROM foo
                 .unwrap();
 
             if self.check_trail_lead_shortcut(
-                &context.segment,
+                context.segment_idx,
                 context.parent_stack.last().unwrap(),
                 binary_positioning,
             ) {
@@ -121,7 +121,7 @@ FROM foo
                 .unwrap();
 
             if self.check_trail_lead_shortcut(
-                &context.segment,
+                context.segment_idx,
                 context.parent_stack.last().unwrap(),
                 assignment_positioning,
             ) {
@@ -129,14 +129,9 @@ FROM foo
             }
         }
 
-        ReflowSequence::from_around_target(
-            &context.segment,
-            context.parent_stack.first().unwrap(),
-            TargetSide::Both,
-            context.config,
-        )
-        .rebreak(context.tables, RebreakType::Lines)
-        .results()
+        ReflowSequence::around_context(context, TargetSide::Both)
+            .rebreak(context.tables, RebreakType::Lines)
+            .results()
     }
 
     fn is_fix_compatible(&self) -> bool {
@@ -162,7 +157,7 @@ FROM foo
 impl RuleLT03 {
     pub(crate) fn check_trail_lead_shortcut(
         &self,
-        segment: &ErasedSegment,
+        idx: usize,
         parent: &ErasedSegment,
         line_position: LinePositionConfig,
     ) -> bool {
@@ -172,12 +167,6 @@ impl RuleLT03 {
         ) {
             return false;
         }
-
-        let idx = parent
-            .segments()
-            .iter()
-            .position(|it| it == segment)
-            .unwrap();
 
         let has_newline_before = self.seek_newline(parent.segments(), idx, Direction::Backward);
         let has_newline_after = self.seek_newline(parent.segments(), idx, Direction::Forward);

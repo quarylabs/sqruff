@@ -577,3 +577,29 @@ reported, a warning is emitted naming both values."#
         .into()
     }
 }
+
+#[test]
+fn checks_second_newline_inserted_by_lt08() {
+    use crate::core::config::FluffConfig;
+    use crate::core::linter::core::Linter;
+
+    let config = FluffConfig::from_source(
+        "[sqruff]\ndialect = ansi\nrules = LT08, LT15\n[sqruff:rules:layout.newlines]\nmaximum_empty_lines_between_statements = 0\n",
+        None,
+    );
+    let linter = Linter::new(config, None, None, false).unwrap();
+    let result = linter
+        .lint_string(
+            "with a as (select 1), b as (select 2) select * from a\n",
+            None,
+            true,
+        )
+        .unwrap();
+    let violations = result.into_violations();
+    assert!(
+        violations
+            .iter()
+            .any(|v| v.rule_code() == "LT15" && (v.line_no, v.line_pos) == (1, 23)),
+        "{violations:?}"
+    );
+}

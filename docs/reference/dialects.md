@@ -5747,7 +5747,7 @@ Snowflake SQL dialect for cloud data platform.
 ```
 
 <details>
-<summary>Segment types (414)</summary>
+<summary>Segment types (417)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -5776,6 +5776,7 @@ Snowflake SQL dialect for cloud data platform.
 <li><code>alter_role_statement</code></li>
 <li><code>alter_row_access_policy_statement</code></li>
 <li><code>alter_schema_statement</code></li>
+<li><code>alter_secret_statement</code></li>
 <li><code>alter_sequence_statement</code></li>
 <li><code>alter_session_policy_statement</code></li>
 <li><code>alter_session_set_statement</code></li>
@@ -5873,6 +5874,7 @@ Snowflake SQL dialect for cloud data platform.
 <li><code>create_role_statement</code></li>
 <li><code>create_row_access_policy_statement</code></li>
 <li><code>create_schema_statement</code></li>
+<li><code>create_secret_statement</code></li>
 <li><code>create_sequence_statement</code></li>
 <li><code>create_session_policy_statement</code></li>
 <li><code>create_stage_statement</code></li>
@@ -6068,6 +6070,7 @@ Snowflake SQL dialect for cloud data platform.
 <li><code>scripting_let_statement</code></li>
 <li><code>scripting_raise_statement</code></li>
 <li><code>search_optimization_action</code></li>
+<li><code>secret_options</code></li>
 <li><code>select_clause</code></li>
 <li><code>select_clause_element</code></li>
 <li><code>select_clause_modifier</code></li>

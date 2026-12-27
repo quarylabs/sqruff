@@ -2343,11 +2343,16 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
 
     databricks.replace_grammar(
         "FunctionContentsExpressionGrammar",
-        one_of(vec![
-            Ref::new("ExpressionSegment").to_matchable(),
-            Ref::new("NamedArgumentSegment").to_matchable(),
-        ])
-        .to_matchable(),
+        raw_sparksql
+            .grammar("FunctionContentsExpressionGrammar")
+            .copy(
+                Some(vec![Ref::new("NamedArgumentSegment").to_matchable()]),
+                None,
+                None,
+                None,
+                Vec::new(),
+                false,
+            ),
     );
 
     databricks.replace_grammar(

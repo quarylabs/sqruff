@@ -548,6 +548,7 @@ pub fn raw_dialect() -> Dialect {
             one_of(vec![
                 Ref::new("ExpressionSegment").to_matchable(),
                 Ref::new("StarSegment").to_matchable(),
+                Ref::new("WildcardIdentifierSegment").to_matchable(),
             ])
             .to_matchable()
             .into(),

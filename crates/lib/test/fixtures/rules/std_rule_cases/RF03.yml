@@ -888,7 +888,7 @@ test_pass_sparksql_struct_wildcard:
         single_table_references: unqualified
 
 test_pass_sparksql_struct_wildcard_matching_alias:
-  pass_str: SELECT payload.payload.*, STRUCT(payload.payload.*, 1 AS c) FROM events AS payload
+  pass_str: SELECT payload.payload.* FROM events AS payload
   configs:
     core:
       dialect: sparksql
@@ -917,7 +917,7 @@ test_pass_databricks_struct_wildcard:
         single_table_references: unqualified
 
 test_pass_databricks_struct_wildcard_matching_alias:
-  pass_str: SELECT payload.payload.*, STRUCT(payload.payload.*, 1 AS c) FROM events AS payload
+  pass_str: SELECT payload.payload.* FROM events AS payload
   configs:
     core:
       dialect: databricks

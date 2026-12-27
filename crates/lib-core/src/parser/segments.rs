@@ -418,7 +418,7 @@ impl ErasedSegment {
         result
     }
 
-    pub(crate) fn code_indices(&self) -> Rc<Vec<usize>> {
+    pub fn code_indices(&self) -> Rc<Vec<usize>> {
         self.value
             .code_idx
             .get_or_init(|| {

@@ -12,7 +12,7 @@ use sqruff_lib_core::parser::segments::{
     BlockType, ErasedSegment, SegmentBuilder, Tables, TemplateInfo,
 };
 
-use super::config::{LinePositionConfig, ReflowConfig, Spacing};
+use super::config::{BlockConfig, LinePositionConfig, ReflowConfig, Spacing};
 use super::depth_map::DepthInfo;
 use super::respace::determine_constraints;
 use crate::core::rules::LintResult;
@@ -781,6 +781,15 @@ impl ReflowBlock {
         config: &ReflowConfig,
         depth_info: DepthInfo,
     ) -> Self {
+        Self::from_cached_config(segment, config, depth_info, &mut hashbrown::HashMap::new())
+    }
+
+    pub(super) fn from_cached_config(
+        segment: ErasedSegment,
+        config: &ReflowConfig,
+        depth_info: DepthInfo,
+        parent_configs: &mut hashbrown::HashMap<SyntaxKind, BlockConfig>,
+    ) -> Self {
         let block_config = config.get_block_config(segment.class_types(), Some(&depth_info));
 
         let mut stack_spacing_configs = IntMap::default();
@@ -788,8 +797,10 @@ impl ReflowBlock {
         let mut keyword_line_position_configs = IntMap::default();
         let mut keyword_line_position_exclusions_configs = IntMap::default();
 
-        for (hash, class_types) in zip(&depth_info.stack_hashes, &depth_info.stack_class_types) {
-            let cfg = config.get_block_config(class_types, None);
+        for (hash, parent) in zip(&depth_info.stack_hashes, &depth_info.stack_segments) {
+            let cfg = parent_configs
+                .entry(parent.get_type())
+                .or_insert_with(|| config.get_block_config(parent.class_types(), None));
 
             if let Some(spacing_within) = cfg.spacing_within {
                 stack_spacing_configs.insert(*hash, spacing_within);
@@ -799,13 +810,13 @@ impl ReflowBlock {
                 line_position_configs.insert(*hash, line_position);
             }
 
-            if let Some(keyword_line_position) = cfg.keyword_line_position {
+            if let Some(keyword_line_position) = cfg.keyword_line_position.clone() {
                 keyword_line_position_configs.insert(*hash, keyword_line_position);
             }
 
             if !cfg.keyword_line_position_exclusions.is_empty() {
                 keyword_line_position_exclusions_configs
-                    .insert(*hash, cfg.keyword_line_position_exclusions);
+                    .insert(*hash, cfg.keyword_line_position_exclusions.clone());
             }
         }
 

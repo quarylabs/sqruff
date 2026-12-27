@@ -292,6 +292,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | AggregateOrderByClause
         | FunctionName
         | CaseExpression
+        | CaseStatement
         | WhenClause
         | ElseClause
         | PreWhereClause
@@ -1321,7 +1322,6 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | OracleTransactionStatement
         | OracleValuesClause
         | OracleTableConstraint
-        | OracleFunctionName
         | OracleOrderByClause
         | EngineType
         | PartitionSegment

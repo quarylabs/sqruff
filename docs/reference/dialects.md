@@ -1675,7 +1675,7 @@ Apache Doris SQL dialect, based on MySQL.
 ```
 
 <details>
-<summary>Segment types (276)</summary>
+<summary>Segment types (277)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -1711,6 +1711,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
@@ -3743,7 +3744,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 ```
 
 <details>
-<summary>Segment types (277)</summary>
+<summary>Segment types (278)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -3780,6 +3781,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
@@ -4349,7 +4351,7 @@ MySQL SQL dialect for the popular open-source database.
 ```
 
 <details>
-<summary>Segment types (269)</summary>
+<summary>Segment types (270)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -4385,6 +4387,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
@@ -4636,7 +4639,7 @@ Oracle SQL dialect for Oracle Database.
 ```
 
 <details>
-<summary>Segment types (294)</summary>
+<summary>Segment types (293)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -4821,7 +4824,6 @@ Oracle SQL dialect for Oracle Database.
 <li><code>oracle_execute_immediate_statement</code></li>
 <li><code>oracle_exit_statement</code></li>
 <li><code>oracle_fetch_statement</code></li>
-<li><code>oracle_function_name</code></li>
 <li><code>oracle_if_clause</code></li>
 <li><code>oracle_if_then_statement</code></li>
 <li><code>oracle_index_physical_attributes</code></li>
@@ -6483,7 +6485,7 @@ SQLite SQL dialect for embedded database.
 ```
 
 <details>
-<summary>Segment types (179)</summary>
+<summary>Segment types (180)</summary>
 <ul>
 <li><code>alias_expression</code></li>
 <li><code>alias_operator</code></li>
@@ -6571,6 +6573,7 @@ SQLite SQL dialect for embedded database.
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
 <li><code>index_column_definition</code></li>
+<li><code>index_hint_clause</code></li>
 <li><code>inline_comment</code></li>
 <li><code>inline_path_operator</code></li>
 <li><code>insert_statement</code></li>
@@ -6680,7 +6683,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 ```
 
 <details>
-<summary>Segment types (285)</summary>
+<summary>Segment types (286)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -6716,6 +6719,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>

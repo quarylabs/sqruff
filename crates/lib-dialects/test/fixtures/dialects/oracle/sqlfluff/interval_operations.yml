@@ -82,7 +82,7 @@ file:
           - comparison_operator:
             - raw_comparison_operator: '>'
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: to_date
             - function_contents:
               - bracketed:

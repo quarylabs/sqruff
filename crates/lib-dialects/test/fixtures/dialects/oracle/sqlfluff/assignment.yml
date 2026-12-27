@@ -126,7 +126,7 @@ file:
           - oracle_assignment_operator: :=
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: UPPER
               - function_contents:
                 - bracketed:
@@ -380,7 +380,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: triplet
             - function_contents:
               - bracketed:
@@ -433,7 +433,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: FUNCTION
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: CALCULATE_BONUS
       - function_parameter_list:
         - bracketed:

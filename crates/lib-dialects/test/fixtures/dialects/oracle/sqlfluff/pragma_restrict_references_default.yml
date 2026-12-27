@@ -12,7 +12,7 @@ file:
       - oracle_declare_segment:
         - keyword: pragma
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: restrict_references
           - function_contents:
             - bracketed:

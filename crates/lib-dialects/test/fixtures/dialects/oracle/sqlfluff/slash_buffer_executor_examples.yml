@@ -6,14 +6,14 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: proc1
       - keyword: AS
       - oracle_begin_end_block:
         - keyword: BEGIN
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE
@@ -35,7 +35,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: FUNCTION
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: func1
       - keyword: RETURN
       - data_type:
@@ -59,7 +59,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -81,14 +81,14 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: proc2
       - keyword: AS
       - oracle_begin_end_block:
         - keyword: BEGIN
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE
@@ -110,7 +110,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: FUNCTION
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: func3
       - keyword: RETURN
       - data_type:
@@ -135,7 +135,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: proc4
       - keyword: AS
       - oracle_begin_end_block:
@@ -155,7 +155,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: proc5
       - keyword: AS
       - oracle_begin_end_block:
@@ -175,7 +175,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: proc6
       - keyword: AS
       - oracle_begin_end_block:
@@ -195,7 +195,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: proc7
       - keyword: AS
       - oracle_begin_end_block:

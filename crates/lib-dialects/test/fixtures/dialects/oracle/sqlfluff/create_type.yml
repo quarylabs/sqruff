@@ -108,7 +108,7 @@ file:
         - keyword: MEMBER
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: prod
           - function_parameter_list:
             - bracketed:
@@ -472,7 +472,7 @@ file:
         - keyword: MEMBER
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: get_square
           - keyword: RETURN
           - data_type:

@@ -952,7 +952,6 @@ pub enum SyntaxKind {
     OracleExecuteImmediateStatement,
     OracleExitStatement,
     OracleFetchStatement,
-    OracleFunctionName,
     OracleIfClause,
     OracleIfThenStatement,
     OracleIndexPhysicalAttributes,

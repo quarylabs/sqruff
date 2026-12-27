@@ -75,7 +75,7 @@ file:
               - keyword: WHERE
               - expression:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: REGEXP_LIKE
                   - function_contents:
                     - bracketed:
@@ -117,7 +117,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -126,7 +126,7 @@ file:
                   - start_bracket: (
                   - expression:
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - function_name_identifier: RPAD
                       - function_contents:
                         - bracketed:
@@ -153,7 +153,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -193,7 +193,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -202,7 +202,7 @@ file:
                   - start_bracket: (
                   - expression:
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - function_name_identifier: RPAD
                       - function_contents:
                         - bracketed:
@@ -310,7 +310,7 @@ file:
                 - from_expression_element:
                   - table_expression:
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - function_name_identifier: TABLE
                       - function_contents:
                         - bracketed:
@@ -335,7 +335,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -505,7 +505,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE

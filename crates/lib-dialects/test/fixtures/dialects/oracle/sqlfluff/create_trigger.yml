@@ -36,7 +36,7 @@ file:
                 - keyword: THEN
                 - statement:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: DBMS_OUTPUT
                       - dot: .
                       - function_name_identifier: PUT_LINE
@@ -57,7 +57,7 @@ file:
                 - keyword: THEN
                 - statement:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: DBMS_OUTPUT
                       - dot: .
                       - function_name_identifier: PUT_LINE
@@ -78,7 +78,7 @@ file:
                 - keyword: THEN
                 - statement:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: DBMS_OUTPUT
                       - dot: .
                       - function_name_identifier: PUT_LINE
@@ -95,7 +95,7 @@ file:
                 - keyword: THEN
                 - statement:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: DBMS_OUTPUT
                       - dot: .
                       - function_name_identifier: PUT_LINE
@@ -139,7 +139,7 @@ file:
             - statement_terminator: ;
             - keyword: PRAGMA
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: EXCEPTION_INIT
               - function_contents:
                 - bracketed:
@@ -247,7 +247,7 @@ file:
           - keyword: THEN
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: RAISE_APPLICATION_ERROR
               - function_contents:
                 - bracketed:
@@ -451,7 +451,7 @@ file:
           - statement_terminator: ;
           - oracle_create_procedure_statement:
             - keyword: PROCEDURE
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: flush_array
             - keyword: IS
             - oracle_declare_segment:
@@ -462,7 +462,7 @@ file:
               - oracle_assignment_operator: :=
               - expression:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - naked_identifier: salaries
                     - dot: .
                     - function_name_identifier: count
@@ -491,7 +491,7 @@ file:
                       - keyword: VALUES
                       - expression:
                         - function:
-                          - oracle_function_name:
+                          - function_name:
                             - function_name_identifier: salaries
                           - function_contents:
                             - bracketed:
@@ -503,7 +503,7 @@ file:
               - statement_terminator: ;
               - statement:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - naked_identifier: salaries
                     - dot: .
                     - function_name_identifier: delete
@@ -522,7 +522,7 @@ file:
               - statement_terminator: ;
               - statement:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - naked_identifier: DBMS_OUTPUT
                     - dot: .
                     - function_name_identifier: PUT_LINE
@@ -636,7 +636,7 @@ file:
                 - keyword: THEN
               - statement:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: flush_array
                   - function_contents:
                     - bracketed:
@@ -658,7 +658,7 @@ file:
           - keyword: BEGIN
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: flush_array
               - function_contents:
                 - bracketed:

@@ -1853,7 +1853,11 @@ pub fn raw_dialect() -> Dialect {
                     Ref::keyword("ALL").to_matchable(),
                     Ref::new("ColumnReferenceSegment").to_matchable(),
                     Ref::new("NumericLiteralSegment").to_matchable(),
+                    Ref::new("CubeRollupClauseSegment").to_matchable(),
+                    Ref::new("GroupingSetsClauseSegment").to_matchable(),
                     Ref::new("ExpressionSegment").to_matchable(),
+                    // Empty grouping set: `GROUP BY ()`
+                    Bracketed::new(vec![]).to_matchable(),
                 ])
                 .to_matchable(),
             ])

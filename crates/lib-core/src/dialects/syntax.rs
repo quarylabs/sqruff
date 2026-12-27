@@ -14,6 +14,7 @@ use std::iter::FromIterator;
     strum_macros::IntoStaticStr,
     strum_macros::EnumString,
     strum_macros::EnumIter,
+    strum_macros::EnumCount,
     Hash,
     PartialOrd,
     Ord,
@@ -1154,6 +1155,7 @@ pub enum SyntaxKind {
     ScriptingLetStatement,
     ScriptingRaiseStatement,
     SearchOptimizationAction,
+    SecretOptions,
     SecurableSegment,
     SecurityLabelStatement,
     SegmentedbyClause,
@@ -1450,8 +1452,10 @@ impl SyntaxKind {
     }
 }
 
+const SYNTAX_WORDS: usize = <SyntaxKind as strum::EnumCount>::COUNT.div_ceil(u64::BITS as usize);
+
 #[derive(Clone, PartialEq, Eq, Default)]
-pub struct SyntaxSet([u64; 22]);
+pub struct SyntaxSet([u64; SYNTAX_WORDS]);
 
 impl std::fmt::Debug for SyntaxSet {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -1460,7 +1464,7 @@ impl std::fmt::Debug for SyntaxSet {
 }
 
 impl SyntaxSet {
-    pub const EMPTY: SyntaxSet = Self([0; 22]);
+    pub const EMPTY: SyntaxSet = Self([0; SYNTAX_WORDS]);
     const SLICE_BITS: u16 = u64::BITS as u16;
 
     pub const fn new(kinds: &[SyntaxKind]) -> Self {

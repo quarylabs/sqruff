@@ -1418,6 +1418,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | RejectClause
         | ScriptContent
         | ScriptReference
+        | SecretOptions
         | SessionParameter
         | SessionPolicyOptions
         | SystemParameter

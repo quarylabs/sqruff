@@ -422,6 +422,24 @@ fn validate_one_reference(
             return None;
         }
 
+        if matches!(
+            dialect_name,
+            DialectKind::Sparksql | DialectKind::Databricks
+        ) && ref_.0.is_type(SyntaxKind::WildcardIdentifier)
+        {
+            // Only strip a table prefix. Keep t.t.* intact: a second pass
+            // would mistake the remaining struct name for the table again.
+            let parts = ref_.iter_raw_references();
+            let [prefix, next, ..] = parts.as_slice() else {
+                return None;
+            };
+            if !prefix.part.eq_ignore_ascii_case(table_ref_str)
+                || next.part.eq_ignore_ascii_case(table_ref_str)
+            {
+                return None;
+            }
+        }
+
         let fixes = ref_
             .0
             .segments()

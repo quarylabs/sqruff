@@ -6836,8 +6836,8 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
 <li><code>index_column_definition</code></li>
-<li><code>index_definition</code></li>
 <li><code>index_hint_clause</code></li>
+<li><code>index_type</code></li>
 <li><code>inline_comment</code></li>
 <li><code>inline_path_operator</code></li>
 <li><code>insert_overwrite_statement</code></li>

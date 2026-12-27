@@ -199,6 +199,20 @@ pub fn raw_dialect() -> Dialect {
 
     sparksql_dialect.add([
         (
+            "Expression_A_Unary_Operator_Grammar".into(),
+            sparksql_dialect
+                .grammar("Expression_A_Unary_Operator_Grammar")
+                .copy(
+                    None,
+                    None,
+                    None,
+                    Some(vec![Ref::keyword("PRIOR").to_matchable()]),
+                    Vec::new(),
+                    false,
+                )
+                .into(),
+        ),
+        (
             "SelectClauseTerminatorGrammar".into(),
             ansi::raw_dialect()
                 .grammar("SelectClauseTerminatorGrammar")

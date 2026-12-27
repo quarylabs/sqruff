@@ -68,6 +68,19 @@ fn server_initialize_result() -> InitializeResult {
     }
 }
 
+/// Byte offsets of LSP line starts, including the empty line after a final terminator.
+fn line_starts(text: &str) -> impl Iterator<Item = usize> + '_ {
+    let breaks = text
+        .bytes()
+        .enumerate()
+        .filter_map(move |(offset, byte)| match byte {
+            b'\n' => Some(offset + 1),
+            b'\r' if text.as_bytes().get(offset + 1) != Some(&b'\n') => Some(offset + 1),
+            _ => None,
+        });
+    std::iter::once(0).chain(breaks)
+}
+
 pub struct LanguageServer {
     linter: Linter,
     send_diagnostics_callback: Box<dyn Fn(PublishDiagnosticsParams)>,
@@ -217,19 +230,19 @@ impl LanguageServer {
         }
     }
 
-    fn format(&mut self, uri: Uri) -> Vec<lsp_types::TextEdit> {
+    fn format(&self, uri: Uri) -> Vec<lsp_types::TextEdit> {
         if self.is_ignored(&uri) {
             return Vec::new();
         }
 
-        let text = self.documents.get(&uri).cloned().unwrap();
+        let text = self.documents.get(&uri).unwrap();
         let filename = file_uri_to_path(&uri).map(|path| path.to_string_lossy().to_string());
-        let new_text = self.format_source(&text, filename);
-        self.documents.insert(uri.clone(), new_text.clone());
+        // The client may discard the edits. Only didChange confirms the new text.
+        let new_text = self.format_source(text, filename);
         Self::build_edits(new_text)
     }
 
-    fn format_source(&mut self, source: &str, filename: Option<String>) -> String {
+    fn format_source(&self, source: &str, filename: Option<String>) -> String {
         match self.linter.lint_string(source, filename, true) {
             Ok(tree) => tree.fix_string(),
             Err(e) => {
@@ -888,6 +901,36 @@ mod tests {
                 .is_empty(),
             "ignored files should publish an empty diagnostics set",
         );
+    }
+
+    #[test]
+    fn formatting_waits_for_the_client_to_apply_edits() {
+        let root = TempRoot::new();
+        fs::write(
+            root.path.join(".sqruff"),
+            "[sqruff]\ndialect = ansi\nrules = LT01\n",
+        )
+        .unwrap();
+        let path = root.path.join("query.sql");
+        let sql = "SELECT  1";
+        fs::write(&path, sql).unwrap();
+        let uri = path_to_uri(&path);
+        let (mut lsp, _) = diagnostics_lsp(&root.path);
+        lsp.documents.insert(uri.clone(), sql.to_string());
+
+        let first = lsp.format(uri.clone());
+        assert_eq!(first[0].new_text, "SELECT 1");
+        assert_eq!(lsp.documents[&uri], sql);
+        assert_eq!(lsp.format(uri.clone()), first);
+
+        lsp.on_notification(
+            DidChangeTextDocument::METHOD,
+            serde_json::json!({
+                "textDocument": { "uri": uri, "version": 2 },
+                "contentChanges": [{ "text": "SELECT 1" }]
+            }),
+        );
+        assert_eq!(lsp.documents[&uri], "SELECT 1");
     }
 
     #[test]

@@ -1494,7 +1494,11 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | WhereCurrentOfCursorSegment
         | WithinGroupClauseStatement
         | AlterXmlSchemaCollectionStatement
-        | DropXmlSchemaCollectionStatement => return None,
+        | DropXmlSchemaCollectionStatement
+        | ProjectionBody
+        | CreateHypotheticalProjectionStatement
+        | DropHypotheticalProjectionStatement
+        | DropAllHypotheticalProjectionsStatement => return None,
     };
 
     Some(highlight)

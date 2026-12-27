@@ -7,6 +7,7 @@ use crate::core::config::Value;
 use crate::core::rules::context::RuleContext;
 use crate::core::rules::crawlers::{Crawler, RootOnlyCrawler};
 use crate::core::rules::{Erased, ErasedRule, LintResult, Rule, RuleGroups, targets_templated};
+use crate::utils::reflow::helpers::RawIndices;
 use crate::utils::reflow::sequence::ReflowSequence;
 
 #[derive(Debug, Default, Clone)]
@@ -77,9 +78,10 @@ FROM my_table
             .results();
 
         let mut to_remove = HashSet::new();
+        let raws = std::cell::LazyCell::new(|| context.segment.get_raw_segments());
+        let indices = std::cell::LazyCell::new(|| RawIndices::new(&raws));
 
         if self.ignore_comment_lines {
-            let raw_segments = context.segment.get_raw_segments();
             for (res_idx, res) in enumerate(&results) {
                 if res.anchor.as_ref().unwrap().is_type(SyntaxKind::Comment)
                     || res
@@ -93,12 +95,9 @@ FROM my_table
                 }
 
                 let pos_marker = res.anchor.as_ref().unwrap().get_position_marker().unwrap();
-                let raw_idx = raw_segments
-                    .iter()
-                    .position(|it| it == res.anchor.as_ref().unwrap())
-                    .unwrap();
+                let raw_idx = indices.first(res.anchor.as_ref().unwrap()).unwrap();
 
-                for seg in &raw_segments[raw_idx..] {
+                for seg in &raws[raw_idx..] {
                     if seg.get_position_marker().unwrap().working_line_no
                         != pos_marker.working_line_no
                     {
@@ -118,14 +117,10 @@ FROM my_table
         }
 
         if self.ignore_comment_clauses {
-            let raw_segments = context.segment.get_raw_segments();
             for (res_idx, res) in enumerate(&results) {
-                let raw_idx = raw_segments
-                    .iter()
-                    .position(|it| it == res.anchor.as_ref().unwrap())
-                    .unwrap();
+                let raw_idx = indices.first(res.anchor.as_ref().unwrap()).unwrap();
 
-                for seg in &raw_segments[raw_idx..] {
+                for seg in &raws[raw_idx..] {
                     if seg.get_position_marker().unwrap().working_line_no
                         != res
                             .anchor

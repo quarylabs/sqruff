@@ -8,6 +8,7 @@ use crate::core::rules::context::RuleContext;
 use crate::core::rules::crawlers::{Crawler, SegmentSeekerCrawler};
 use crate::core::rules::{Erased, ErasedRule, LintResult, Rule, RuleGroups};
 use crate::utils::functional::context::FunctionalContext;
+use crate::utils::reflow::helpers::RawIndices;
 
 #[derive(Debug, Default, Clone)]
 pub struct RuleLT07;
@@ -87,16 +88,16 @@ SELECT * FROM zoo
             }
         }
 
+        if cte_end_brackets.is_empty() {
+            return Vec::new();
+        }
+        let raws = context.segment.get_raw_segments();
+        let indices = RawIndices::new(&raws);
         for seg in cte_end_brackets {
             let mut contains_non_whitespace = false;
-            let idx = context
-                .segment
-                .get_raw_segments()
-                .iter()
-                .position(|it| it == &seg)
-                .unwrap();
+            let idx = indices.first(&seg).unwrap();
             if idx > 0 {
-                for elem in context.segment.get_raw_segments()[..idx].iter().rev() {
+                for elem in raws[..idx].iter().rev() {
                     if elem.is_type(SyntaxKind::Newline)
                         || (elem.is_type(SyntaxKind::Placeholder) && elem.source_str() == "\n")
                     {

@@ -1605,15 +1605,9 @@ struct LineIndex<'a> {
 
 impl<'a> LineIndex<'a> {
     fn new(source: &'a str) -> Self {
-        let mut line_starts = vec![0];
-        for (offset, byte) in source.bytes().enumerate() {
-            if byte == b'\n' {
-                line_starts.push(offset + 1);
-            }
-        }
         Self {
             source,
-            line_starts,
+            line_starts: super::line_starts(source).collect(),
         }
     }
 
@@ -1633,10 +1627,9 @@ impl<'a> LineIndex<'a> {
     /// lengths. Trailing newline / carriage-return characters are excluded.
     fn split_lines(&self, start: usize, text: &str, mut emit: impl FnMut(u32, u32, u32)) {
         let mut offset = start;
-        for piece in text.split_inclusive('\n') {
-            // Strip the line terminator (`\n`, and a preceding `\r` if present).
-            let content = piece.strip_suffix('\n').unwrap_or(piece);
-            let content = content.strip_suffix('\r').unwrap_or(content);
+        for piece in text.split_inclusive(['\r', '\n']) {
+            // The LF half of CRLF has no content and only advances the byte offset.
+            let content = piece.trim_end_matches(['\r', '\n']);
             if !content.is_empty() {
                 let (line, column) = self.position(offset);
                 emit(line, column, utf16_len(content));
@@ -1739,6 +1732,17 @@ mod tests {
         assert_eq!(decoded[0], (0, 1, 6, Highlight::Keyword.token_type()));
         assert_eq!(decoded[1], (0, 8, 4, Highlight::String.token_type()));
         assert!(decoded.contains(&(1, 0, 6, Highlight::Keyword.token_type())));
+    }
+
+    #[test]
+    fn token_positions_count_mixed_line_endings() {
+        let source = "a\rb\r\nc\nd";
+        let index = LineIndex::new(source);
+        let mut spans = Vec::new();
+        index.split_lines(0, source, |line, column, length| {
+            spans.push((line, column, length));
+        });
+        assert_eq!(spans, [(0, 0, 1), (1, 0, 1), (2, 0, 1), (3, 0, 1)]);
     }
 
     #[test]

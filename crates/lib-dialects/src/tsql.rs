@@ -2133,6 +2133,19 @@ pub fn raw_dialect() -> Dialect {
         ),
     ]);
 
+    dialect.add([(
+        "LinenoStatementSegment".into(),
+        NodeMatcher::new(SyntaxKind::LinenoStatement, |_| {
+            Sequence::new(vec![
+                Ref::keyword("LINENO").to_matchable(),
+                Ref::new("NumericLiteralSegment").to_matchable(),
+            ])
+            .to_matchable()
+        })
+        .to_matchable()
+        .into(),
+    )]);
+
     // RAISERROR is a statement in T-SQL and is commonly used inside trigger
     // bodies.
     dialect.add([(
@@ -3657,6 +3670,7 @@ pub fn raw_dialect() -> Dialect {
             Ref::new("ExecuteScriptSegment").to_matchable(),
             Ref::new("PrintStatementGrammar").to_matchable(),
             Ref::new("RaiserrorStatementSegment").to_matchable(),
+            Ref::new("LinenoStatementSegment").to_matchable(),
             Ref::new("ReturnStatementSegment").to_matchable(),
             Ref::new("IfStatementGrammar").to_matchable(),
             Ref::new("WhileStatementGrammar").to_matchable(),

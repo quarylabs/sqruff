@@ -810,6 +810,7 @@ pub enum SyntaxKind {
     LikeOptionSegment,
     LimitClause,
     LimitClauseComponent,
+    LinenoStatement,
     ListComprehension,
     ListFileStatement,
     ListJarStatement,

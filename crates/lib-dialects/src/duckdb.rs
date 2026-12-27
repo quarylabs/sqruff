@@ -730,6 +730,7 @@ pub fn raw_dialect() -> Dialect {
         "CreateTypeStatementSegment",
         Sequence::new(vec![
             Ref::keyword("CREATE").to_matchable(),
+            Ref::new("OrReplaceGrammar").optional().to_matchable(),
             Ref::keyword("TYPE").to_matchable(),
             Ref::new("DatatypeSegment").to_matchable(),
             Ref::keyword("AS").to_matchable(),

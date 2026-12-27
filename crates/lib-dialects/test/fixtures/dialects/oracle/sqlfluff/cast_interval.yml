@@ -6,7 +6,7 @@ file:
         - keyword: select
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: cast
             - function_contents:
               - bracketed:
@@ -48,7 +48,7 @@ file:
         - keyword: select
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: cast
             - function_contents:
               - bracketed:
@@ -94,7 +94,7 @@ file:
         - keyword: select
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: cast
             - function_contents:
               - bracketed:
@@ -136,7 +136,7 @@ file:
         - keyword: select
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: cast
             - function_contents:
               - bracketed:

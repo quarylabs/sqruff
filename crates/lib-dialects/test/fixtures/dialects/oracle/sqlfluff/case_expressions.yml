@@ -510,7 +510,7 @@ file:
                 - keyword: WHEN
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: LENGTH
                     - function_contents:
                       - bracketed:
@@ -529,7 +529,7 @@ file:
                 - keyword: WHEN
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: LENGTH
                     - function_contents:
                       - bracketed:
@@ -703,7 +703,7 @@ file:
                           - keyword: SELECT
                           - select_clause_element:
                             - function:
-                              - oracle_function_name:
+                              - function_name:
                                 - function_name_identifier: MAX
                               - function_contents:
                                 - bracketed:
@@ -747,7 +747,7 @@ file:
                           - keyword: SELECT
                           - select_clause_element:
                             - function:
-                              - oracle_function_name:
+                              - function_name:
                                 - function_name_identifier: MIN
                               - function_contents:
                                 - bracketed:
@@ -809,7 +809,7 @@ file:
                 - keyword: THEN
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: TO_CHAR
                     - function_contents:
                       - bracketed:
@@ -832,7 +832,7 @@ file:
                 - keyword: THEN
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: TO_NUMBER
                     - function_contents:
                       - bracketed:
@@ -1044,7 +1044,7 @@ file:
                 - keyword: WHEN
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: UPPER
                     - function_contents:
                       - bracketed:
@@ -1062,7 +1062,7 @@ file:
                 - keyword: WHEN
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: LOWER
                     - function_contents:
                       - bracketed:
@@ -1404,7 +1404,7 @@ file:
                 - keyword: WHEN
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: REGEXP_LIKE
                     - function_contents:
                       - bracketed:
@@ -1423,7 +1423,7 @@ file:
                 - keyword: WHEN
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: REGEXP_LIKE
                     - function_contents:
                       - bracketed:

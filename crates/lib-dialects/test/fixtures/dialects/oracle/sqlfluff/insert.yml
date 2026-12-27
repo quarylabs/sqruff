@@ -258,7 +258,7 @@ file:
           - comma: ','
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: TO_DATE
               - function_contents:
                 - bracketed:
@@ -382,7 +382,7 @@ file:
           - start_bracket: (
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: person_t
               - function_contents:
                 - bracketed:
@@ -407,7 +407,7 @@ file:
           - start_bracket: (
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: employee_t
               - function_contents:
                 - bracketed:
@@ -438,7 +438,7 @@ file:
           - start_bracket: (
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: part_time_emp_t
               - function_contents:
                 - bracketed:
@@ -474,7 +474,7 @@ file:
           - comma: ','
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: person_t
               - function_contents:
                 - bracketed:
@@ -501,7 +501,7 @@ file:
           - comma: ','
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: employee_t
               - function_contents:
                 - bracketed:
@@ -534,7 +534,7 @@ file:
           - comma: ','
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: part_time_emp_t
               - function_contents:
                 - bracketed:
@@ -571,7 +571,7 @@ file:
           - comma: ','
           - select_clause_element:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: TO_LOB
               - function_contents:
                 - bracketed:

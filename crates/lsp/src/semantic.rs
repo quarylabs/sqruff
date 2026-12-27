@@ -1321,7 +1321,6 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | OracleTransactionStatement
         | OracleValuesClause
         | OracleTableConstraint
-        | OracleFunctionName
         | OracleOrderByClause
         | EngineType
         | PartitionSegment

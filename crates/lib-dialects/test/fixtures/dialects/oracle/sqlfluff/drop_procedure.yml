@@ -4,7 +4,7 @@ file:
     - oracle_drop_procedure_statement:
       - keyword: DROP
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - naked_identifier: hr
         - dot: .
         - function_name_identifier: remove_emp

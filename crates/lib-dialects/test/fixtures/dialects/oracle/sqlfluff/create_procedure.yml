@@ -7,7 +7,7 @@ file:
       - keyword: IF
       - keyword: NOT
       - keyword: EXISTS
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: remove_emp
       - function_parameter_list:
         - bracketed:
@@ -68,14 +68,14 @@ file:
     - oracle_create_procedure_statement:
       - keyword: CREATE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: top_protected_proc
       - keyword: ACCESSIBLE
       - keyword: BY
       - bracketed:
         - start_bracket: (
         - keyword: PROCEDURE
-        - oracle_function_name:
+        - function_name:
           - function_name_identifier: top_trusted_proc
         - end_bracket: )
       - keyword: AS
@@ -83,7 +83,7 @@ file:
         - keyword: BEGIN
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE
@@ -105,7 +105,7 @@ file:
       - keyword: OR
       - keyword: REPLACE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: p
       - function_parameter_list:
         - bracketed:
@@ -129,7 +129,7 @@ file:
               - keyword: THEN
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -152,7 +152,7 @@ file:
     - oracle_create_procedure_statement:
       - keyword: CREATE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: p
       - function_parameter_list:
         - bracketed:
@@ -269,7 +269,7 @@ file:
         - statement_terminator: ;
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE
@@ -311,7 +311,7 @@ file:
     - oracle_create_procedure_statement:
       - keyword: CREATE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: p
       - function_parameter_list:
         - bracketed:
@@ -413,7 +413,7 @@ file:
         - statement_terminator: ;
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE
@@ -466,7 +466,7 @@ file:
     - oracle_create_procedure_statement:
       - keyword: CREATE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: create_email
       - function_parameter_list:
         - bracketed:
@@ -532,7 +532,7 @@ file:
         - keyword: THEN
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE
@@ -553,14 +553,14 @@ file:
     - oracle_create_procedure_statement:
       - keyword: CREATE
       - keyword: PROCEDURE
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: p
       - keyword: IS
       - oracle_begin_end_block:
         - keyword: BEGIN
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE
@@ -577,7 +577,7 @@ file:
         - statement_terminator: ;
         - statement:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: DBMS_OUTPUT
               - dot: .
               - function_name_identifier: PUT_LINE

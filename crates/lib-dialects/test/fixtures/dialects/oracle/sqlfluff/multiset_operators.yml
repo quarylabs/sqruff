@@ -327,14 +327,14 @@ file:
           - comparison_operator:
             - raw_comparison_operator: =
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: CAST
             - function_contents:
               - bracketed:
                 - start_bracket: (
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: MULTISET
                     - function_contents:
                       - bracketed:
@@ -400,7 +400,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LIST_OF_NAMES_T
             - function_contents:
               - bracketed:
@@ -413,7 +413,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LIST_OF_NAMES_T
             - function_contents:
               - bracketed:
@@ -426,7 +426,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LIST_OF_NAMES_T
             - function_contents:
               - bracketed:
@@ -574,7 +574,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LIST_OF_NAMES_T
             - function_contents:
               - bracketed:
@@ -587,7 +587,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LIST_OF_NAMES_T
             - function_contents:
               - bracketed:
@@ -600,7 +600,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LIST_OF_NAMES_T
             - function_contents:
               - bracketed:

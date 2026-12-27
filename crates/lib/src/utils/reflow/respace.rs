@@ -12,18 +12,9 @@ use crate::utils::reflow::config::{AlignmentCoordinateSpace, Spacing};
 use crate::utils::reflow::helpers::pretty_segment_name;
 use crate::utils::reflow::reindent::IndentUnit;
 
-// The inline comment marker. Every dialect SQLFluff ships lexes "--" this way,
-// so no dialect lookup is needed to know that building one changes meaning.
-const INLINE_COMMENT_MARKER: &str = "--";
-
-/// Would removing the whitespace between these blocks start a comment?
-///
-/// Spacing configs such as `touch` are resolved against segments, but the fix
-/// they produce is applied to the raw file. Deleting the whitespace in
-/// `1 * - - 5` glues the two sign indicators into `--`, which the lexer then
-/// reads as an inline comment - so the rest of the line disappears without the
-/// file ever becoming unparsable.
-fn would_start_comment(prev_block: Option<&ReflowBlock>, next_block: Option<&ReflowBlock>) -> bool {
+/// Removing whitespace can create a comment (`--`) or a different operator
+/// (e.g. `~~` means LIKE in Postgres and DuckDB).
+fn would_fuse_tokens(prev_block: Option<&ReflowBlock>, next_block: Option<&ReflowBlock>) -> bool {
     let (Some(prev_block), Some(next_block)) = (prev_block, next_block) else {
         // A point at the very start or end of the file has nothing to fuse with.
         return false;
@@ -36,10 +27,11 @@ fn would_start_comment(prev_block: Option<&ReflowBlock>, next_block: Option<&Ref
         // to fuse, so they can't build a marker on their own.
         return false;
     };
-    let mut marker = String::with_capacity(2);
-    marker.push(prev_last);
-    marker.push(next_first);
-    marker == INLINE_COMMENT_MARKER
+    (prev_last == '-' && next_first == '-')
+        || (matches!(
+            prev_block.segment().get_type(),
+            SyntaxKind::SignIndicator | SyntaxKind::Tilde
+        ) && "+-*/<>=~!@#%^&|`?".contains(next_first))
 }
 
 fn construct_alignment_whitespace(width: usize, indent_unit: IndentUnit) -> String {
@@ -179,15 +171,11 @@ pub fn determine_constraints(
         _ => {}
     }
 
-    // Prohibit stripping a newline which is the only thing keeping an inline
-    // comment marker apart. Both "touch" and "any" leave a point with no
-    // whitespace alone, so once the newline goes there is nothing between the
-    // blocks and `-` `-` fuses into `--`. Keeping the line break is the only
-    // outcome here which preserves the meaning of the file.
+    // Neither "touch" nor "any" inserts a space to replace a stripped newline.
     if strip_newlines
         && (matches!(pre_constraint, Spacing::Touch | Spacing::Any)
             || matches!(post_constraint, Spacing::Touch | Spacing::Any))
-        && would_start_comment(prev_block, next_block)
+        && would_fuse_tokens(prev_block, next_block)
     {
         strip_newlines = false;
     }
@@ -536,8 +524,8 @@ pub fn handle_respace_inline_with_space(
     }
 
     if [pre_constraint, post_constraint].contains(&Spacing::Touch) {
-        if would_start_comment(prev_block, next_block) {
-            // Removing the whitespace would comment out the rest of the line.
+        if would_fuse_tokens(prev_block, next_block) {
+            // Removing the whitespace would change the meaning of the query.
             // Leave it alone and don't raise a violation - there is no edit the
             // user could make here which would satisfy the constraint.
             return (segment_buffer, vec![]);
@@ -1177,23 +1165,23 @@ spacing_within = single:inline
         let empty_block = make_reflow_block(empty, &reference, &root, &config);
 
         // Two sign indicators fuse into the "--" comment marker.
-        assert!(super::would_start_comment(
+        assert!(super::would_fuse_tokens(
             Some(&minus_block),
             Some(&minus_block)
         ));
         // A zero length block on either side has no characters to fuse, so it
         // can't build a marker on its own - and must not panic.
-        assert!(!super::would_start_comment(
+        assert!(!super::would_fuse_tokens(
             Some(&minus_block),
             Some(&empty_block)
         ));
-        assert!(!super::would_start_comment(
+        assert!(!super::would_fuse_tokens(
             Some(&empty_block),
             Some(&minus_block)
         ));
         // A point at the very start or end of the file has nothing to fuse with.
-        assert!(!super::would_start_comment(None, Some(&minus_block)));
-        assert!(!super::would_start_comment(Some(&minus_block), None));
+        assert!(!super::would_fuse_tokens(None, Some(&minus_block)));
+        assert!(!super::would_fuse_tokens(Some(&minus_block), None));
     }
 
     #[test]

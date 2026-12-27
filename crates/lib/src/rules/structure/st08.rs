@@ -109,7 +109,19 @@ SELECT DISTINCT a, b FROM foo
                 .head();
 
             if !modifier.is_empty() && !bracketed.is_empty() {
-                if expression[0].segments().len() == 1 {
+                if expression[0].segments().len() == 1
+                    && !bracketed[0].descendant_type_set().intersects(
+                        const {
+                            &SyntaxSet::new(&[
+                                SyntaxKind::SelectStatement,
+                                SyntaxKind::ValuesClause,
+                            ])
+                        },
+                    )
+                    && !bracketed[0]
+                        .direct_descendant_type_set()
+                        .contains(SyntaxKind::Comma)
+                {
                     let ret = self.remove_unneeded_brackets(context, bracketed);
                     anchor = ret.0.into();
                     seq = ret.1.into();

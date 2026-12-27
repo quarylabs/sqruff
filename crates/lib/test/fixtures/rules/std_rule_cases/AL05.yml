@@ -260,6 +260,22 @@ test_pass_databricks_struct_wildcard_in_function:
     core:
       dialect: databricks
 
+test_pass_sparksql_struct_wildcard_matching_table:
+  pass_str: |
+    SELECT events.* FROM events AS e;
+    SELECT TO_JSON(STRUCT(events.*, 1)) FROM sales.events AS e;
+  configs:
+    core:
+      dialect: sparksql
+
+test_pass_databricks_struct_wildcard_matching_table:
+  pass_str: |
+    SELECT events.* FROM events AS e;
+    SELECT TO_JSON(STRUCT(events.*, 1)) FROM sales.events AS e;
+  configs:
+    core:
+      dialect: databricks
+
 test_fail_sparksql_unrelated_struct_wildcard:
   fail_str: SELECT payload.* FROM events AS e
   fix_str: SELECT payload.* FROM events

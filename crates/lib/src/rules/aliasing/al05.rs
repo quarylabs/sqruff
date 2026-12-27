@@ -23,6 +23,7 @@ use crate::core::rules::{Erased, ErasedRule, LintResult, Rule, RuleGroups};
 struct AL05QueryData {
     aliases: Vec<AliasInfo>,
     tbl_refs: Vec<SmolStr>,
+    wildcard_prefixes: HashSet<String>,
 }
 
 type QueryKey<'a> = *const RefCell<QueryInner<'a>>;
@@ -182,13 +183,21 @@ FROM foo
 
             if let Some(object_reference) = &alias.object_reference
                 && let Some(last_segment) = object_reference.segments().last()
-                && ref_counter
-                    .get(&self.normalize_identifier(last_segment, context.dialect.name))
-                    .copied()
-                    .unwrap_or_default()
-                    > 1
             {
-                continue;
+                let name = self.normalize_identifier(last_segment, context.dialect.name);
+                if ref_counter.get(&name).is_some_and(|count| *count > 1) {
+                    continue;
+                }
+                // Removing AS e from events AS e can turn a struct expansion
+                // (events.*) into a table wildcard.
+                if !payload.wildcard_prefixes.is_empty()
+                    && let Some(table) = object_reference.reference().iter_raw_references().last()
+                    && payload
+                        .wildcard_prefixes
+                        .contains(&table.part.to_uppercase())
+                {
+                    continue;
+                }
             }
 
             if context.dialect.name == DialectKind::Redshift
@@ -256,20 +265,26 @@ impl RuleAL05 {
                     for tr in &table_refs {
                         self.resolve_and_mark_reference(query.clone(), tr, dialect.name, payloads);
                     }
-                    // In e.payload.*, the table-level lookup finds payload, but
-                    // the first part can be an alias qualifying a struct column.
                     if matches!(
                         dialect.name,
                         DialectKind::Sparksql | DialectKind::Databricks
                     ) && r.0.is_type(SyntaxKind::WildcardIdentifier)
-                        && let [alias, _, _, ..] = r.iter_raw_references().as_slice()
+                        && let [prefix, _, rest @ ..] = r.iter_raw_references().as_slice()
                     {
-                        self.resolve_and_mark_reference(
-                            query.clone(),
-                            alias,
-                            dialect.name,
-                            payloads,
-                        );
+                        payloads
+                            .entry(query.id())
+                            .or_default()
+                            .wildcard_prefixes
+                            .insert(prefix.part.to_uppercase());
+                        // For e.payload.*, the table-level lookup only finds payload.
+                        if !rest.is_empty() {
+                            self.resolve_and_mark_reference(
+                                query.clone(),
+                                prefix,
+                                dialect.name,
+                                payloads,
+                            );
+                        }
                     }
                     // PostgreSQL and Redshift permit a table alias as a whole-row
                     // value. A single-part reference has no table-level component,

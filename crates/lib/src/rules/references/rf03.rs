@@ -259,7 +259,6 @@ fn check_references(
         .collect_vec();
 
     let table_ref_str = &table_aliases[0].ref_str;
-    let table_ref_str_source = table_aliases[0].segment.clone();
     let mut seen_ref_types = HashSet::new();
 
     for reference in references.clone() {
@@ -296,8 +295,7 @@ fn check_references(
             reference,
             this_ref_type,
             &standalone_aliases,
-            table_ref_str,
-            table_ref_str_source.clone(),
+            &table_aliases[0],
             &col_alias_names,
             &seen_ref_types,
             fixable,
@@ -342,8 +340,7 @@ fn validate_one_reference(
     ref_: ObjectReferenceSegment,
     this_ref_type: &str,
     standalone_aliases: &[SmolStr],
-    table_ref_str: &str,
-    _table_ref_str_source: Option<ErasedSegment>,
+    table: &AliasInfo,
     col_alias_names: &[SmolStr],
     seen_ref_types: &HashSet<&str>,
     fixable: bool,
@@ -384,6 +381,7 @@ fn validate_one_reference(
         }
     }
 
+    let table_ref_str = table.ref_str.as_str();
     if table_ref_str.is_empty() {
         return None;
     }
@@ -427,14 +425,25 @@ fn validate_one_reference(
             DialectKind::Sparksql | DialectKind::Databricks
         ) && ref_.0.is_type(SyntaxKind::WildcardIdentifier)
         {
-            // Only strip a table prefix. Keep t.t.* intact: a second pass
-            // would mistake the remaining struct name for the table again.
+            // Without an explicit alias, events.* may expand a struct.
+            if !table.aliased {
+                return None;
+            }
             let parts = ref_.iter_raw_references();
             let [prefix, next, ..] = parts.as_slice() else {
                 return None;
             };
+            // AL05 may remove the alias on the next pass. Don't expose
+            // a struct name that matches either the alias or the table.
             if !prefix.part.eq_ignore_ascii_case(table_ref_str)
                 || next.part.eq_ignore_ascii_case(table_ref_str)
+                || table.object_reference.as_ref().is_some_and(|source| {
+                    source
+                        .reference()
+                        .iter_raw_references()
+                        .last()
+                        .is_some_and(|name| next.part.eq_ignore_ascii_case(&name.part))
+                })
             {
                 return None;
             }

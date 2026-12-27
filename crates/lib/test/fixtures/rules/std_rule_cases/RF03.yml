@@ -896,6 +896,17 @@ test_pass_sparksql_struct_wildcard_matching_alias:
       references.consistent:
         single_table_references: unqualified
 
+test_pass_sparksql_struct_wildcard_matching_table:
+  pass_str: |
+    SELECT e.events.*, TO_JSON(STRUCT(e.events.*, 1)) FROM sales.events AS e;
+    SELECT events.* FROM events;
+  configs:
+    core:
+      dialect: sparksql
+    rules:
+      references.consistent:
+        single_table_references: unqualified
+
 test_fail_sparksql_struct_wildcard_in_function:
   fail_str: SELECT TO_JSON(STRUCT(payload.*, e.payload.*, e.id)), e.* FROM events AS e
   fix_str: SELECT TO_JSON(STRUCT(payload.*, payload.*, id)), * FROM events AS e
@@ -918,6 +929,17 @@ test_pass_databricks_struct_wildcard:
 
 test_pass_databricks_struct_wildcard_matching_alias:
   pass_str: SELECT payload.payload.* FROM events AS payload
+  configs:
+    core:
+      dialect: databricks
+    rules:
+      references.consistent:
+        single_table_references: unqualified
+
+test_pass_databricks_struct_wildcard_matching_table:
+  pass_str: |
+    SELECT e.events.*, TO_JSON(STRUCT(e.events.*, 1)) FROM sales.events AS e;
+    SELECT events.* FROM events;
   configs:
     core:
       dialect: databricks

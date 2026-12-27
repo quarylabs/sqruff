@@ -256,6 +256,21 @@ impl RuleAL05 {
                     for tr in &table_refs {
                         self.resolve_and_mark_reference(query.clone(), tr, dialect.name, payloads);
                     }
+                    // In e.payload.*, the table-level lookup finds payload, but
+                    // the first part can be an alias qualifying a struct column.
+                    if matches!(
+                        dialect.name,
+                        DialectKind::Sparksql | DialectKind::Databricks
+                    ) && r.0.is_type(SyntaxKind::WildcardIdentifier)
+                        && let [alias, _, _, ..] = r.iter_raw_references().as_slice()
+                    {
+                        self.resolve_and_mark_reference(
+                            query.clone(),
+                            alias,
+                            dialect.name,
+                            payloads,
+                        );
+                    }
                     // PostgreSQL and Redshift permit a table alias as a whole-row
                     // value. A single-part reference has no table-level component,
                     // but may still refer to an alias in this or a parent query.

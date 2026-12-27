@@ -814,6 +814,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | AlterRowAccessPolicyStatement
         | AlterSecurityPolicyStatement
         | AlterStatisticsStatement
+        | AlterStorageLifecyclePolicyStatement
         | AlterStreamlitStatement
         | AlterSubscription
         | AlterTableSwitchStatement
@@ -901,6 +902,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | CreateReservationStatement
         | CreateResourceMonitorStatement
         | CreateRowAccessPolicyStatement
+        | CreateStorageLifecyclePolicyStatement
         | CreateSessionPolicyStatement
         | CreateSearchIndexStatement
         | CreateSecurityPolicyStatement

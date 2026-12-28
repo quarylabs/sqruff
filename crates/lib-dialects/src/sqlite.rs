@@ -71,7 +71,7 @@ pub fn raw_dialect() -> Dialect {
     sqlite_dialect.insert_lexer_matchers(
         vec![Matcher::regex(
             "hexadecimal_literal",
-            r"0x[\da-fA-F]+",
+            r"0[xX][\da-fA-F]+",
             SyntaxKind::NumericLiteral,
         )],
         "numeric_literal",

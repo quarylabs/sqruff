@@ -24,11 +24,12 @@ file:
     - function_definition:
       - compound_statement:
         - keyword: BEGIN
-        - statement:
-          - return_statement:
-            - keyword: RETURN
-            - expression:
-              - quoted_literal: '"foo"'
-        - statement_terminator: ;
+        - statement_list:
+          - statement:
+            - return_statement:
+              - keyword: RETURN
+              - expression:
+                - quoted_literal: '"foo"'
+          - statement_terminator: ;
         - keyword: END
 - statement_terminator: '~'

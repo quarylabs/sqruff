@@ -71,7 +71,7 @@ file:
         - statement_terminator: ;
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: nth_highest_salary
           - function_parameter_list:
             - bracketed:
@@ -142,7 +142,7 @@ file:
           - oracle_assignment_operator: :=
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: nth_highest_salary
               - function_contents:
                 - bracketed:
@@ -158,7 +158,7 @@ file:
           - oracle_assignment_operator: :=
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: nth_highest_salary
               - function_contents:
                 - bracketed:
@@ -169,7 +169,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -200,7 +200,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -263,7 +263,7 @@ file:
               - keyword: WHERE
               - expression:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: REGEXP_LIKE
                   - function_contents:
                     - bracketed:
@@ -321,7 +321,7 @@ file:
               - keyword: WHERE
               - expression:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: REGEXP_LIKE
                   - function_contents:
                     - bracketed:
@@ -376,7 +376,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -385,7 +385,7 @@ file:
                   - start_bracket: (
                   - expression:
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - function_name_identifier: RPAD
                       - function_contents:
                         - bracketed:
@@ -417,7 +417,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -455,7 +455,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -464,7 +464,7 @@ file:
                   - start_bracket: (
                   - expression:
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - function_name_identifier: RPAD
                       - function_contents:
                         - bracketed:
@@ -657,7 +657,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -688,7 +688,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -719,7 +719,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -750,7 +750,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -781,7 +781,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -890,7 +890,7 @@ file:
               - keyword: WHERE
               - expression:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: REGEXP_LIKE
                   - function_contents:
                     - bracketed:
@@ -932,7 +932,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -941,7 +941,7 @@ file:
                   - start_bracket: (
                   - expression:
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - function_name_identifier: RPAD
                       - function_contents:
                         - bracketed:
@@ -968,7 +968,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1008,7 +1008,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -1017,7 +1017,7 @@ file:
                   - start_bracket: (
                   - expression:
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - function_name_identifier: RPAD
                       - function_contents:
                         - bracketed:
@@ -1179,7 +1179,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -1192,7 +1192,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: names
                         - function_contents:
                           - bracketed:
@@ -1209,7 +1209,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: sals
                         - function_contents:
                           - bracketed:
@@ -1296,7 +1296,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -1309,7 +1309,7 @@ file:
                       - pipe: '|'
                       - pipe: '|'
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - function_name_identifier: TO_CHAR
                       - function_contents:
                         - bracketed:
@@ -1551,7 +1551,7 @@ file:
         - statement_terminator: ;
         - oracle_create_procedure_statement:
           - keyword: PROCEDURE
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_results
           - keyword: IS
           - oracle_begin_end_block:
@@ -1576,7 +1576,7 @@ file:
                   - keyword: THEN
                 - statement:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: DBMS_OUTPUT
                       - dot: .
                       - function_name_identifier: PUT_LINE
@@ -1590,7 +1590,7 @@ file:
                 - keyword: ELSE
                 - statement:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: DBMS_OUTPUT
                       - dot: .
                       - function_name_identifier: PUT_LINE
@@ -1618,7 +1618,7 @@ file:
                       - keyword: LOOP
                       - statement:
                         - function:
-                          - oracle_function_name:
+                          - function_name:
                             - naked_identifier: DBMS_OUTPUT
                             - dot: .
                             - function_name_identifier: PUT_LINE
@@ -1631,7 +1631,7 @@ file:
                                   - pipe: '|'
                                   - pipe: '|'
                                 - function:
-                                  - oracle_function_name:
+                                  - function_name:
                                     - function_name_identifier: names
                                   - function_contents:
                                     - bracketed:
@@ -1648,7 +1648,7 @@ file:
                                   - pipe: '|'
                                   - pipe: '|'
                                 - function:
-                                  - oracle_function_name:
+                                  - function_name:
                                     - function_name_identifier: sals
                                   - function_contents:
                                     - bracketed:
@@ -1670,7 +1670,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1705,7 +1705,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_results
           - function_contents:
             - bracketed:
@@ -1714,7 +1714,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1771,7 +1771,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: print_results
               - function_contents:
                 - bracketed:
@@ -1788,7 +1788,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1831,7 +1831,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -1980,7 +1980,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -2074,7 +2074,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -2100,7 +2100,7 @@ file:
                 - keyword: LOOP
                 - statement:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: DBMS_OUTPUT
                       - dot: .
                       - function_name_identifier: PUT_LINE
@@ -2113,7 +2113,7 @@ file:
                             - pipe: '|'
                             - pipe: '|'
                           - function:
-                            - oracle_function_name:
+                            - function_name:
                               - function_name_identifier: empids
                             - function_contents:
                               - bracketed:

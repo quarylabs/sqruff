@@ -4,13 +4,14 @@ file:
     - naked_identifier: blocks
     - colon: ':'
     - keyword: BEGIN
-    - statement:
-      - select_statement:
-        - select_clause:
-          - keyword: select
-          - select_clause_element:
-            - numeric_literal: '1'
-    - statement_terminator: ;
+    - statement_list:
+      - statement:
+        - select_statement:
+          - select_clause:
+            - keyword: select
+            - select_clause_element:
+              - numeric_literal: '1'
+      - statement_terminator: ;
     - keyword: END
     - naked_identifier: blocks
 - statement_terminator: '~'

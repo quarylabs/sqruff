@@ -6,9 +6,9 @@ file:
     - keyword: handler
     - keyword: for
     - naked_identifier: conditionName
-    - statement:
-      - compound_statement:
-        - keyword: begin
+    - compound_statement:
+      - keyword: begin
+      - statement_list:
         - statement:
           - select_statement:
             - select_clause:
@@ -16,5 +16,5 @@ file:
               - select_clause_element:
                 - numeric_literal: '1'
         - statement_terminator: ;
-        - keyword: end
+      - keyword: end
 - statement_terminator: ;

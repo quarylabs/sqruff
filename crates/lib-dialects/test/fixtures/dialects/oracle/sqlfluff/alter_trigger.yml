@@ -4,7 +4,7 @@ file:
     - oracle_alter_trigger_statement:
       - keyword: ALTER
       - keyword: TRIGGER
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: update_job_history
       - keyword: DISABLE
   - statement_terminator: ;
@@ -12,7 +12,7 @@ file:
     - oracle_alter_trigger_statement:
       - keyword: ALTER
       - keyword: TRIGGER
-      - oracle_function_name:
+      - function_name:
         - function_name_identifier: update_job_history
       - keyword: ENABLE
   - statement_terminator: ;

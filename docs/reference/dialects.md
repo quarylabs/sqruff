@@ -839,7 +839,7 @@ ClickHouse SQL dialect for real-time analytics.
 ```
 
 <details>
-<summary>Segment types (245)</summary>
+<summary>Segment types (249)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -883,6 +883,7 @@ ClickHouse SQL dialect for real-time analytics.
 <li><code>create_database_statement</code></li>
 <li><code>create_dictionary_statement</code></li>
 <li><code>create_function_statement</code></li>
+<li><code>create_hypothetical_projection_statement</code></li>
 <li><code>create_index_statement</code></li>
 <li><code>create_materialized_view_statement</code></li>
 <li><code>create_model_statement</code></li>
@@ -909,10 +910,12 @@ ClickHouse SQL dialect for real-time analytics.
 <li><code>dollar_quote</code></li>
 <li><code>dot</code></li>
 <li><code>double_quote</code></li>
+<li><code>drop_all_hypothetical_projections_statement</code></li>
 <li><code>drop_cast_statement</code></li>
 <li><code>drop_database_statement</code></li>
 <li><code>drop_dictionary_statement</code></li>
 <li><code>drop_function_statement</code></li>
+<li><code>drop_hypothetical_projection_statement</code></li>
 <li><code>drop_index_statement</code></li>
 <li><code>drop_model_statement</code></li>
 <li><code>drop_quota_statement</code></li>
@@ -1001,6 +1004,7 @@ ClickHouse SQL dialect for real-time analytics.
 <li><code>placeholder</code></li>
 <li><code>plus</code></li>
 <li><code>pre_where_clause</code></li>
+<li><code>projection_body</code></li>
 <li><code>projection_definition</code></li>
 <li><code>qualify_clause</code></li>
 <li><code>question</code></li>
@@ -1671,7 +1675,7 @@ Apache Doris SQL dialect, based on MySQL.
 ```
 
 <details>
-<summary>Segment types (276)</summary>
+<summary>Segment types (277)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -1707,6 +1711,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
@@ -1811,7 +1816,6 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>having_clause</code></li>
 <li><code>help_statement</code></li>
 <li><code>identifier_list</code></li>
-<li><code>if_statement_list</code></li>
 <li><code>if_then_statement</code></li>
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
@@ -1912,6 +1916,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>start_curly_bracket</code></li>
 <li><code>start_square_bracket</code></li>
 <li><code>statement</code></li>
+<li><code>statement_list</code></li>
 <li><code>statement_terminator</code></li>
 <li><code>struct_literal</code></li>
 <li><code>struct_type</code></li>
@@ -3739,7 +3744,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 ```
 
 <details>
-<summary>Segment types (277)</summary>
+<summary>Segment types (278)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -3776,6 +3781,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
@@ -3876,7 +3882,6 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>having_clause</code></li>
 <li><code>help_statement</code></li>
 <li><code>identifier_list</code></li>
-<li><code>if_statement_list</code></li>
 <li><code>if_then_statement</code></li>
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
@@ -3977,6 +3982,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>start_curly_bracket</code></li>
 <li><code>start_square_bracket</code></li>
 <li><code>statement</code></li>
+<li><code>statement_list</code></li>
 <li><code>statement_terminator</code></li>
 <li><code>struct_literal</code></li>
 <li><code>struct_type</code></li>
@@ -4345,7 +4351,7 @@ MySQL SQL dialect for the popular open-source database.
 ```
 
 <details>
-<summary>Segment types (269)</summary>
+<summary>Segment types (270)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -4381,6 +4387,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
@@ -4483,7 +4490,6 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>having_clause</code></li>
 <li><code>help_statement</code></li>
 <li><code>identifier_list</code></li>
-<li><code>if_statement_list</code></li>
 <li><code>if_then_statement</code></li>
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
@@ -4578,6 +4584,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>start_curly_bracket</code></li>
 <li><code>start_square_bracket</code></li>
 <li><code>statement</code></li>
+<li><code>statement_list</code></li>
 <li><code>statement_terminator</code></li>
 <li><code>struct_literal</code></li>
 <li><code>struct_type</code></li>
@@ -4632,7 +4639,7 @@ Oracle SQL dialect for Oracle Database.
 ```
 
 <details>
-<summary>Segment types (294)</summary>
+<summary>Segment types (293)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -4817,7 +4824,6 @@ Oracle SQL dialect for Oracle Database.
 <li><code>oracle_execute_immediate_statement</code></li>
 <li><code>oracle_exit_statement</code></li>
 <li><code>oracle_fetch_statement</code></li>
-<li><code>oracle_function_name</code></li>
 <li><code>oracle_if_clause</code></li>
 <li><code>oracle_if_then_statement</code></li>
 <li><code>oracle_index_physical_attributes</code></li>
@@ -5741,7 +5747,7 @@ Snowflake SQL dialect for cloud data platform.
 ```
 
 <details>
-<summary>Segment types (412)</summary>
+<summary>Segment types (414)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -5778,6 +5784,7 @@ Snowflake SQL dialect for cloud data platform.
 <li><code>alter_share_statement</code></li>
 <li><code>alter_stage_statement</code></li>
 <li><code>alter_storage_integration_statement</code></li>
+<li><code>alter_storage_lifecycle_policy_statement</code></li>
 <li><code>alter_stream_statement</code></li>
 <li><code>alter_streamlit_statement</code></li>
 <li><code>alter_table_clustering_action</code></li>
@@ -5870,6 +5877,7 @@ Snowflake SQL dialect for cloud data platform.
 <li><code>create_session_policy_statement</code></li>
 <li><code>create_stage_statement</code></li>
 <li><code>create_statement</code></li>
+<li><code>create_storage_lifecycle_policy_statement</code></li>
 <li><code>create_stream_statement</code></li>
 <li><code>create_streamlit_statement</code></li>
 <li><code>create_table_statement</code></li>
@@ -6479,7 +6487,7 @@ SQLite SQL dialect for embedded database.
 ```
 
 <details>
-<summary>Segment types (179)</summary>
+<summary>Segment types (180)</summary>
 <ul>
 <li><code>alias_expression</code></li>
 <li><code>alias_operator</code></li>
@@ -6567,6 +6575,7 @@ SQLite SQL dialect for embedded database.
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
 <li><code>index_column_definition</code></li>
+<li><code>index_hint_clause</code></li>
 <li><code>inline_comment</code></li>
 <li><code>inline_path_operator</code></li>
 <li><code>insert_statement</code></li>
@@ -6676,7 +6685,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 ```
 
 <details>
-<summary>Segment types (285)</summary>
+<summary>Segment types (286)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -6712,6 +6721,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
+<li><code>case_statement</code></li>
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
@@ -6818,7 +6828,6 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>having_clause</code></li>
 <li><code>help_statement</code></li>
 <li><code>identifier_list</code></li>
-<li><code>if_statement_list</code></li>
 <li><code>if_then_statement</code></li>
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
@@ -6925,6 +6934,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>start_curly_bracket</code></li>
 <li><code>start_square_bracket</code></li>
 <li><code>statement</code></li>
+<li><code>statement_list</code></li>
 <li><code>statement_terminator</code></li>
 <li><code>stop_routine_load_statement</code></li>
 <li><code>struct_literal</code></li>

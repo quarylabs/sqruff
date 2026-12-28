@@ -292,13 +292,8 @@ left join bar
                     None,
                 ));
 
-                if raw_comparison_operators
-                    .first()
-                    .is_some_and(|op| matches!(op.raw().as_ref(), "<" | ">"))
-                    && raw_comparison_operators
-                        .iter()
-                        .map(|it| it.raw())
-                        .ne(["<", ">"])
+                if matches!(operator_str.as_str(), "<" | ">" | "<=" | ">=")
+                    && !raw_comparison_operators.is_empty()
                 {
                     fixes.push(LintFix::replace(
                         raw_comparison_operators[0].clone(),

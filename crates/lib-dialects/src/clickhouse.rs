@@ -3602,50 +3602,59 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
 
     clickhouse_dialect.add([
         (
+            // A projection body, can either be a query or an index.
+            "ProjectionBodySegment".into(),
+            NodeMatcher::new(SyntaxKind::ProjectionBody, |_| {
+                one_of(vec![
+                    Bracketed::new(vec![
+                        // Projection queries permit common scalar expressions.
+                        Sequence::new(vec![
+                            Ref::keyword("WITH").to_matchable(),
+                            Delimited::new(vec![
+                                Sequence::new(vec![
+                                    Ref::new("ExpressionSegment").to_matchable(),
+                                    Ref::keyword("AS").to_matchable(),
+                                    Ref::new("SingleIdentifierGrammar").to_matchable(),
+                                ])
+                                .to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .config(|this| this.optional())
+                        .to_matchable(),
+                        Ref::new("SelectClauseSegment").to_matchable(),
+                        Ref::new("WhereClauseSegment").optional().to_matchable(),
+                        one_of(vec![
+                            Ref::new("OrderByClauseSegment").to_matchable(),
+                            Ref::new("GroupByClauseSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("INDEX").to_matchable(),
+                        one_of(vec![
+                            Ref::new("ColumnReferenceSegment").to_matchable(),
+                            Ref::new("ExpressionSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Ref::keyword("TYPE").to_matchable(),
+                        Ref::new("SingleIdentifierGrammar").to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
             "ProjectionDefinitionSegment".into(),
             NodeMatcher::new(SyntaxKind::ProjectionDefinition, |_| {
                 Sequence::new(vec![
                     Ref::keyword("PROJECTION").to_matchable(),
                     Ref::new("SingleIdentifierGrammar").to_matchable(),
-                    one_of(vec![
-                        Bracketed::new(vec![
-                            // Projection queries permit common scalar expressions.
-                            Sequence::new(vec![
-                                Ref::keyword("WITH").to_matchable(),
-                                Delimited::new(vec![
-                                    Sequence::new(vec![
-                                        Ref::new("ExpressionSegment").to_matchable(),
-                                        Ref::keyword("AS").to_matchable(),
-                                        Ref::new("SingleIdentifierGrammar").to_matchable(),
-                                    ])
-                                    .to_matchable(),
-                                ])
-                                .to_matchable(),
-                            ])
-                            .config(|this| this.optional())
-                            .to_matchable(),
-                            Ref::new("SelectClauseSegment").to_matchable(),
-                            Ref::new("WhereClauseSegment").optional().to_matchable(),
-                            one_of(vec![
-                                Ref::new("OrderByClauseSegment").to_matchable(),
-                                Ref::new("GroupByClauseSegment").to_matchable(),
-                            ])
-                            .to_matchable(),
-                        ])
-                        .to_matchable(),
-                        Sequence::new(vec![
-                            Ref::keyword("INDEX").to_matchable(),
-                            one_of(vec![
-                                Ref::new("ColumnReferenceSegment").to_matchable(),
-                                Ref::new("ExpressionSegment").to_matchable(),
-                            ])
-                            .to_matchable(),
-                            Ref::keyword("TYPE").to_matchable(),
-                            Ref::new("SingleIdentifierGrammar").to_matchable(),
-                        ])
-                        .to_matchable(),
-                    ])
-                    .to_matchable(),
+                    Ref::new("ProjectionBodySegment").to_matchable(),
                     Sequence::new(vec![
                         Ref::keyword("WITH").to_matchable(),
                         Ref::new("ProjectionDefinitionStatementSettingsClauseSegment")
@@ -3731,6 +3740,93 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                             ),
                     ])
                     .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            // A helper projection definition used in CREATE HYPOTHETICAL PROJECTION.
+            "ProjectionDefinitionCreateHypotheticalProjectionSegment".into(),
+            NodeMatcher::new(SyntaxKind::ProjectionDefinition, |dialect| {
+                dialect
+                    .grammar("ProjectionDefinitionSegment")
+                    .match_grammar(dialect)
+                    .unwrap()
+                    .copy(
+                        Some(vec![
+                            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                        ]),
+                        None,
+                        Some(Ref::new("SingleIdentifierGrammar").to_matchable()),
+                        None,
+                        Vec::new(),
+                        false,
+                    )
+                    .copy(
+                        Some(vec![
+                            Sequence::new(vec![
+                                Ref::keyword("ON").to_matchable(),
+                                Ref::new("TableReferenceSegment").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ]),
+                        None,
+                        Some(Ref::new("ProjectionBodySegment").to_matchable()),
+                        None,
+                        Vec::new(),
+                        false,
+                    )
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            // A `CREATE HYPOTHETICAL PROJECTION` statement for ClickHouse.
+            // https://clickhouse.com/docs/reference/statements/hypothetical-projection#create-hypothetical-projection
+            "CreateHypotheticalProjectionStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::CreateHypotheticalProjectionStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("CREATE").to_matchable(),
+                    Ref::keyword("HYPOTHETICAL").to_matchable(),
+                    Ref::new("ProjectionDefinitionCreateHypotheticalProjectionSegment")
+                        .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            // A `DROP HYPOTHETICAL PROJECTION` statement for ClickHouse.
+            // https://clickhouse.com/docs/reference/statements/hypothetical-projection#drop-hypothetical-projection
+            "DropHypotheticalProjectionStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::DropHypotheticalProjectionStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("DROP").to_matchable(),
+                    Ref::keyword("HYPOTHETICAL").to_matchable(),
+                    Ref::keyword("PROJECTION").to_matchable(),
+                    Ref::new("IfExistsGrammar").optional().to_matchable(),
+                    Ref::new("SingleIdentifierGrammar").to_matchable(),
+                    Ref::keyword("ON").to_matchable(),
+                    Ref::new("TableReferenceSegment").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            // A `DROP ALL HYPOTHETICAL PROJECTIONS` statement for ClickHouse.
+            // https://clickhouse.com/docs/reference/statements/hypothetical-projection#drop-all-hypothetical-projections
+            "DropAllHypotheticalProjectionsStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::DropAllHypotheticalProjectionsStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("DROP").to_matchable(),
+                    Ref::keyword("ALL").to_matchable(),
+                    Ref::keyword("HYPOTHETICAL").to_matchable(),
+                    Ref::keyword("PROJECTIONS").to_matchable(),
                 ])
                 .to_matchable()
             })
@@ -4167,6 +4263,9 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                 Ref::new("ExchangeDictionariesStatementSegment").to_matchable(),
                 Ref::new("TruncateDatabaseStatementSegment").to_matchable(),
                 Ref::new("TruncateTablesStatementSegment").to_matchable(),
+                Ref::new("CreateHypotheticalProjectionStatementSegment").to_matchable(),
+                Ref::new("DropHypotheticalProjectionStatementSegment").to_matchable(),
+                Ref::new("DropAllHypotheticalProjectionsStatementSegment").to_matchable(),
             ]),
             None,
             None,

@@ -1306,3 +1306,28 @@ fn test_lt05_long_order_by_final_semicolon_autofix() {
         assert!(relinted.violations().is_empty(), "{fixture}");
     }
 }
+
+/// Port SQLFluff #8733: LT09 must not move meta segments out of the select
+/// clause. With `implicit_indents = require`, the select clause's `Indent`
+/// sits after the leading whitespace; moving it would insert a zero-width
+/// segment and orphan its `Dedent`, corrupting the fix.
+#[test]
+fn test_lt09_does_not_move_meta_segments_out_of_select_clause() {
+    let config = FluffConfig::from_source(
+        "[sqruff]\ndialect = sparksql\nrules = LT02, LT09\n\
+         [sqruff:indentation]\nimplicit_indents = require\n",
+        None,
+    );
+    let mut linter = Linter::new(config, None, None, true).unwrap();
+
+    let directory =
+        "test/fixtures/linter/autofix/sparksql/002_LT02_LT09_single_target_subquery_join";
+    let before = std::fs::read_to_string(format!("{directory}/before.sql")).unwrap();
+    let expected = std::fs::read_to_string(format!("{directory}/after.sql")).unwrap();
+
+    let linted = linter.lint_string_wrapped(&before, true).unwrap();
+    assert_eq!(linted.fix_string(), expected);
+
+    let relinted = linter.lint_string_wrapped(&expected, false).unwrap();
+    assert!(relinted.violations().is_empty());
+}

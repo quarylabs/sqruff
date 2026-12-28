@@ -15,31 +15,32 @@ file:
     - keyword: ROW
     - compound_statement:
       - keyword: BEGIN
-      - statement:
-        - set_statement:
-          - keyword: SET
-          - keyword: NEW
-          - dot: .
-          - variable: c1
-          - comparison_operator:
-            - raw_comparison_operator: =
-          - numeric_literal: '1'
-      - statement_terminator: ;
-      - statement:
-        - set_statement:
-          - keyword: SET
-          - keyword: NEW
-          - dot: .
-          - variable: c2
-          - comparison_operator:
-            - raw_comparison_operator: =
-          - expression:
-            - column_reference:
-              - naked_identifier: NEW
-              - dot: .
-              - naked_identifier: c1
-            - binary_operator: +
+      - statement_list:
+        - statement:
+          - set_statement:
+            - keyword: SET
+            - keyword: NEW
+            - dot: .
+            - variable: c1
+            - comparison_operator:
+              - raw_comparison_operator: =
             - numeric_literal: '1'
-      - statement_terminator: ;
+        - statement_terminator: ;
+        - statement:
+          - set_statement:
+            - keyword: SET
+            - keyword: NEW
+            - dot: .
+            - variable: c2
+            - comparison_operator:
+              - raw_comparison_operator: =
+            - expression:
+              - column_reference:
+                - naked_identifier: NEW
+                - dot: .
+                - naked_identifier: c1
+              - binary_operator: +
+              - numeric_literal: '1'
+        - statement_terminator: ;
       - keyword: END
 - statement_terminator: ;

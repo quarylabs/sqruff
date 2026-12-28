@@ -730,6 +730,7 @@ pub fn raw_dialect() -> Dialect {
         "CreateTypeStatementSegment",
         Sequence::new(vec![
             Ref::keyword("CREATE").to_matchable(),
+            Ref::new("OrReplaceGrammar").optional().to_matchable(),
             Ref::keyword("TYPE").to_matchable(),
             Ref::new("DatatypeSegment").to_matchable(),
             Ref::keyword("AS").to_matchable(),
@@ -1366,6 +1367,12 @@ pub fn raw_dialect() -> Dialect {
                         .to_matchable(),
                     Ref::keyword("FOR").to_matchable(),
                     Ref::new("ParameterNameSegment").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::new("CommaSegment").to_matchable(),
+                        Ref::new("ParameterNameSegment").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
                     Ref::keyword("IN").to_matchable(),
                     one_of(vec![Ref::new("ExpressionSegment").to_matchable()])
                         .config(|this| {

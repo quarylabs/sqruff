@@ -215,7 +215,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -233,7 +233,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -251,7 +251,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -327,7 +327,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -401,7 +401,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -419,7 +419,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -451,7 +451,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -525,7 +525,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -543,7 +543,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -641,7 +641,7 @@ file:
                 - from_expression_element:
                   - table_expression:
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - function_name_identifier: TABLE
                       - function_contents:
                         - bracketed:
@@ -666,7 +666,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -920,7 +920,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -938,7 +938,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -956,7 +956,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -1061,7 +1061,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1106,7 +1106,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -1124,7 +1124,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -1161,7 +1161,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1206,7 +1206,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -1224,7 +1224,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -1335,7 +1335,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -1451,7 +1451,7 @@ file:
           - statement_terminator: ;
         - oracle_create_procedure_statement:
           - keyword: PROCEDURE
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_overpaid
           - keyword: IS
           - oracle_declare_segment:
@@ -1510,7 +1510,7 @@ file:
                 - statement_terminator: ;
                 - statement:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: DBMS_OUTPUT
                       - dot: .
                       - function_name_identifier: PUT_LINE
@@ -1554,7 +1554,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1567,7 +1567,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1580,7 +1580,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1607,7 +1607,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_overpaid
           - function_contents:
             - bracketed:
@@ -1621,7 +1621,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1634,7 +1634,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1647,7 +1647,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1674,7 +1674,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_overpaid
           - function_contents:
             - bracketed:
@@ -1799,7 +1799,7 @@ file:
           - statement_terminator: ;
         - oracle_create_procedure_statement:
           - keyword: PROCEDURE
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_depts
           - keyword: IS
           - oracle_declare_segment:
@@ -1858,7 +1858,7 @@ file:
                 - statement_terminator: ;
                 - statement:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: DBMS_OUTPUT
                       - dot: .
                       - function_name_identifier: PUT_LINE
@@ -1893,7 +1893,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1906,7 +1906,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1924,7 +1924,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_depts
           - function_contents:
             - bracketed:
@@ -1933,7 +1933,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1951,7 +1951,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1964,7 +1964,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1988,7 +1988,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_depts
           - function_contents:
             - bracketed:
@@ -2013,7 +2013,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_depts
           - function_contents:
             - bracketed:
@@ -2054,7 +2054,7 @@ file:
               - keyword: DEFAULT
               - expression:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: TO_DATE
                   - function_contents:
                     - bracketed:
@@ -2129,7 +2129,7 @@ file:
           - statement_terminator: ;
         - oracle_create_procedure_statement:
           - keyword: PROCEDURE
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_overpaid
           - keyword: IS
           - oracle_declare_segment:
@@ -2188,7 +2188,7 @@ file:
                 - statement_terminator: ;
                 - statement:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: DBMS_OUTPUT
                       - dot: .
                       - function_name_identifier: PUT_LINE
@@ -2232,7 +2232,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -2245,7 +2245,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -2258,7 +2258,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -2285,7 +2285,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_overpaid
           - function_contents:
             - bracketed:
@@ -2299,7 +2299,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -2312,7 +2312,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -2325,7 +2325,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -2351,7 +2351,7 @@ file:
               - comma: ','
               - expression:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: TO_DATE
                   - function_contents:
                     - bracketed:
@@ -2366,7 +2366,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_overpaid
           - function_contents:
             - bracketed:
@@ -2431,7 +2431,7 @@ file:
                           - comma: ','
                           - select_clause_element:
                             - function:
-                              - oracle_function_name:
+                              - function_name:
                                 - function_name_identifier: COUNT
                               - function_contents:
                                 - bracketed:
@@ -2500,7 +2500,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -2583,7 +2583,7 @@ file:
                         - keyword: SELECT
                         - select_clause_element:
                           - function:
-                            - oracle_function_name:
+                            - function_name:
                               - function_name_identifier: AVG
                             - function_contents:
                               - bracketed:
@@ -2633,7 +2633,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -2705,7 +2705,7 @@ file:
               - comma: ','
               - select_clause_element:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: CURSOR
                   - function_contents:
                     - bracketed:
@@ -2803,7 +2803,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -2841,7 +2841,7 @@ file:
               - statement_terminator: ;
               - statement:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - naked_identifier: DBMS_OUTPUT
                     - dot: .
                     - function_name_identifier: PUT_LINE
@@ -2941,7 +2941,7 @@ file:
           - statement_terminator: ;
           - statement:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - naked_identifier: DBMS_OUTPUT
                 - dot: .
                 - function_name_identifier: PUT_LINE
@@ -2954,7 +2954,7 @@ file:
                       - pipe: '|'
                       - pipe: '|'
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - function_name_identifier: TO_CHAR
                       - function_contents:
                         - bracketed:

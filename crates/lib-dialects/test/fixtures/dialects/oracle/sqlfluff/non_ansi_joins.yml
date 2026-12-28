@@ -202,7 +202,7 @@ file:
           - comparison_operator:
             - raw_comparison_operator: =
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: nvl
             - function_contents:
               - bracketed:
@@ -240,7 +240,7 @@ file:
         - keyword: WHERE
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: nvl
             - function_contents:
               - bracketed:

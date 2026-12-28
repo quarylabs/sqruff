@@ -12,48 +12,50 @@ file:
     - function_definition:
       - compound_statement:
         - keyword: BEGIN
-        - statement:
-          - declare_statement:
-            - keyword: DECLARE
-            - variable: v1
-            - data_type:
-              - data_type_identifier: INT
-            - keyword: DEFAULT
-            - expression:
-              - numeric_literal: '0'
-        - statement_terminator: ;
-        - statement:
-          - compound_statement:
-            - keyword: BEGIN
-            - statement:
-              - set_statement:
-                - keyword: SET
-                - variable: v1
-                - comparison_operator:
-                  - raw_comparison_operator: =
-                - numeric_literal: '1'
-            - statement_terminator: ;
-            - statement:
-              - set_statement:
-                - keyword: SET
-                - variable: v1
-                - comparison_operator:
-                  - raw_comparison_operator: =
-                - expression:
+        - statement_list:
+          - statement:
+            - declare_statement:
+              - keyword: DECLARE
+              - variable: v1
+              - data_type:
+                - data_type_identifier: INT
+              - keyword: DEFAULT
+              - expression:
+                - numeric_literal: '0'
+          - statement_terminator: ;
+          - statement:
+            - compound_statement:
+              - keyword: BEGIN
+              - statement_list:
+                - statement:
+                  - set_statement:
+                    - keyword: SET
+                    - variable: v1
+                    - comparison_operator:
+                      - raw_comparison_operator: =
+                    - numeric_literal: '1'
+                - statement_terminator: ;
+                - statement:
+                  - set_statement:
+                    - keyword: SET
+                    - variable: v1
+                    - comparison_operator:
+                      - raw_comparison_operator: =
+                    - expression:
+                      - column_reference:
+                        - naked_identifier: v1
+                      - binary_operator: +
+                      - numeric_literal: '1'
+                - statement_terminator: ;
+              - keyword: END
+          - statement_terminator: ;
+          - statement:
+            - select_statement:
+              - select_clause:
+                - keyword: SELECT
+                - select_clause_element:
                   - column_reference:
                     - naked_identifier: v1
-                  - binary_operator: +
-                  - numeric_literal: '1'
-            - statement_terminator: ;
-            - keyword: END
-        - statement_terminator: ;
-        - statement:
-          - select_statement:
-            - select_clause:
-              - keyword: SELECT
-              - select_clause_element:
-                - column_reference:
-                  - naked_identifier: v1
-        - statement_terminator: ;
+          - statement_terminator: ;
         - keyword: END
 - statement_terminator: ;

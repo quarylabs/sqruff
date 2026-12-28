@@ -59,7 +59,7 @@ file:
         - keyword: select
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: function_a
               - at_sign: '@'
               - function_name_identifier: orcl
@@ -81,7 +81,7 @@ file:
         - keyword: select
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: pkg_test
               - dot: .
               - function_name_identifier: function_a

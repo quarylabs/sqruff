@@ -55,7 +55,7 @@
     "test:e2e:headed": "pnpm run package && playwright test --headed"
   },
   "dependencies": {
-    "vscode-languageclient": "^11.0.0",
+    "vscode-languageclient": "^12.0.0",
     "vscode-languageserver": "^11.0.0"
   },
   "devDependencies": {

@@ -2681,32 +2681,7 @@ pub fn raw_dialect() -> Dialect {
                         .to_matchable(),
                     ])
                     .config(|this| {
-                        this.terminators = vec![
-                            Ref::new("LimitClauseSegment").to_matchable(),
-                            Sequence::new(vec![
-                                Ref::new("FrameClauseUnitGrammar").to_matchable(),
-                                one_of(vec![
-                                    Ref::keyword("BETWEEN").to_matchable(),
-                                    Ref::keyword("UNBOUNDED").to_matchable(),
-                                    Ref::keyword("CURRENT").to_matchable(),
-                                    Sequence::new(vec![
-                                        one_of(vec![
-                                            Ref::new("NumericLiteralSegment").to_matchable(),
-                                            Ref::new("ExpressionSegment").to_matchable(),
-                                        ])
-                                        .to_matchable(),
-                                        one_of(vec![
-                                            Ref::keyword("PRECEDING").to_matchable(),
-                                            Ref::keyword("FOLLOWING").to_matchable(),
-                                        ])
-                                        .to_matchable(),
-                                    ])
-                                    .to_matchable(),
-                                ])
-                                .to_matchable(),
-                            ])
-                            .to_matchable(),
-                        ]
+                        this.terminators = vec![Ref::new("LimitClauseSegment").to_matchable()]
                     })
                     .to_matchable(),
                     MetaSegment::dedent().to_matchable(),

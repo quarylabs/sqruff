@@ -56,7 +56,7 @@ pyo3 = { version = "0.29.0", features = ["auto-initialize"], optional = true }
 dhat = { version = "0.3.3", optional = true }
 
 [target.'cfg(all(target_os = "windows", not(feature = "dhat-heap")))'.dependencies]
-mimalloc = { version = "0.1.52", optional = true }
+mimalloc = { version = "3.7.3", optional = true }
 
 [dev-dependencies]
 # Make the optional heap profiler available to Bazel's all-features Clippy check.

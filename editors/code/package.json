@@ -56,7 +56,7 @@
   },
   "dependencies": {
     "vscode-languageclient": "^11.0.0",
-    "vscode-languageserver": "^11.0.0"
+    "vscode-languageserver": "^11.0.2"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",

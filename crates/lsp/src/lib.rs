@@ -239,7 +239,7 @@ impl LanguageServer {
         let filename = file_uri_to_path(&uri).map(|path| path.to_string_lossy().to_string());
         // The client may discard the edits. Only didChange confirms the new text.
         let new_text = self.format_source(text, filename);
-        Self::build_edits(new_text)
+        Self::build_edits(text, new_text)
     }
 
     fn format_source(&self, source: &str, filename: Option<String>) -> String {
@@ -252,14 +252,17 @@ impl LanguageServer {
         }
     }
 
-    fn build_edits(new_text: String) -> Vec<lsp_types::TextEdit> {
+    fn build_edits(old_text: &str, new_text: String) -> Vec<lsp_types::TextEdit> {
         let start_position = Position {
             line: 0,
             character: 0,
         };
+        // The range has to cover the document being replaced. The formatted text
+        // can be shorter, which would leave the end of the old document behind.
+        let (last_line, start) = line_starts(old_text).enumerate().last().unwrap_or_default();
         let end_position = Position {
-            line: new_text.lines().count() as u32,
-            character: new_text.chars().count() as u32,
+            line: last_line as u32,
+            character: old_text[start..].encode_utf16().count() as u32,
         };
 
         vec![lsp_types::TextEdit {
@@ -964,6 +967,22 @@ mod tests {
                 serde_json::from_value(response.response_result.unwrap()).unwrap();
             assert_eq!(edits.len(), 1);
             assert_eq!(edits[0].new_text, EXPECTED);
+        }
+    }
+
+    #[test]
+    fn formatting_edit_covers_the_original_document() {
+        for (old_text, end) in [
+            ("SELECT 1\n\n\n", Position::new(3, 0)),
+            ("SELECT 1\r\n\r\n", Position::new(2, 0)),
+            ("SELECT 1\r\r", Position::new(2, 0)),
+            ("SELECT 1\nSELECT '😀'", Position::new(1, 11)),
+        ] {
+            let edits = LanguageServer::build_edits(old_text, "SELECT 1\n".to_string());
+
+            assert_eq!(edits.len(), 1);
+            assert_eq!(edits[0].range.start, Position::new(0, 0));
+            assert_eq!(edits[0].range.end, end, "{old_text:?}");
         }
     }
 

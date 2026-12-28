@@ -7238,7 +7238,7 @@ Trino (formerly PrestoSQL) dialect for distributed SQL queries.
 ```
 
 <details>
-<summary>Segment types (180)</summary>
+<summary>Segment types (188)</summary>
 <ul>
 <li><code>alias_expression</code></li>
 <li><code>alias_operator</code></li>
@@ -7284,6 +7284,7 @@ Trino (formerly PrestoSQL) dialect for distributed SQL queries.
 <li><code>delete_statement</code></li>
 <li><code>describe_statement</code></li>
 <li><code>divide</code></li>
+<li><code>dollar</code></li>
 <li><code>dollar_quote</code></li>
 <li><code>dot</code></li>
 <li><code>double_quote</code></li>
@@ -7296,8 +7297,11 @@ Trino (formerly PrestoSQL) dialect for distributed SQL queries.
 <li><code>end_angle_bracket</code></li>
 <li><code>end_bracket</code></li>
 <li><code>end_curly_bracket</code></li>
+<li><code>end_exclude_bracket</code></li>
 <li><code>end_of_file</code></li>
 <li><code>end_square_bracket</code></li>
+<li><code>exclude_bracket_close</code></li>
+<li><code>exclude_bracket_open</code></li>
 <li><code>execute_arrow</code></li>
 <li><code>explain_statement</code></li>
 <li><code>expression</code></li>
@@ -7336,6 +7340,7 @@ Trino (formerly PrestoSQL) dialect for distributed SQL queries.
 <li><code>local_alias</code></li>
 <li><code>map_type</code></li>
 <li><code>map_type_schema</code></li>
+<li><code>match_recognize_clause</code></li>
 <li><code>merge_delete_clause</code></li>
 <li><code>merge_insert_clause</code></li>
 <li><code>merge_match</code></li>
@@ -7359,12 +7364,14 @@ Trino (formerly PrestoSQL) dialect for distributed SQL queries.
 <li><code>overlaps_clause</code></li>
 <li><code>parameter</code></li>
 <li><code>partitionby_clause</code></li>
+<li><code>pattern_expression</code></li>
 <li><code>percent</code></li>
 <li><code>pipe</code></li>
 <li><code>placeholder</code></li>
 <li><code>plus</code></li>
 <li><code>primitive_type</code></li>
 <li><code>question</code></li>
+<li><code>question_mark</code></li>
 <li><code>quoted_identifier</code></li>
 <li><code>quoted_literal</code></li>
 <li><code>raw_comparison_operator</code></li>
@@ -7390,6 +7397,7 @@ Trino (formerly PrestoSQL) dialect for distributed SQL queries.
 <li><code>start_angle_bracket</code></li>
 <li><code>start_bracket</code></li>
 <li><code>start_curly_bracket</code></li>
+<li><code>start_exclude_bracket</code></li>
 <li><code>start_square_bracket</code></li>
 <li><code>statement</code></li>
 <li><code>statement_terminator</code></li>

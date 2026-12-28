@@ -20,14 +20,14 @@ stringify = ["dep:serde_yaml", "serde"]
 icu_casemap = "2.4"
 icu_locale_core = "2.4"
 smol_str = "0.3.1"
-smallvec = "1.15.1"
+smallvec = "2.0.0"
 strum.workspace = true
 strum_macros.workspace = true
 indexmap.workspace = true
 hashbrown.workspace = true
 nohash-hasher = "0.2.0"
 itertools = "0.16.0"
-fancy-regex = "0.21.0"
+fancy-regex = "0.22.0"
 pretty_assertions = "1.4.0"
 serde = { version = "1.0", features = ["derive"], optional = true }
 serde_yaml = { version = "0.9.34", optional = true }

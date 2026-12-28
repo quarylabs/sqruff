@@ -69,7 +69,7 @@ pub fn prune_options(
     segments: &[ErasedSegment],
     parse_context: &mut ParseContext,
     start_idx: u32,
-) -> SmallVec<[Matchable; 8]> {
+) -> SmallVec<Matchable, 8> {
     let mut available_options = SmallVec::new();
 
     // Find the first code element to match against.
@@ -204,7 +204,7 @@ pub fn longest_match(
 /// inherited terminators. Cycles are conservatively treated as uncacheable.
 fn is_terminator_sensitive_for_cache(matcher: &Matchable, dialect: &Dialect) -> bool {
     let mut current = matcher.clone();
-    let mut seen = SmallVec::<[usize; 4]>::new();
+    let mut seen = SmallVec::<usize, 4>::new();
     loop {
         if seen.contains(&current.identity()) {
             return true;

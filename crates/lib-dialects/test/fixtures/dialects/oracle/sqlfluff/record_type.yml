@@ -71,7 +71,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -91,7 +91,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -111,7 +111,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -131,7 +131,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -246,7 +246,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -326,7 +326,7 @@ file:
             - oracle_assignment_operator: :=
             - expression:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - function_name_identifier: full_name
                 - function_contents:
                   - bracketed:
@@ -365,7 +365,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -374,7 +374,7 @@ file:
               - start_bracket: (
               - expression:
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - naked_identifier: friend
                     - dot: .
                     - function_name_identifier: name
@@ -392,7 +392,7 @@ file:
                   - pipe: '|'
                   - pipe: '|'
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - naked_identifier: friend
                     - dot: .
                     - function_name_identifier: name

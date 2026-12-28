@@ -45,6 +45,9 @@ Write it to a file and publish it as a `codequality` artifact in GitLab CI:
 
 ```yaml
 lint-sql:
+  image:
+    name: ghcr.io/quarylabs/sqruff:latest
+    entrypoint: [""]
   script:
     - sqruff lint --format gitlab --write-output gl-code-quality-report.json sql/
   artifacts:

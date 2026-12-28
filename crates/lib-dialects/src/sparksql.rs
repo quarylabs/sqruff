@@ -293,7 +293,6 @@ pub fn raw_dialect() -> Dialect {
                 Ref::new("SetOperatorSegment").to_matchable(),
                 Ref::new("WithNoSchemaBindingClauseSegment").to_matchable(),
                 Ref::new("WithDataClauseSegment").to_matchable(),
-                Ref::keyword("KEYS").to_matchable(),
             ])
             .to_matchable()
             .into(),
@@ -3010,7 +3009,7 @@ pub fn raw_dialect() -> Dialect {
     );
 
     sparksql_dialect.replace_grammar(
-        // Enhance `GROUP BY` clause like in `SELECT` for 'CUBE' and 'ROLLUP`.
+        // Enhance `GROUP BY` clause like in `SELECT` for `CUBE`, `ROLLUP`, and `ALL`.
         // https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-groupby.html
         "GroupByClauseSegment",
         Sequence::new(vec![
@@ -3018,6 +3017,7 @@ pub fn raw_dialect() -> Dialect {
             Ref::keyword("BY").to_matchable(),
             MetaSegment::indent().to_matchable(),
             one_of(vec![
+                Ref::keyword("ALL").to_matchable(),
                 Delimited::new(vec![
                     Ref::new("CubeRollupClauseSegment").to_matchable(),
                     Ref::new("GroupingSetsClauseSegment").to_matchable(),
@@ -3908,7 +3908,6 @@ pub fn raw_dialect() -> Dialect {
                     Ref::new("JoinTypeKeywords").to_matchable(),
                     Ref::keyword("WINDOW").to_matchable(),
                     Ref::keyword("PIVOT").to_matchable(),
-                    Ref::keyword("KEYS").to_matchable(),
                     Ref::keyword("FROM").to_matchable(),
                 ])
                 .to_matchable()

@@ -132,7 +132,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: MAX
             - function_contents:
               - bracketed:

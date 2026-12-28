@@ -19,3 +19,16 @@ complex_fail_2:
       SUM
       -- COMMENT
       (1)
+
+passing_example_oracle:
+  pass_str: SELECT MAX(a) FROM t
+  configs:
+    core:
+      dialect: oracle
+
+simple_fail_oracle:
+  fail_str: SELECT MAX (a) FROM t
+  fix_str: SELECT MAX(a) FROM t
+  configs:
+    core:
+      dialect: oracle

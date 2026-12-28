@@ -15,24 +15,25 @@ file:
     - keyword: ROW
     - compound_statement:
       - keyword: BEGIN
-      - statement:
-        - set_statement:
-          - keyword: SET
-          - variable: '@v1'
-          - comparison_operator:
-            - raw_comparison_operator: =
-          - numeric_literal: '1'
-      - statement_terminator: ;
-      - statement:
-        - set_statement:
-          - keyword: SET
-          - variable: '@v2'
-          - comparison_operator:
-            - raw_comparison_operator: =
-          - expression:
+      - statement_list:
+        - statement:
+          - set_statement:
+            - keyword: SET
             - variable: '@v1'
-            - binary_operator: +
+            - comparison_operator:
+              - raw_comparison_operator: =
             - numeric_literal: '1'
-      - statement_terminator: ;
+        - statement_terminator: ;
+        - statement:
+          - set_statement:
+            - keyword: SET
+            - variable: '@v2'
+            - comparison_operator:
+              - raw_comparison_operator: =
+            - expression:
+              - variable: '@v1'
+              - binary_operator: +
+              - numeric_literal: '1'
+        - statement_terminator: ;
       - keyword: END
 - statement_terminator: ;

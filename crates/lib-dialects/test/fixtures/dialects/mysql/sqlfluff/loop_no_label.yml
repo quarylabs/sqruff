@@ -2,13 +2,14 @@ file:
 - statement:
   - loop_statement:
     - keyword: loop
-    - statement:
-      - select_statement:
-        - select_clause:
-          - keyword: select
-          - select_clause_element:
-            - numeric_literal: '1'
-    - statement_terminator: ;
+    - statement_list:
+      - statement:
+        - select_statement:
+          - select_clause:
+            - keyword: select
+            - select_clause_element:
+              - numeric_literal: '1'
+      - statement_terminator: ;
     - keyword: end
     - keyword: loop
 - statement_terminator: ;

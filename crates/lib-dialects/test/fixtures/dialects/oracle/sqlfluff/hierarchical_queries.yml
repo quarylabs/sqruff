@@ -141,7 +141,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: SYS_CONNECT_BY_PATH
             - function_contents:
               - bracketed:
@@ -225,7 +225,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: SYS_CONNECT_BY_PATH
             - function_contents:
               - bracketed:
@@ -309,14 +309,14 @@ file:
         - keyword: SELECT
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LTRIM
             - function_contents:
               - bracketed:
                 - start_bracket: (
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - function_name_identifier: SYS_CONNECT_BY_PATH
                     - function_contents:
                       - bracketed:
@@ -421,7 +421,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: SYS_CONNECT_BY_PATH
             - function_contents:
               - bracketed:
@@ -492,7 +492,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: SUM
             - function_contents:
               - bracketed:

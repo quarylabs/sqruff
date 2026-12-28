@@ -108,7 +108,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_Output
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -130,7 +130,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: city_population
                         - function_contents:
                           - bracketed:
@@ -148,7 +148,7 @@ file:
                 - oracle_assignment_operator: :=
                 - expression:
                   - function:
-                    - oracle_function_name:
+                    - function_name:
                       - naked_identifier: city_population
                       - dot: .
                       - function_name_identifier: NEXT
@@ -208,7 +208,7 @@ file:
         - statement_terminator: ;
         - oracle_create_function_statement:
           - keyword: FUNCTION
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: get_sum_multiples
           - function_parameter_list:
             - bracketed:
@@ -298,7 +298,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -311,7 +311,7 @@ file:
                   - pipe: '|'
                   - pipe: '|'
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: TO_CHAR
                   - function_contents:
                     - bracketed:
@@ -328,7 +328,7 @@ file:
                   - pipe: '|'
                   - pipe: '|'
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: TO_CHAR
                   - function_contents:
                     - bracketed:
@@ -345,14 +345,14 @@ file:
                   - pipe: '|'
                   - pipe: '|'
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: TO_CHAR
                   - function_contents:
                     - bracketed:
                       - start_bracket: (
                       - expression:
                         - function:
-                          - oracle_function_name:
+                          - function_name:
                             - function_name_identifier: get_sum_multiples
                           - function_contents:
                             - bracketed:
@@ -408,7 +408,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: Foursome
             - function_contents:
               - bracketed:
@@ -428,7 +428,7 @@ file:
         - statement_terminator: ;
         - oracle_create_procedure_statement:
           - keyword: PROCEDURE
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_team
           - function_parameter_list:
             - bracketed:
@@ -442,7 +442,7 @@ file:
             - keyword: BEGIN
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -467,7 +467,7 @@ file:
                   - keyword: LOOP
                   - statement:
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - naked_identifier: DBMS_OUTPUT
                         - dot: .
                         - function_name_identifier: PUT_LINE
@@ -485,7 +485,7 @@ file:
                               - pipe: '|'
                               - pipe: '|'
                             - function:
-                              - oracle_function_name:
+                              - function_name:
                                 - function_name_identifier: team
                               - function_contents:
                                 - bracketed:
@@ -501,7 +501,7 @@ file:
             - statement_terminator: ;
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -517,7 +517,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_team
           - function_contents:
             - bracketed:
@@ -552,7 +552,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_team
           - function_contents:
             - bracketed:
@@ -568,7 +568,7 @@ file:
           - oracle_assignment_operator: :=
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: Foursome
               - function_contents:
                 - bracketed:
@@ -588,7 +588,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_team
           - function_contents:
             - bracketed:
@@ -626,7 +626,7 @@ file:
         - oracle_assignment_operator: :=
         - expression:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: Roster
             - function_contents:
               - bracketed:
@@ -646,7 +646,7 @@ file:
         - statement_terminator: ;
         - oracle_create_procedure_statement:
           - keyword: PROCEDURE
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_names
           - function_parameter_list:
             - bracketed:
@@ -660,7 +660,7 @@ file:
             - keyword: BEGIN
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -689,7 +689,7 @@ file:
                   - keyword: LOOP
                   - statement:
                     - function:
-                      - oracle_function_name:
+                      - function_name:
                         - naked_identifier: DBMS_OUTPUT
                         - dot: .
                         - function_name_identifier: PUT_LINE
@@ -698,7 +698,7 @@ file:
                           - start_bracket: (
                           - expression:
                             - function:
-                              - oracle_function_name:
+                              - function_name:
                                 - function_name_identifier: names
                               - function_contents:
                                 - bracketed:
@@ -714,7 +714,7 @@ file:
             - statement_terminator: ;
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -730,7 +730,7 @@ file:
       - keyword: BEGIN
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_names
           - function_contents:
             - bracketed:
@@ -753,7 +753,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_names
           - function_contents:
             - bracketed:
@@ -769,7 +769,7 @@ file:
           - oracle_assignment_operator: :=
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: Roster
               - function_contents:
                 - bracketed:
@@ -783,7 +783,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: print_names
           - function_contents:
             - bracketed:
@@ -975,7 +975,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -1018,7 +1018,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE

@@ -428,7 +428,7 @@ file:
         - raw_comparison_operator: =
       - expression:
         - function:
-          - oracle_function_name:
+          - function_name:
             - function_name_identifier: ROUND
           - function_contents:
             - bracketed:

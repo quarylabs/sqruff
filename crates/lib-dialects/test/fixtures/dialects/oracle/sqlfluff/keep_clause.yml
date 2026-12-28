@@ -10,7 +10,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: max
             - function_contents:
               - bracketed:
@@ -38,7 +38,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: max
             - function_contents:
               - bracketed:
@@ -88,7 +88,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: max
             - function_contents:
               - bracketed:
@@ -118,7 +118,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: max
             - function_contents:
               - bracketed:
@@ -176,7 +176,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: min
             - function_contents:
               - bracketed:
@@ -216,7 +216,7 @@ file:
         - comma: ','
         - select_clause_element:
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: max
             - function_contents:
               - bracketed:

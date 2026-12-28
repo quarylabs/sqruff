@@ -2,24 +2,25 @@ file:
 - statement:
   - repeat_statement:
     - keyword: repeat
-    - statement:
-      - set_statement:
-        - keyword: set
-        - variable: '@a'
-        - comparison_operator:
-          - raw_comparison_operator: =
-        - expression:
+    - statement_list:
+      - statement:
+        - set_statement:
+          - keyword: set
           - variable: '@a'
-          - binary_operator: +
-          - numeric_literal: '1'
-    - statement_terminator: ;
-    - statement:
-      - select_statement:
-        - select_clause:
-          - keyword: select
-          - select_clause_element:
+          - comparison_operator:
+            - raw_comparison_operator: =
+          - expression:
+            - variable: '@a'
+            - binary_operator: +
             - numeric_literal: '1'
-    - statement_terminator: ;
+      - statement_terminator: ;
+      - statement:
+        - select_statement:
+          - select_clause:
+            - keyword: select
+            - select_clause_element:
+              - numeric_literal: '1'
+      - statement_terminator: ;
     - keyword: until
     - expression:
       - variable: '@a'

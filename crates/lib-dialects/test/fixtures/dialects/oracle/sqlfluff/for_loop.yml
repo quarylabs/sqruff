@@ -16,7 +16,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -53,7 +53,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -102,7 +102,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -150,7 +150,7 @@ file:
           - keyword: WHEN
           - expression:
             - function:
-              - oracle_function_name:
+              - function_name:
                 - function_name_identifier: MOD
               - function_contents:
                 - bracketed:
@@ -169,7 +169,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -205,7 +205,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -218,7 +218,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: TO_CHAR
                         - function_contents:
                           - bracketed:
@@ -234,7 +234,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -247,7 +247,7 @@ file:
                   - pipe: '|'
                   - pipe: '|'
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: TO_CHAR
                   - function_contents:
                     - bracketed:
@@ -288,7 +288,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -301,7 +301,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: TO_CHAR
                         - function_contents:
                           - bracketed:
@@ -317,7 +317,7 @@ file:
       - statement_terminator: ;
       - statement:
         - function:
-          - oracle_function_name:
+          - function_name:
             - naked_identifier: DBMS_OUTPUT
             - dot: .
             - function_name_identifier: PUT_LINE
@@ -330,7 +330,7 @@ file:
                   - pipe: '|'
                   - pipe: '|'
                 - function:
-                  - oracle_function_name:
+                  - function_name:
                     - function_name_identifier: TO_CHAR
                   - function_contents:
                     - bracketed:
@@ -371,7 +371,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -384,7 +384,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: TO_CHAR
                         - function_contents:
                           - bracketed:
@@ -401,7 +401,7 @@ file:
                         - pipe: '|'
                         - pipe: '|'
                       - function:
-                        - oracle_function_name:
+                        - function_name:
                           - function_name_identifier: TO_CHAR
                         - function_contents:
                           - bracketed:
@@ -464,7 +464,7 @@ file:
                         - keyword: THEN
                       - statement:
                         - function:
-                          - oracle_function_name:
+                          - function_name:
                             - naked_identifier: DBMS_OUTPUT
                             - dot: .
                             - function_name_identifier: PUT_LINE
@@ -477,7 +477,7 @@ file:
                                   - pipe: '|'
                                   - pipe: '|'
                                 - function:
-                                  - oracle_function_name:
+                                  - function_name:
                                     - function_name_identifier: TO_CHAR
                                   - function_contents:
                                     - bracketed:
@@ -496,7 +496,7 @@ file:
                                   - pipe: '|'
                                   - pipe: '|'
                                 - function:
-                                  - oracle_function_name:
+                                  - function_name:
                                     - function_name_identifier: TO_CHAR
                                   - function_contents:
                                     - bracketed:
@@ -800,7 +800,7 @@ file:
           - dot: .
           - dot: .
           - function:
-            - oracle_function_name:
+            - function_name:
               - function_name_identifier: LENGTH
             - function_contents:
               - bracketed:
@@ -813,7 +813,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE
@@ -845,7 +845,7 @@ file:
           - dot: .
           - dot: .
           - function:
-            - oracle_function_name:
+            - function_name:
               - naked_identifier: v_arr
               - dot: .
               - function_name_identifier: COUNT
@@ -857,7 +857,7 @@ file:
             - keyword: LOOP
             - statement:
               - function:
-                - oracle_function_name:
+                - function_name:
                   - naked_identifier: DBMS_OUTPUT
                   - dot: .
                   - function_name_identifier: PUT_LINE

@@ -13,7 +13,7 @@ file:
           - numeric_literal: '0'
         - end_bracket: )
     - keyword: then
-    - if_statement_list:
+    - statement_list:
       - statement:
         - set_statement:
           - keyword: set
@@ -41,7 +41,7 @@ file:
           - numeric_literal: '1'
         - end_bracket: )
     - keyword: then
-    - if_statement_list:
+    - statement_list:
       - statement:
         - set_statement:
           - keyword: set
@@ -62,7 +62,7 @@ file:
           - numeric_literal: '2'
         - end_bracket: )
     - keyword: then
-    - if_statement_list:
+    - statement_list:
       - statement:
         - set_statement:
           - keyword: set
@@ -72,7 +72,7 @@ file:
           - numeric_literal: '2'
       - statement_terminator: ;
     - keyword: else
-    - if_statement_list:
+    - statement_list:
       - statement:
         - select_statement:
           - select_clause:

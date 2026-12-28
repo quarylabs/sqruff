@@ -4,7 +4,7 @@ file:
     - oracle_alter_function_statement:
       - keyword: ALTER
       - keyword: FUNCTION
-      - oracle_function_name:
+      - function_name:
         - naked_identifier: oe
         - dot: .
         - function_name_identifier: get_bal
@@ -16,7 +16,7 @@ file:
       - keyword: PROCEDURE
       - keyword: IF
       - keyword: EXISTS
-      - oracle_function_name:
+      - function_name:
         - naked_identifier: hr
         - dot: .
         - function_name_identifier: remove_emp

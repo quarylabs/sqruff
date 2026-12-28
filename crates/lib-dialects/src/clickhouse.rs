@@ -860,6 +860,32 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         .to_matchable(),
     );
 
+    // ClickHouse's own SAMPLE syntax is a bare numeric factor (or ratio), not
+    // ANSI's `TABLESAMPLE (BERNOULLI|SYSTEM) (n)`.
+    // https://clickhouse.com/docs/en/sql-reference/statements/select/sample
+    clickhouse_dialect.replace_grammar("SamplingExpressionSegment", {
+        let coefficient = || {
+            Sequence::new(vec![
+                Ref::new("NumericLiteralSegment").to_matchable(),
+                Sequence::new(vec![
+                    Ref::new("DivideSegment").to_matchable(),
+                    Ref::new("NumericLiteralSegment").to_matchable(),
+                ])
+                .config(|this| this.optional())
+                .to_matchable(),
+            ])
+            .to_matchable()
+        };
+        Sequence::new(vec![
+            Ref::keyword("SAMPLE").to_matchable(),
+            coefficient(),
+            Sequence::new(vec![Ref::keyword("OFFSET").to_matchable(), coefficient()])
+                .config(|this| this.optional())
+                .to_matchable(),
+        ])
+        .to_matchable()
+    });
+
     clickhouse_dialect.replace_grammar(
         "JoinClauseSegment",
         one_of(vec![

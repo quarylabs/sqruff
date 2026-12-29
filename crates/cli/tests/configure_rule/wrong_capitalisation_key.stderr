@@ -1,0 +1,1 @@
+Config file "tests/configure_rule/wrong_capitalisation_key.cfg" sets `capitalisation_policy` to 'upper' for `capitalisation.types`. Use `extended_capitalisation_policy` for this rule.

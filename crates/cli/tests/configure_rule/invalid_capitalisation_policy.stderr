@@ -1,0 +1,1 @@
+Config file "tests/configure_rule/invalid_capitalisation_policy.cfg" set an invalid value for `extended_capitalisation_policy` in `capitalisation.types`: 'bogus'. Valid options are: consistent, upper, lower, pascal, capitalise, snake, camel, passthrough.

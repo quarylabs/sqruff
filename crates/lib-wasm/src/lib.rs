@@ -28,7 +28,7 @@ impl Diagnostic {
 
 #[wasm_bindgen]
 pub struct Linter {
-    base: SqruffLinter,
+    base: std::result::Result<SqruffLinter, String>,
 }
 
 #[wasm_bindgen]
@@ -46,6 +46,21 @@ pub enum Tool {
 pub struct Result {
     diagnostics: Vec<Diagnostic>,
     secondary: String,
+}
+
+impl Result {
+    fn error(message: String) -> Self {
+        Self {
+            secondary: message.clone(),
+            diagnostics: vec![Diagnostic {
+                message,
+                start_line_number: 1,
+                start_column: 1,
+                end_line_number: 1,
+                end_column: 1,
+            }],
+        }
+    }
 }
 
 #[wasm_bindgen]
@@ -73,45 +88,38 @@ impl Result {
 impl Linter {
     #[wasm_bindgen(constructor)]
     pub fn new(source: &str) -> Self {
-        let config = FluffConfig::from_source(source, None);
-        let templater = SqruffLinter::get_templater(&config).unwrap_or(&RAW_TEMPLATER);
-        Self {
-            base: SqruffLinter::new(config, None, Some(templater), true).unwrap(),
-        }
+        let base = FluffConfig::try_from_source(source, None)
+            .map_err(|err| err.value)
+            .and_then(|config| {
+                let templater = SqruffLinter::get_templater(&config).unwrap_or(&RAW_TEMPLATER);
+                SqruffLinter::new(config, None, Some(templater), true)
+            });
+        Self { base }
     }
 
     #[wasm_bindgen]
     pub fn check(&self, sql: &str, tool: Tool) -> Result {
+        let base = match &self.base {
+            Ok(base) => base,
+            Err(message) => return Result::error(message.clone()),
+        };
         let line_index = LineIndex::new(sql);
-
         let tables = Tables::default();
-        let parsed = self.base.parse_string(&tables, sql, None).unwrap();
+        let parsed = match base.parse_string(&tables, sql, None) {
+            Ok(parsed) => parsed,
+            Err(err) => return Result::error(err.value),
+        };
 
-        let templated = self
-            .base
-            .render_string(sql, "".to_string(), self.base.config())
-            .unwrap();
-
+        let templated = parsed.templated_file.clone();
         let cst = if tool == Tool::Cst {
             parsed.tree.clone()
         } else {
             None
         };
 
-        let result = match self.base.lint_parsed(&tables, parsed, tool == Tool::Format) {
+        let result = match base.lint_parsed(&tables, parsed, tool == Tool::Format) {
             Ok(result) => result,
-            Err(e) => {
-                return Result {
-                    diagnostics: vec![Diagnostic {
-                        message: e.value,
-                        start_line_number: 1,
-                        start_column: 1,
-                        end_line_number: 1,
-                        end_column: 1,
-                    }],
-                    secondary: String::new(),
-                };
-            }
+            Err(err) => return Result::error(err.value),
         };
         let position = |offset: usize| {
             let location = line_index.line_col(offset.try_into().unwrap());
@@ -142,17 +150,14 @@ impl Linter {
             Tool::Format => result.fix_string(),
             Tool::Cst => cst.unwrap().stringify(false),
             Tool::Lineage => {
-                let parser = Parser::new(
-                    self.base.config().get_dialect(),
-                    IndentationConfig::default(),
-                );
+                let parser = Parser::new(base.config().get_dialect(), IndentationConfig::default());
                 let (tables, node) = Lineage::new(parser, "", sql).build();
 
                 print_tree(&tables, node, "", "", "")
             }
-            Tool::Templater => templated.templated_file.to_yaml(),
+            Tool::Templater => templated.to_yaml(),
             Tool::Lexer => {
-                let lexer = self.base.config().get_dialect().lexer();
+                let lexer = base.config().get_dialect().lexer();
                 let lex_tables = Tables::default();
                 let (segments, _errors) = lexer.lex(&lex_tables, sql);
                 format_lexer_output(&segments)
@@ -168,7 +173,10 @@ impl Linter {
 
     #[wasm_bindgen(js_name = semanticTokens)]
     pub fn semantic_tokens(&self, sql: &str) -> Vec<u32> {
-        sqruff_lsp::semantic::semantic_tokens(&self.base, sql, None)
+        let Ok(base) = &self.base else {
+            return Vec::new();
+        };
+        sqruff_lsp::semantic::semantic_tokens(base, sql, None)
             .into_iter()
             .flat_map(|token| {
                 [
@@ -283,6 +291,25 @@ fn format_lexer_output(segments: &[ErasedSegment]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn invalid_config_returns_diagnostics() {
+        let sql = "SELECT CAST(x AS UInt64) FROM t;";
+        let linter = Linter::new("[sqruff:layout:type:datatype]\nspacing_before = any");
+        for tool in [Tool::Format, Tool::Cst] {
+            let result = linter.check(sql, tool);
+            assert!(result.diagnostics()[0].message().contains("datatype"));
+            assert!(result.secondary().contains("datatype"));
+        }
+        assert!(linter.semantic_tokens(sql).is_empty());
+
+        let linter = Linter::new("[sqruff]\ndialect = ansi");
+        let result = linter.check(
+            "-- sqruff:rules:capitalisation.types:extended_capitalisation_policy:bogus\nSELECT 1",
+            Tool::Format,
+        );
+        assert!(result.diagnostics()[0].message().contains("bogus"));
+    }
 
     #[test]
     fn diagnostics_use_original_utf16_columns_after_a_bom() {

@@ -117,9 +117,11 @@ impl Wasm {
     }
 
     #[wasm_bindgen(js_name = updateConfig)]
-    pub fn update_config(&mut self, source: &str) {
-        *self.0.linter.config_mut() = FluffConfig::from_source(source, None);
+    pub fn update_config(&mut self, source: &str) -> Result<(), String> {
+        *self.0.linter.config_mut() =
+            FluffConfig::try_from_source(source, None).map_err(|err| err.value)?;
         self.0.recheck_files();
+        Ok(())
     }
 
     #[wasm_bindgen(js_name = onInitialize)]

@@ -3135,6 +3135,8 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                 Ref::new("AlterStorageIntegrationSegment").to_matchable(),
                 Ref::new("ExecuteImmediateClauseSegment").to_matchable(),
                 Ref::new("ExecuteTaskClauseSegment").to_matchable(),
+                Ref::new("CreateSecretStatementSegment").to_matchable(),
+                Ref::new("AlterSecretStatementSegment").to_matchable(),
                 Ref::new("CreateSequenceStatementSegment").to_matchable(),
                 Ref::new("AlterSequenceStatementSegment").to_matchable(),
                 Ref::new("CreateResourceMonitorStatementSegment").to_matchable(),
@@ -13632,6 +13634,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                     ])
                     .to_matchable(),
                     Ref::keyword("SEQUENCES").to_matchable(),
+                    Ref::keyword("SECRETS").to_matchable(),
                     Ref::keyword("STAGES").to_matchable(),
                     Ref::keyword("PIPES").to_matchable(),
                     Ref::keyword("STREAMS").to_matchable(),
@@ -14315,6 +14318,89 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             .into(),
         ),
         (
+            "SecretOptionsSegment".into(),
+            NodeMatcher::new(SyntaxKind::SecretOptions, |_| {
+                let assignment = |keyword: &'static str, value| {
+                    Sequence::new(vec![
+                        Ref::keyword(keyword).to_matchable(),
+                        Ref::new("EqualsSegment").to_matchable(),
+                        value,
+                    ])
+                    .to_matchable()
+                };
+                let quoted = || Ref::new("QuotedLiteralSegment").to_matchable();
+                any_set_of(vec![
+                    assignment(
+                        "API_AUTHENTICATION",
+                        one_of(vec![
+                            Ref::new("ObjectReferenceSegment").to_matchable(),
+                            quoted(),
+                        ])
+                        .to_matchable(),
+                    ),
+                    assignment(
+                        "OAUTH_SCOPES",
+                        Bracketed::new(vec![Delimited::new(vec![quoted()]).to_matchable()])
+                            .to_matchable(),
+                    ),
+                    assignment("OAUTH_REFRESH_TOKEN", quoted()),
+                    assignment("OAUTH_REFRESH_TOKEN_EXPIRY_TIME", quoted()),
+                    assignment("ENABLED", Ref::new("BooleanLiteralGrammar").to_matchable()),
+                    assignment("USERNAME", quoted()),
+                    assignment("PASSWORD", quoted()),
+                    assignment("SECRET_STRING", quoted()),
+                    assignment("ALGORITHM", Ref::keyword("GENERIC").to_matchable()),
+                    Ref::new("CommentEqualsClauseSegment").to_matchable(),
+                ])
+                .config(|this| this.min_times(1))
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "CreateSecretStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::CreateSecretStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("CREATE").to_matchable(),
+                    Ref::new("OrReplaceGrammar").optional().to_matchable(),
+                    Ref::keyword("SECRET").to_matchable(),
+                    Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    Ref::keyword("TYPE").to_matchable(),
+                    Ref::new("EqualsSegment").to_matchable(),
+                    one_of(vec![
+                        Ref::keyword("OAUTH2").to_matchable(),
+                        Ref::keyword("CLOUD_PROVIDER_TOKEN").to_matchable(),
+                        Ref::keyword("PASSWORD").to_matchable(),
+                        Ref::keyword("GENERIC_STRING").to_matchable(),
+                        Ref::keyword("SYMMETRIC_KEY").to_matchable(),
+                    ])
+                    .to_matchable(),
+                    Ref::new("SecretOptionsSegment").optional().to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "AlterSecretStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::AlterSecretStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("ALTER").to_matchable(),
+                    Ref::keyword("SECRET").to_matchable(),
+                    Ref::new("IfExistsGrammar").optional().to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    Ref::keyword("SET").to_matchable(),
+                    Ref::new("SecretOptionsSegment").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
             "CreateSequenceStatementSegment".into(),
             NodeMatcher::new(SyntaxKind::CreateSequenceStatement, |_| {
                 Sequence::new(vec![
@@ -14636,6 +14722,11 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                             Ref::keyword("MATERIALIZED").to_matchable(),
                             Ref::keyword("VIEW").to_matchable(),
                             Ref::new("TableReferenceSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("SECRET").to_matchable(),
+                            Ref::new("ObjectReferenceSegment").to_matchable(),
                         ])
                         .to_matchable(),
                         Sequence::new(vec![
@@ -15275,6 +15366,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                                 ])
                                 .to_matchable(),
                                 Ref::keyword("PIPE").to_matchable(),
+                                Ref::keyword("SECRET").to_matchable(),
                                 Sequence::new(vec![
                                     Ref::keyword("ROW").to_matchable(),
                                     Ref::keyword("ACCESS").to_matchable(),
@@ -16900,6 +16992,7 @@ fn snowflake_access_schema_object() -> Matchable {
         Ref::keyword("PROCEDURE").to_matchable(),
         Ref::keyword("ROUTINE").to_matchable(),
         Ref::keyword("SEQUENCE").to_matchable(),
+        Ref::keyword("SECRET").to_matchable(),
         Ref::keyword("STREAM").to_matchable(),
         Ref::keyword("STREAMLIT").to_matchable(),
         Ref::keyword("TASK").to_matchable(),
@@ -16991,6 +17084,7 @@ fn snowflake_access_schema_plural_object() -> Matchable {
         Ref::keyword("PROCEDURES").to_matchable(),
         Ref::keyword("ROUTINES").to_matchable(),
         Ref::keyword("SEQUENCES").to_matchable(),
+        Ref::keyword("SECRETS").to_matchable(),
         Ref::keyword("STREAMS").to_matchable(),
         Ref::keyword("STREAMLITS").to_matchable(),
         Ref::keyword("TASKS").to_matchable(),

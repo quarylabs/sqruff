@@ -229,6 +229,16 @@ impl RuleLT09 {
         let mut fixes = Vec::new();
 
         let select_clause_raws = segment.get_raw_segments();
+        let segments = segment.segments();
+        let target_indices = std::cell::LazyCell::new(|| {
+            segments
+                .iter()
+                .enumerate()
+                .filter_map(|(idx, seg)| {
+                    seg.is_type(SyntaxKind::SelectClauseElement).then_some(idx)
+                })
+                .collect::<Vec<_>>()
+        });
         // Each search starts just after the previous code, not at the start of
         // the clause, so that wide select clauses take linear time.
         let mut search_start = 0;
@@ -274,27 +284,14 @@ impl RuleLT09 {
             // previous one *ends* on. If they are on the same line, insert a
             // newline.
             if target_start_line == previous_end_line {
-                let mut start_seg = select_targets_info.select_idx.unwrap();
-                let modifier =
-                    segment.child(const { &SyntaxSet::new(&[SyntaxKind::SelectClauseModifier]) });
-
-                if let Some(modifier) = modifier {
-                    start_seg = segment
-                        .segments()
+                let start_position = if i == 0 {
+                    segments
                         .iter()
-                        .position(|it| it == &modifier)
-                        .unwrap();
-                }
-
-                let segments = segment.segments();
-
-                let start = if i == 0 {
-                    &segments[start_seg]
+                        .position(|seg| seg.is_type(SyntaxKind::SelectClauseModifier))
+                        .unwrap_or_else(|| select_targets_info.select_idx.unwrap())
                 } else {
-                    &select_targets_info.select_targets[i - 1]
+                    target_indices[i - 1]
                 };
-
-                let start_position = segments.iter().position(|it| it == start).unwrap();
                 let ws_to_delete = segments[start_position + 1..]
                     .iter()
                     .take_while(|it| {

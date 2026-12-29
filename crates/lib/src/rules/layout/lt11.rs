@@ -1,5 +1,3 @@
-use std::rc::Rc;
-
 use hashbrown::HashMap;
 use sqruff_lib_core::dialects::syntax::{SyntaxKind, SyntaxSet};
 
@@ -7,9 +5,7 @@ use crate::core::config::Value;
 use crate::core::rules::context::RuleContext;
 use crate::core::rules::crawlers::{Crawler, SegmentSeekerCrawler};
 use crate::core::rules::{Erased, ErasedRule, LintResult, Rule, RuleGroups};
-use crate::utils::reflow::sequence::{
-    RebreakType, ReflowSequence, ReflowSequenceIndex, TargetSide,
-};
+use crate::utils::reflow::sequence::{RebreakType, ReflowSequence, TargetSide};
 
 #[derive(Debug, Default, Clone)]
 pub struct RuleLT11;
@@ -55,23 +51,9 @@ SELECT 'b' AS col
     }
 
     fn eval(&self, context: &RuleContext) -> Vec<LintResult> {
-        let root = context.parent_stack.first().unwrap();
-        let index = context
-            .try_get::<Rc<ReflowSequenceIndex>>()
-            .unwrap_or_else(|| {
-                let index = Rc::new(ReflowSequenceIndex::from_root(root));
-                context.set(index.clone());
-                index
-            });
-        ReflowSequence::from_around_target_with_index(
-            &context.segment,
-            root,
-            TargetSide::Both,
-            context.config,
-            &index,
-        )
-        .rebreak(context.tables, RebreakType::Lines)
-        .results()
+        ReflowSequence::around_context(context, TargetSide::Both)
+            .rebreak(context.tables, RebreakType::Lines)
+            .results()
     }
 
     fn is_fix_compatible(&self) -> bool {

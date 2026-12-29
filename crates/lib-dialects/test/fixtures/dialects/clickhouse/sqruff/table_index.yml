@@ -144,3 +144,151 @@ file:
     - keyword: EXISTS
     - naked_identifier: idx_a
 - statement_terminator: ;
+- statement:
+  - alter_table_statement:
+    - keyword: ALTER
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: t
+    - keyword: ADD
+    - index_definition:
+      - keyword: INDEX
+      - naked_identifier: idx_a
+      - expression:
+        - column_reference:
+          - naked_identifier: a
+      - keyword: TYPE
+      - naked_identifier: minmax
+      - keyword: GRANULARITY
+      - numeric_literal: '1'
+      - keyword: FIRST
+- statement_terminator: ;
+- statement:
+  - alter_table_statement:
+    - keyword: ALTER
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: t
+    - keyword: ADD
+    - index_definition:
+      - keyword: INDEX
+      - keyword: IF
+      - keyword: NOT
+      - keyword: EXISTS
+      - naked_identifier: idx_a
+      - expression:
+        - column_reference:
+          - naked_identifier: a
+      - keyword: TYPE
+      - naked_identifier: minmax
+      - keyword: GRANULARITY
+      - numeric_literal: '1'
+      - keyword: FIRST
+- statement_terminator: ;
+- statement:
+  - alter_table_statement:
+    - keyword: ALTER
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: t
+    - keyword: ADD
+    - index_definition:
+      - keyword: INDEX
+      - naked_identifier: idx_c
+      - expression:
+        - bracketed:
+          - start_bracket: (
+          - column_reference:
+            - naked_identifier: a
+          - comma: ','
+          - column_reference:
+            - naked_identifier: b
+          - end_bracket: )
+      - keyword: TYPE
+      - naked_identifier: minmax
+- statement_terminator: ;
+- statement:
+  - create_table_statement:
+    - keyword: CREATE
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: t3
+    - bracketed:
+      - start_bracket: (
+      - column_definition:
+        - naked_identifier: s
+        - data_type:
+          - data_type_identifier: String
+      - comma: ','
+      - index_definition:
+        - keyword: INDEX
+        - naked_identifier: idx_l
+        - expression:
+          - function:
+            - function_name:
+              - function_name_identifier: lower
+            - function_contents:
+              - bracketed:
+                - start_bracket: (
+                - expression:
+                  - column_reference:
+                    - naked_identifier: s
+                - end_bracket: )
+        - keyword: TYPE
+        - function:
+          - function_name:
+            - function_name_identifier: tokenbf_v1
+          - function_contents:
+            - bracketed:
+              - start_bracket: (
+              - expression:
+                - numeric_literal: '10240'
+              - comma: ','
+              - expression:
+                - numeric_literal: '3'
+              - comma: ','
+              - expression:
+                - numeric_literal: '0'
+              - end_bracket: )
+        - keyword: GRANULARITY
+        - numeric_literal: '4'
+      - comma: ','
+      - index_definition:
+        - keyword: INDEX
+        - naked_identifier: idx_n
+        - expression:
+          - column_reference:
+            - naked_identifier: s
+        - keyword: TYPE
+        - function:
+          - function_name:
+            - function_name_identifier: ngrambf_v1
+          - function_contents:
+            - bracketed:
+              - start_bracket: (
+              - expression:
+                - numeric_literal: '3'
+              - comma: ','
+              - expression:
+                - numeric_literal: '256'
+              - comma: ','
+              - expression:
+                - numeric_literal: '2'
+              - comma: ','
+              - expression:
+                - numeric_literal: '0'
+              - end_bracket: )
+      - end_bracket: )
+    - engine:
+      - keyword: ENGINE
+      - comparison_operator:
+        - raw_comparison_operator: =
+      - table_engine_function:
+        - function_name:
+          - function_name_identifier: MergeTree
+      - merge_tree_order_by_clause:
+        - keyword: ORDER
+        - keyword: BY
+        - column_reference:
+          - naked_identifier: s
+- statement_terminator: ;

@@ -3678,29 +3678,33 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         ),
         (
             "AlterTableAddIndexDefinitionStatement".into(),
-            NodeMatcher::new(SyntaxKind::IndexDefinition, |_| {
-                Sequence::new(vec![
-                    Ref::keyword("INDEX").to_matchable(),
-                    Ref::new("IfNotExistsGrammar").optional().to_matchable(),
-                    Ref::new("SingleIdentifierGrammar").to_matchable(),
-                    Ref::new("ExpressionSegment").to_matchable(),
-                    Ref::keyword("TYPE").to_matchable(),
-                    one_of(vec![
-                        Ref::new("FunctionSegment").to_matchable(),
-                        Ref::new("SingleIdentifierGrammar").to_matchable(),
-                    ])
-                    .to_matchable(),
-                    Sequence::new(vec![
-                        Ref::keyword("GRANULARITY").to_matchable(),
-                        Ref::new("NumericLiteralSegment").to_matchable(),
-                    ])
-                    .config(|this| this.optional())
-                    .to_matchable(),
-                    Ref::new("PositionalPlacementGrammar")
-                        .optional()
-                        .to_matchable(),
-                ])
-                .to_matchable()
+            NodeMatcher::new(SyntaxKind::IndexDefinition, |dialect| {
+                dialect
+                    .grammar("TableIndexDefinitionSegment")
+                    .match_grammar(dialect)
+                    .unwrap()
+                    .copy(
+                        Some(vec![
+                            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                        ]),
+                        None,
+                        Some(Ref::new("SingleIdentifierGrammar").to_matchable()),
+                        None,
+                        Vec::new(),
+                        false,
+                    )
+                    .copy(
+                        Some(vec![
+                            Ref::new("PositionalPlacementGrammar")
+                                .optional()
+                                .to_matchable(),
+                        ]),
+                        None,
+                        None,
+                        None,
+                        Vec::new(),
+                        false,
+                    )
             })
             .to_matchable()
             .into(),

@@ -363,11 +363,9 @@ impl ReflowConfig {
     }
 
     pub fn from_fluff_config(config: &FluffConfig) -> ReflowConfig {
-        let configs = config.raw["layout"]["type"].as_map().unwrap().clone();
-        let config_types = configs
-            .keys()
-            .map(|x| x.parse().unwrap_or_else(|_| unimplemented!("{x}")))
-            .collect::<SyntaxSet>();
+        let configs =
+            convert_to_config_dict(config.raw["layout"]["type"].as_map().unwrap().clone());
+        let config_types = configs.keys().copied().collect();
 
         let trailing_comments = config.raw["indentation"]["trailing_comments"]
             .as_string()
@@ -401,7 +399,7 @@ impl ReflowConfig {
             .unwrap_or(SyntaxSet::EMPTY);
 
         ReflowConfig {
-            configs: convert_to_config_dict(configs),
+            configs,
             config_types,
             indent_unit,
             tab_space_size,
@@ -422,22 +420,15 @@ impl ReflowConfig {
 }
 
 fn convert_to_config_dict(input: HashMap<String, Value>) -> ConfigDictType {
-    let mut config_dict = ConfigDictType::new();
-
-    for (key, value) in input {
-        match value {
-            Value::Map(map_value) => {
-                let seg_type = key.parse().unwrap_or_else(|_| unimplemented!("{key}"));
-                config_dict.insert(
-                    seg_type,
-                    LayoutTypeConfig::from_value_map(seg_type, map_value),
-                );
-            }
-            _ => panic!("Expected a Value::Map, found another variant."),
-        }
-    }
-
-    config_dict
+    // ConfigLoader validates section names. Raw maps can also be built directly.
+    input
+        .into_iter()
+        .filter_map(|(key, value)| {
+            let seg_type = key.parse().ok()?;
+            let Value::Map(map) = value else { return None };
+            Some((seg_type, LayoutTypeConfig::from_value_map(seg_type, map)))
+        })
+        .collect()
 }
 
 impl LayoutTypeConfig {

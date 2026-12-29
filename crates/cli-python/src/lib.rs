@@ -331,8 +331,10 @@ impl PyFluffConfig {
     ///     FluffConfig.from_source("[sqruff]\\ndialect = snowflake\\n")
     #[staticmethod]
     #[pyo3(signature = (source, path = None))]
-    fn from_source(source: &str, path: Option<&str>) -> Self {
-        PyFluffConfig(FluffConfig::from_source(source, path.map(Path::new)))
+    fn from_source(source: &str, path: Option<&str>) -> PyResult<Self> {
+        FluffConfig::try_from_source(source, path.map(Path::new))
+            .map(PyFluffConfig)
+            .map_err(|err| pyo3::exceptions::PyValueError::new_err(err.value))
     }
 
     /// Create a config by reading from a file-like object (anything with a `.read()` method).
@@ -347,16 +349,15 @@ impl PyFluffConfig {
             .getattr("name")
             .ok()
             .and_then(|n| n.extract::<String>().ok());
-        Ok(PyFluffConfig(FluffConfig::from_source(
-            &content,
-            path.as_deref().map(Path::new),
-        )))
+        Self::from_source(&content, path.as_deref())
     }
 
     /// Create a config by loading a `.sqruff` file at the given path (str or pathlib.Path).
     #[staticmethod]
-    fn from_path(path: PathBuf) -> Self {
-        PyFluffConfig(FluffConfig::from_file(&path))
+    fn from_path(path: PathBuf) -> PyResult<Self> {
+        FluffConfig::try_from_file(&path)
+            .map(PyFluffConfig)
+            .map_err(|err| pyo3::exceptions::PyValueError::new_err(err.value))
     }
 
     /// Load config by walking up from a directory, merging any `.sqruff` files found.

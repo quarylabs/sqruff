@@ -11,6 +11,10 @@ use crate::core::rules::context::RuleContext;
 use crate::core::rules::crawlers::{Crawler, SegmentSeekerCrawler};
 use crate::core::rules::{Erased, ErasedRule, LintPhase, LintResult, Rule, RuleGroups};
 
+pub(crate) const BASIC_CASES: &[&str] = &["upper", "lower", "capitalise"];
+pub(crate) const EXTENDED_CASES: &[&str] =
+    &["upper", "lower", "pascal", "capitalise", "snake", "camel"];
+
 fn is_capitalizable(character: char) -> bool {
     character.to_lowercase().ne(character.to_uppercase())
 }
@@ -239,10 +243,8 @@ pub fn handle_segment(
 
     let concrete_policy = if extended_capitalisation_policy == "consistent" {
         let cap_policy_opts = match cap_policy_name {
-            "capitalisation_policy" => ["upper", "lower", "capitalise"].as_slice(),
-            "extended_capitalisation_policy" => {
-                ["upper", "lower", "pascal", "capitalise", "snake", "camel"].as_slice()
-            }
+            "capitalisation_policy" => BASIC_CASES,
+            "extended_capitalisation_policy" => EXTENDED_CASES,
             _ => unimplemented!("Unknown capitalisation policy name: {cap_policy_name}"),
         };
 

@@ -563,6 +563,22 @@ mod tests {
     }
 
     #[test]
+    fn legacy_if_statement_list_settings_target_statement_list() {
+        let config = FluffConfig::from_source(
+            "[sqruff:indentation]\nskip_indentation_in = if_statement_list\n\
+             [sqruff:layout:type:if_statement_list]\nspacing_before = single\n",
+            None,
+        );
+        let kind = SyntaxKind::StatementList;
+        assert_eq!(kind.as_str(), "statement_list");
+        assert_eq!(config.reflow().skip_indentation_in, SyntaxSet::new(&[kind]));
+        assert_eq!(
+            config.reflow().configs[&kind].spacing_before,
+            Some(Spacing::Single)
+        );
+    }
+
+    #[test]
     fn trims_skip_indentation_in_entries() {
         let config = FluffConfig::from_source(
             "[sqruff:indentation]\nskip_indentation_in = script_content, statement\n",

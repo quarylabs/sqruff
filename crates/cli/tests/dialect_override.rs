@@ -185,6 +185,49 @@ fn stdin_filename_respects_sqlfluffignore() {
     assert!(!temp.path().join("ignored.sql").exists());
 }
 
+/// An inline dialect directive inside an on-disk file must be honored when the
+/// file is loaded (not just for stdin). Without the directive the file falls
+/// back to the default ansi dialect.
+///
+/// Ported from SQLFluff PR #8664, which deferred dialect validation until after
+/// inline config directives are processed so files can supply their own dialect.
+#[cfg(feature = "parser")]
+#[test]
+fn file_inline_dialect() {
+    let temp = tempfile::TempDir::new().unwrap();
+
+    // With the inline tsql directive, `TOP` parses as a keyword.
+    let with_directive = temp.path().join("with_directive.sql");
+    fs::write(
+        &with_directive,
+        "-- sqlfluff:dialect:tsql\nSELECT TOP 1 name FROM users\n",
+    )
+    .unwrap();
+    let assertion = Command::new(sqruff_path())
+        .current_dir(temp.path())
+        .args(["parse", "--ignore-local-config", "with_directive.sql"])
+        .assert()
+        .success();
+    assert!(
+        String::from_utf8_lossy(&assertion.get_output().stdout).contains("keyword: TOP"),
+        "inline dialect directive should select the tsql dialect"
+    );
+
+    // Without the directive the default ansi dialect is used, so `TOP` is not a
+    // keyword.
+    let without_directive = temp.path().join("without_directive.sql");
+    fs::write(&without_directive, "SELECT TOP 1 name FROM users\n").unwrap();
+    let assertion = Command::new(sqruff_path())
+        .current_dir(temp.path())
+        .args(["parse", "--ignore-local-config", "without_directive.sql"])
+        .assert()
+        .success();
+    assert!(
+        !String::from_utf8_lossy(&assertion.get_output().stdout).contains("keyword: TOP"),
+        "without an inline directive the default ansi dialect should be used"
+    );
+}
+
 #[cfg(feature = "parser")]
 #[test]
 fn parse_stdin_filename_inline_configuration() {

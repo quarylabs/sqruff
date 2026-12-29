@@ -35,9 +35,7 @@ pub(crate) struct ReflowSequenceIndex {
 
 impl ReflowSequenceIndex {
     pub(crate) fn from_root(root: &ErasedSegment) -> Self {
-        let raws_with_stack = root.raw_segments_with_ancestors();
-        let depth_map = DepthMap::from_raws_with_stack(&raws_with_stack);
-        let raws: Vec<_> = raws_with_stack.into_iter().map(|(raw, _)| raw).collect();
+        let (depth_map, raws) = DepthMap::from_parent_with_raws(root);
         let raw_indices = raws
             .iter()
             .enumerate()
@@ -86,15 +84,8 @@ impl<'a, 'b> ReflowSequence<'a, 'b> {
     }
 
     pub fn from_root(root_segment: &'b ErasedSegment, config: &'a FluffConfig) -> Self {
-        let raws_with_stack = root_segment.raw_segments_with_ancestors();
-        let depth_map = Some(DepthMap::from_raws_with_stack(&raws_with_stack));
-
-        Self::from_raw_segments(
-            root_segment.get_raw_segments(),
-            root_segment,
-            config,
-            depth_map,
-        )
+        let (depth_map, raws) = DepthMap::from_parent_with_raws(root_segment);
+        Self::from_raw_segments(raws, root_segment, config, Some(depth_map))
     }
 
     pub fn from_raw_segments(
@@ -125,6 +116,7 @@ impl<'a, 'b> ReflowSequence<'a, 'b> {
     ) -> Vec<ReflowElement> {
         let mut elem_buff = Vec::new();
         let mut seg_buff = Vec::new();
+        let mut parent_configs = HashMap::new();
 
         for seg in segments {
             // NOTE: end_of_file is block-like rather than point-like.
@@ -157,10 +149,11 @@ impl<'a, 'b> ReflowSequence<'a, 'b> {
 
             // Add the block, with config info.
             let depth_info = depth_map.get_depth_info(&seg);
-            elem_buff.push(ReflowElement::Block(ReflowBlock::from_config(
+            elem_buff.push(ReflowElement::Block(ReflowBlock::from_cached_config(
                 seg,
                 reflow_config,
                 depth_info,
+                &mut parent_configs,
             )));
         }
 

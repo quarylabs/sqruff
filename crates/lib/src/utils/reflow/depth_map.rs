@@ -49,16 +49,12 @@ pub struct DepthMap {
 }
 
 impl DepthMap {
-    fn new<'a>(raws_with_stack: impl Iterator<Item = &'a (ErasedSegment, Vec<PathStep>)>) -> Self {
+    pub fn from_raws_with_stack(raws_with_stack: &[(ErasedSegment, Vec<PathStep>)]) -> Self {
         let depth_info = raws_with_stack
-            .into_iter()
+            .iter()
             .map(|(raw, stack)| (raw.id(), DepthInfo::from_stack(stack)))
             .collect();
         Self { depth_info }
-    }
-
-    pub fn from_raws_with_stack(raws_with_stack: &[(ErasedSegment, Vec<PathStep>)]) -> Self {
-        Self::new(raws_with_stack.iter())
     }
 
     pub fn get_depth_info(&self, seg: &ErasedSegment) -> DepthInfo {
@@ -78,8 +74,26 @@ impl DepthMap {
     }
 
     pub fn from_parent(parent: &ErasedSegment) -> Self {
-        let raws = parent.raw_segments_with_ancestors();
-        Self::new(raws.iter())
+        Self::from_parent_with_raws(parent).0
+    }
+
+    pub(crate) fn from_parent_with_raws(parent: &ErasedSegment) -> (Self, Vec<ErasedSegment>) {
+        let mut depth_info = HashMap::new();
+        let mut raws = Vec::new();
+        let mut stack = vec![DepthInfo::from_stack(&[]).children(parent)];
+        while let Some(children) = stack.last_mut() {
+            let Some((child, child_depth)) = children.next() else {
+                stack.pop();
+                continue;
+            };
+            if child.segments().is_empty() {
+                raws.push(child.clone());
+                depth_info.insert(child.id(), child_depth);
+            } else {
+                stack.push(child_depth.children(child));
+            }
+        }
+        (Self { depth_info }, raws)
     }
 
     pub(crate) fn subset(&self, raws: &[ErasedSegment]) -> Self {
@@ -142,6 +156,28 @@ impl std::fmt::Debug for DepthInfo {
 }
 
 impl DepthInfo {
+    fn children(mut self, parent: &ErasedSegment) -> impl Iterator<Item = (&ErasedSegment, Self)> {
+        let hash = parent.hash_value();
+        self.stack_depth += 1;
+        self.stack_hashes.push(hash);
+        self.stack_hash_set.insert(hash);
+        self.stack_class_types.push(parent.class_types().clone());
+        self.stack_segments.push(parent.clone());
+        let children = parent.segments();
+        let mut step = PathStep {
+            segment: parent.clone(),
+            idx: 0,
+            len: children.len(),
+            code_idxs: parent.code_indices(),
+        };
+        children.iter().enumerate().map(move |(idx, child)| {
+            step.idx = idx;
+            self.stack_positions
+                .insert(hash, StackPosition::from_path_step(&step));
+            (child, self.clone())
+        })
+    }
+
     fn from_stack(stack: &[PathStep]) -> DepthInfo {
         // Build all structures in a single pass to avoid repeated iteration and
         // intermediate allocations.
@@ -238,6 +274,25 @@ impl DepthInfo {
 mod tests {
     use super::DepthMap;
     use crate::core::test_functions::parse_ansi_string;
+
+    #[test]
+    fn depth_first_walk_preserves_raw_order_and_positions() {
+        for sql in [
+            "SELECT 1",
+            "SELECT a, b + 1 AS c\nFROM (SELECT a, b FROM foo) AS sub\n",
+            "WITH cte AS (SELECT 1 AS x) SELECT CASE WHEN x = 1 THEN 'a' END FROM cte;\nSELECT 2;\n",
+            "/* comment */\n",
+        ] {
+            let root = parse_ansi_string(sql);
+            let (map, raws) = DepthMap::from_parent_with_raws(&root);
+            let expected = root.raw_segments_with_ancestors();
+            assert_eq!(raws.len(), expected.len());
+            for (raw, (original, path)) in raws.iter().zip(expected) {
+                assert_eq!(raw.id(), original.id());
+                assert_eq!(map.get_depth_info(raw), super::DepthInfo::from_stack(&path));
+            }
+        }
+    }
 
     #[test]
     fn indexed_block_depths_match_paths_for_wide_and_nested_queries() {

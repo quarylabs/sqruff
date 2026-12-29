@@ -422,6 +422,7 @@ fn table_constraint_body_grammar() -> Matchable {
                 .to_matchable(),
             ])
             .to_matchable(),
+            Ref::new("ConstraintEnforcementGrammar").to_matchable(),
             Sequence::new(vec![
                 Ref::keyword("NOT").to_matchable(),
                 Ref::keyword("VALID").to_matchable(),
@@ -4112,6 +4113,9 @@ pub fn raw_dialect() -> Dialect {
                         ])
                         .config(|this| this.optional())
                         .to_matchable(),
+                        Ref::new("ConstraintEnforcementGrammar")
+                            .optional()
+                            .to_matchable(),
                     ])
                     .to_matchable(),
                     Sequence::new(vec![
@@ -5786,6 +5790,16 @@ pub fn raw_dialect() -> Dialect {
         ),
     ]);
 
+    postgres.add([(
+        "ConstraintEnforcementGrammar".into(),
+        Sequence::new(vec![
+            Ref::keyword("NOT").optional().to_matchable(),
+            Ref::keyword("ENFORCED").to_matchable(),
+        ])
+        .to_matchable()
+        .into(),
+    )]);
+
     postgres.replace_grammar(
         "ColumnConstraintSegment",
         Sequence::new(vec![
@@ -5933,6 +5947,9 @@ pub fn raw_dialect() -> Dialect {
             ])
             .config(|this| this.optional())
             .to_matchable(),
+            Ref::new("ConstraintEnforcementGrammar")
+                .optional()
+                .to_matchable(),
         ])
         .to_matchable(),
     );

@@ -283,7 +283,7 @@ const POSTGRES_DOCS_KEYWORDS: &[(&str, &str)] = &[
     ("END-EXEC", "not-keyword"),
     ("END_FRAME", "not-keyword"),
     ("END_PARTITION", "not-keyword"),
-    ("ENFORCED", "not-keyword"),
+    ("ENFORCED", "non-reserved"),
     ("ENUM", "non-reserved"),
     ("EQUALS", "not-keyword"),
     ("ERROR", "not-keyword"),

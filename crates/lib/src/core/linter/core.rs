@@ -1019,7 +1019,14 @@ impl Linter {
             );
 
             violations.extend(unparsables.into_iter().map(|segment| SQLParseError {
-                description: "Unparsable section".into(),
+                description: match segment.unexpected_token() {
+                    Some(token) => format!(
+                        "Unparsable section: Nothing here. Found {} {:?}",
+                        token.get_type().as_str(),
+                        token.raw().as_str()
+                    ),
+                    None => "Unparsable section".into(),
+                },
                 segment: segment.into(),
             }));
         };
@@ -1448,6 +1455,28 @@ rules = all
         let parsed = linter.parse_string(&tables, "", None).unwrap();
 
         assert!(parsed.violations.is_empty());
+    }
+
+    #[test]
+    fn leftover_code_names_the_first_unexpected_token() {
+        let config = FluffConfig::from_source("[sqruff]\ndialect = ansi\n", None);
+        let linter = Linter::new(config, None, None, true).unwrap();
+        for (sql, token) in [
+            ("SELECT 1 2", "2"),
+            ("SELECT SUM(a) OVER (1 2 3) FROM t", "1"),
+        ] {
+            let parsed = linter.parse_string(&Tables::default(), sql, None).unwrap();
+            let message =
+                format!("Unparsable section: Nothing here. Found numeric_literal \"{token}\"");
+            assert!(
+                parsed
+                    .violations
+                    .iter()
+                    .any(|error| error.description == message),
+                "{sql}: {:?}",
+                parsed.violations
+            );
+        }
     }
 
     #[test]

@@ -72,6 +72,7 @@ impl SegmentBuilder {
                 code_idx: OnceCell::new(),
                 kind: NodeOrTokenKind::Node(NodeData {
                     dialect,
+                    unexpected_token: false,
                     segments,
                     raw: Default::default(),
                     source_fixes: vec![],
@@ -104,6 +105,13 @@ impl SegmentBuilder {
     /// template indent-dedent).
     pub fn with_template_info(mut self, info: TemplateInfo) -> Self {
         self.node_or_token.template_info = Some(Box::new(info));
+        self
+    }
+
+    pub(crate) fn with_unexpected_token(mut self) -> Self {
+        if let NodeOrTokenKind::Node(node) = &mut self.node_or_token.kind {
+            node.unexpected_token = true;
+        }
         self
     }
 
@@ -196,6 +204,15 @@ impl ErasedSegment {
         match &self.value.kind {
             NodeOrTokenKind::Node(node) => &node.segments,
             NodeOrTokenKind::Token(_) => &[],
+        }
+    }
+
+    /// The greedy sequence trims comments and gaps from the unmatched range.
+    /// Keep its first token for diagnostics without changing the parse tree.
+    pub fn unexpected_token(&self) -> Option<&ErasedSegment> {
+        match &self.value.kind {
+            NodeOrTokenKind::Node(node) if node.unexpected_token => node.segments.first(),
+            _ => None,
         }
     }
 
@@ -320,6 +337,9 @@ impl ErasedSegment {
                     segments,
                 )
                 .with_position(self.get_position_marker().unwrap().clone());
+                if node.unexpected_token {
+                    builder = builder.with_unexpected_token();
+                }
                 // Preserve source_fixes during tree rebuilds
                 if !node.source_fixes.is_empty() {
                     builder = builder.with_source_fixes(node.source_fixes.clone());
@@ -343,6 +363,7 @@ impl ErasedSegment {
                 code_idx: OnceCell::new(),
                 kind: NodeOrTokenKind::Node(NodeData {
                     dialect: node.dialect,
+                    unexpected_token: node.unexpected_token,
                     segments,
                     raw: node.raw.clone(),
                     source_fixes: node.source_fixes.clone(),
@@ -1446,6 +1467,7 @@ impl NodeOrToken {
 
 #[derive(Debug, Clone)]
 pub struct NodeData {
+    unexpected_token: bool,
     dialect: DialectKind,
     segments: Vec<ErasedSegment>,
     raw: OnceCell<SmolStr>,

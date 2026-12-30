@@ -646,6 +646,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | ApplyChangesIntoStatement
         | CdcSpecificationSegment
         | CreateFlowStatement
+        | FlowClause
         | FlowReference
         | UsingClause
         | DataSourceFormat

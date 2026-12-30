@@ -1739,3 +1739,13 @@ test_pass_tsql_cross_apply_outer_table_variable_named_unqualified_8626:
     rules:
       references.consistent:
         single_table_references: unqualified
+
+test_pass_bigquery_with_expression_variable_in_subquery:
+  # A subquery inside a WITH expression can use the variables before it.
+  pass_str: SELECT WITH(a AS 1, (SELECT a + t.b FROM t)) AS z
+  configs:
+    core:
+      dialect: bigquery
+    rules:
+      references.consistent:
+        force_enable: true

@@ -1424,6 +1424,7 @@ pub enum SyntaxKind {
     WithCompoundStatement,
     WithCubeRollupClause,
     WithDataClause,
+    WithExpression,
     WithFill,
     WithInvalidForeignKeyClause,
     WithInvalidUniquePkClause,

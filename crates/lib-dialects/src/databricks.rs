@@ -66,6 +66,22 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                 false,
             ),
     );
+    // Resolve METASTORE before the equally long generic object reference.
+    databricks.replace_grammar(
+        "AccessObjectSegment",
+        databricks
+            .grammar("AccessObjectSegment")
+            .match_grammar(&databricks)
+            .unwrap()
+            .copy(
+                Some(vec![Ref::keyword("METASTORE").to_matchable()]),
+                Some(0),
+                None,
+                None,
+                Vec::new(),
+                false,
+            ),
+    );
     databricks.replace_grammar(
         "AccessPermissionSegment",
         databricks
@@ -1676,6 +1692,17 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                                 config.optional();
                             })
                             .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            one_of(vec![
+                                Ref::keyword("GRANTS").to_matchable(),
+                                Ref::keyword("GRANT").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Ref::new("RoleReferenceSegment").optional().to_matchable(),
+                            Ref::keyword("ON").to_matchable(),
+                            Ref::new("AccessObjectSegment").to_matchable(),
                         ])
                         .to_matchable(),
                     ]),

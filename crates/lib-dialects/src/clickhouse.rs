@@ -2579,6 +2579,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                                     Ref::new("ColumnDefinitionSegment").to_matchable(),
                                     Ref::new("ColumnConstraintSegment").to_matchable(),
                                     Ref::new("ProjectionDefinitionSegment").to_matchable(),
+                                    Ref::new("TableIndexDefinitionSegment").to_matchable(),
                                 ])
                                 .to_matchable(),
                             ])
@@ -2672,6 +2673,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                                     Ref::new("ColumnDefinitionSegment").to_matchable(),
                                     Ref::new("ColumnConstraintSegment").to_matchable(),
                                     Ref::new("ProjectionDefinitionSegment").to_matchable(),
+                                    Ref::new("TableIndexDefinitionSegment").to_matchable(),
                                 ])
                                 .to_matchable(),
                             ])
@@ -3702,6 +3704,65 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             .into(),
         ),
         (
+            // `INDEX name expr TYPE type [GRANULARITY n]`
+            "TableIndexDefinitionSegment".into(),
+            NodeMatcher::new(SyntaxKind::IndexDefinition, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("INDEX").to_matchable(),
+                    Ref::new("SingleIdentifierGrammar").to_matchable(),
+                    Ref::new("ExpressionSegment").to_matchable(),
+                    Ref::keyword("TYPE").to_matchable(),
+                    one_of(vec![
+                        Ref::new("FunctionSegment").to_matchable(),
+                        Ref::new("SingleIdentifierGrammar").to_matchable(),
+                    ])
+                    .to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("GRANULARITY").to_matchable(),
+                        RegexParser::new("[0-9]+", SyntaxKind::NumericLiteral).to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "AlterTableAddIndexDefinitionStatement".into(),
+            NodeMatcher::new(SyntaxKind::IndexDefinition, |dialect| {
+                dialect
+                    .grammar("TableIndexDefinitionSegment")
+                    .match_grammar(dialect)
+                    .unwrap()
+                    .copy(
+                        Some(vec![
+                            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                        ]),
+                        None,
+                        Some(Ref::new("SingleIdentifierGrammar").to_matchable()),
+                        None,
+                        Vec::new(),
+                        false,
+                    )
+                    .copy(
+                        Some(vec![
+                            Ref::new("PositionalPlacementGrammar")
+                                .optional()
+                                .to_matchable(),
+                        ]),
+                        None,
+                        None,
+                        None,
+                        Vec::new(),
+                        false,
+                    )
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
             "ProjectionDefinitionSegment".into(),
             NodeMatcher::new(SyntaxKind::ProjectionDefinition, |_| {
                 Sequence::new(vec![
@@ -4260,7 +4321,18 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                 .to_matchable(),
                 Sequence::new(vec![
                     Ref::keyword("ADD").to_matchable(),
-                    Ref::new("AlterTableAddProjectionDefinitionStatement").to_matchable(),
+                    one_of(vec![
+                        Ref::new("AlterTableAddProjectionDefinitionStatement").to_matchable(),
+                        Ref::new("AlterTableAddIndexDefinitionStatement").to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable(),
+                Sequence::new(vec![
+                    Ref::keyword("DROP").to_matchable(),
+                    Ref::keyword("INDEX").to_matchable(),
+                    Ref::new("IfExistsGrammar").optional().to_matchable(),
+                    Ref::new("SingleIdentifierGrammar").to_matchable(),
                 ])
                 .to_matchable(),
                 Sequence::new(vec![

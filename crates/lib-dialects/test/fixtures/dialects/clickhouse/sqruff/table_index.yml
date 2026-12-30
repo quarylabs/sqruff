@@ -1,0 +1,86 @@
+file:
+- statement:
+  - create_table_statement:
+    - keyword: CREATE
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: t
+    - bracketed:
+      - start_bracket: (
+      - column_definition:
+        - naked_identifier: a
+        - data_type:
+          - data_type_identifier: UInt64
+      - comma: ','
+      - column_definition:
+        - naked_identifier: b
+        - data_type:
+          - data_type_identifier: UInt64
+      - comma: ','
+      - index_definition:
+        - keyword: INDEX
+        - naked_identifier: idx_a
+        - expression:
+          - column_reference:
+            - naked_identifier: a
+        - keyword: TYPE
+        - function:
+          - function_name:
+            - function_name_identifier: set
+          - function_contents:
+            - bracketed:
+              - start_bracket: (
+              - expression:
+                - numeric_literal: '100'
+              - end_bracket: )
+        - keyword: GRANULARITY
+        - numeric_literal: '2'
+      - end_bracket: )
+    - engine:
+      - keyword: ENGINE
+      - comparison_operator:
+        - raw_comparison_operator: =
+      - table_engine_function:
+        - function_name:
+          - function_name_identifier: MergeTree
+      - merge_tree_order_by_clause:
+        - keyword: ORDER
+        - keyword: BY
+        - column_reference:
+          - naked_identifier: a
+- statement_terminator: ;
+- statement:
+  - alter_table_statement:
+    - keyword: ALTER
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: t
+    - keyword: ADD
+    - index_definition:
+      - keyword: INDEX
+      - keyword: IF
+      - keyword: NOT
+      - keyword: EXISTS
+      - naked_identifier: idx_b
+      - expression:
+        - column_reference:
+          - naked_identifier: b
+      - keyword: TYPE
+      - naked_identifier: minmax
+      - keyword: GRANULARITY
+      - numeric_literal: '1'
+      - keyword: AFTER
+      - naked_identifier: idx_a
+- statement_terminator: ;
+- statement:
+  - alter_table_statement:
+    - keyword: ALTER
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: t
+    - keyword: DROP
+    - keyword: INDEX
+    - keyword: IF
+    - keyword: EXISTS
+    - naked_identifier: idx_b
+- statement_terminator: ;

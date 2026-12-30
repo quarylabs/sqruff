@@ -839,7 +839,7 @@ ClickHouse SQL dialect for real-time analytics.
 ```
 
 <details>
-<summary>Segment types (249)</summary>
+<summary>Segment types (250)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -961,6 +961,7 @@ ClickHouse SQL dialect for real-time analytics.
 <li><code>implicit</code></li>
 <li><code>indent</code></li>
 <li><code>index_column_definition</code></li>
+<li><code>index_definition</code></li>
 <li><code>inline_comment</code></li>
 <li><code>insert_statement</code></li>
 <li><code>interval_expression</code></li>

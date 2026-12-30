@@ -745,6 +745,7 @@ pub fn raw_dialect() -> Dialect {
                 Ref::keyword("FUNCTION").to_matchable(),
             ])
             .to_matchable(),
+            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
             Ref::new("FunctionNameSegment").to_matchable(),
             Ref::new("FunctionParameterListGrammar").to_matchable(),
             Ref::keyword("AS").to_matchable(),

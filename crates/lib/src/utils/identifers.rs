@@ -15,8 +15,12 @@ pub fn identifiers_policy_applicable(policy: &str, parent_stack: &[ErasedSegment
                 .into_iter()
                 .any(|it| segment.is_type(it))
             });
+            // An inner SELECT may itself be inside the outer query's FROM.
+            // Only the nearest clause determines which kind of alias this is.
             let is_inside_from = parent_stack
                 .iter()
+                .rev()
+                .take_while(|segment| !segment.is_type(SyntaxKind::SelectClause))
                 .any(|segment| segment.is_type(SyntaxKind::FromClause));
 
             match policy {

@@ -6781,14 +6781,26 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             "CreateProcedureStatementSegment".into(),
             NodeMatcher::new(SyntaxKind::CreateProcedureStatement, |_| {
                 Sequence::new(vec![
-                    Ref::keyword("CREATE").to_matchable(),
-                    Ref::new("AlterOrReplaceGrammar").optional().to_matchable(),
-                    Sequence::new(vec![Ref::keyword("SECURE").to_matchable()])
-                        .config(|this| this.optional())
+                    one_of(vec![
+                        Sequence::new(vec![
+                            Ref::keyword("CREATE").to_matchable(),
+                            Ref::new("AlterOrReplaceGrammar").optional().to_matchable(),
+                            Sequence::new(vec![Ref::keyword("SECURE").to_matchable()])
+                                .config(|this| this.optional())
+                                .to_matchable(),
+                            Ref::new("TemporaryGrammar").optional().to_matchable(),
+                            Ref::keyword("PROCEDURE").to_matchable(),
+                            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                        ])
                         .to_matchable(),
-                    Ref::new("TemporaryGrammar").optional().to_matchable(),
-                    Ref::keyword("PROCEDURE").to_matchable(),
-                    Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("DEFINE").to_matchable(),
+                            Ref::keyword("SECURE").optional().to_matchable(),
+                            Ref::keyword("PROCEDURE").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
                     Ref::new("FunctionNameSegment").to_matchable(),
                     Ref::new("ProcedureParameterListSegment").to_matchable(),
                     Sequence::new(vec![
@@ -9516,160 +9528,165 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         (
             "CreateTaskSegment".into(),
             NodeMatcher::new(SyntaxKind::CreateTaskStatement, |_| {
-                Sequence::new(vec![
-                    one_of(vec![
-                        Sequence::new(vec![
-                            Ref::keyword("CREATE").to_matchable(),
-                            Ref::new("AlterOrReplaceGrammar").optional().to_matchable(),
-                            Ref::keyword("TASK").to_matchable(),
-                            Sequence::new(vec![
-                                Ref::keyword("IF").to_matchable(),
-                                Ref::keyword("NOT").to_matchable(),
-                                Ref::keyword("EXISTS").to_matchable(),
-                            ])
-                            .config(|this| this.optional())
-                            .to_matchable(),
-                        ])
-                        .to_matchable(),
-                        Sequence::new(vec![
-                            Ref::keyword("DEFINE").to_matchable(),
-                            Ref::keyword("TASK").to_matchable(),
-                        ])
-                        .to_matchable(),
-                    ])
-                    .to_matchable(),
-                    Ref::new("ObjectReferenceSegment").to_matchable(),
-                    MetaSegment::indent().to_matchable(),
-                    Ref::new("TagBracketedEqualsSegment")
-                        .optional()
-                        .to_matchable(),
+                let definition = || {
                     Sequence::new(vec![
-                        Ref::keyword("WITH").to_matchable(),
-                        Ref::keyword("CONTACT").to_matchable(),
-                        Bracketed::new(vec![
-                            Delimited::new(vec![
-                                Sequence::new(vec![
-                                    Ref::new("PurposeGrammar").to_matchable(),
-                                    Ref::new("EqualsSegment").to_matchable(),
-                                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                        Ref::new("ObjectReferenceSegment").to_matchable(),
+                        MetaSegment::indent().to_matchable(),
+                        Ref::new("TagBracketedEqualsSegment")
+                            .optional()
+                            .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("WITH").to_matchable(),
+                            Ref::keyword("CONTACT").to_matchable(),
+                            Bracketed::new(vec![
+                                Delimited::new(vec![
+                                    Sequence::new(vec![
+                                        Ref::new("PurposeGrammar").to_matchable(),
+                                        Ref::new("EqualsSegment").to_matchable(),
+                                        Ref::new("ObjectReferenceSegment").to_matchable(),
+                                    ])
+                                    .to_matchable(),
                                 ])
                                 .to_matchable(),
                             ])
                             .to_matchable(),
                         ])
+                        .config(|this| this.optional())
                         .to_matchable(),
-                    ])
-                    .config(|this| this.optional())
-                    .to_matchable(),
-                    AnyNumberOf::new(vec![
-                        one_of(vec![
+                        AnyNumberOf::new(vec![
+                            one_of(vec![
+                                Sequence::new(vec![
+                                    Ref::keyword("WAREHOUSE").to_matchable(),
+                                    Ref::new("EqualsSegment").to_matchable(),
+                                    one_of(vec![
+                                        Ref::new("ObjectReferenceSegment").to_matchable(),
+                                        Ref::new("ReferencedVariableNameSegment").to_matchable(),
+                                    ])
+                                    .to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Sequence::new(vec![
+                                    Ref::keyword("USER_TASK_MANAGED_INITIAL_WAREHOUSE_SIZE")
+                                        .to_matchable(),
+                                    Ref::new("EqualsSegment").to_matchable(),
+                                    Ref::new("WarehouseSize").to_matchable(),
+                                ])
+                                .to_matchable(),
+                            ])
+                            .to_matchable(),
                             Sequence::new(vec![
-                                Ref::keyword("WAREHOUSE").to_matchable(),
+                                Ref::keyword("SCHEDULE").to_matchable(),
                                 Ref::new("EqualsSegment").to_matchable(),
                                 one_of(vec![
-                                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                                    Ref::new("QuotedLiteralSegment").to_matchable(),
                                     Ref::new("ReferencedVariableNameSegment").to_matchable(),
                                 ])
                                 .to_matchable(),
                             ])
                             .to_matchable(),
                             Sequence::new(vec![
-                                Ref::keyword("USER_TASK_MANAGED_INITIAL_WAREHOUSE_SIZE")
-                                    .to_matchable(),
+                                Ref::keyword("ALLOW_OVERLAPPING_EXECUTION").to_matchable(),
                                 Ref::new("EqualsSegment").to_matchable(),
-                                Ref::new("WarehouseSize").to_matchable(),
+                                Ref::new("BooleanLiteralGrammar").to_matchable(),
                             ])
                             .to_matchable(),
-                        ])
-                        .to_matchable(),
-                        Sequence::new(vec![
-                            Ref::keyword("SCHEDULE").to_matchable(),
-                            Ref::new("EqualsSegment").to_matchable(),
-                            one_of(vec![
-                                Ref::new("QuotedLiteralSegment").to_matchable(),
-                                Ref::new("ReferencedVariableNameSegment").to_matchable(),
-                            ])
-                            .to_matchable(),
-                        ])
-                        .to_matchable(),
-                        Sequence::new(vec![
-                            Ref::keyword("ALLOW_OVERLAPPING_EXECUTION").to_matchable(),
-                            Ref::new("EqualsSegment").to_matchable(),
-                            Ref::new("BooleanLiteralGrammar").to_matchable(),
-                        ])
-                        .to_matchable(),
-                        Sequence::new(vec![
-                            Ref::keyword("USER_TASK_TIMEOUT_MS").to_matchable(),
-                            Ref::new("EqualsSegment").to_matchable(),
-                            Ref::new("NumericLiteralSegment").to_matchable(),
-                        ])
-                        .to_matchable(),
-                        Sequence::new(vec![
-                            Ref::keyword("OVERLAP_POLICY").to_matchable(),
-                            Ref::new("EqualsSegment").to_matchable(),
-                            one_of(vec![
-                                Ref::keyword("NO_OVERLAP").to_matchable(),
-                                Ref::keyword("ALLOW_CHILD_OVERLAP").to_matchable(),
-                                Ref::keyword("ALLOW_ALL_OVERLAP").to_matchable(),
-                            ])
-                            .to_matchable(),
-                        ])
-                        .to_matchable(),
-                        Ref::new("TaskIdentifierValuedParameterGrammar").to_matchable(),
-                        Delimited::new(vec![
                             Sequence::new(vec![
-                                Ref::new("ParameterNameSegment").to_matchable(),
+                                Ref::keyword("USER_TASK_TIMEOUT_MS").to_matchable(),
+                                Ref::new("EqualsSegment").to_matchable(),
+                                Ref::new("NumericLiteralSegment").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("OVERLAP_POLICY").to_matchable(),
                                 Ref::new("EqualsSegment").to_matchable(),
                                 one_of(vec![
-                                    Ref::new("BooleanLiteralGrammar").to_matchable(),
-                                    Ref::new("QuotedLiteralSegment").to_matchable(),
-                                    Ref::new("NumericLiteralSegment").to_matchable(),
+                                    Ref::keyword("NO_OVERLAP").to_matchable(),
+                                    Ref::keyword("ALLOW_CHILD_OVERLAP").to_matchable(),
+                                    Ref::keyword("ALLOW_ALL_OVERLAP").to_matchable(),
                                 ])
                                 .to_matchable(),
                             ])
                             .to_matchable(),
+                            Ref::new("TaskIdentifierValuedParameterGrammar").to_matchable(),
+                            Delimited::new(vec![
+                                Sequence::new(vec![
+                                    Ref::new("ParameterNameSegment").to_matchable(),
+                                    Ref::new("EqualsSegment").to_matchable(),
+                                    one_of(vec![
+                                        Ref::new("BooleanLiteralGrammar").to_matchable(),
+                                        Ref::new("QuotedLiteralSegment").to_matchable(),
+                                        Ref::new("NumericLiteralSegment").to_matchable(),
+                                    ])
+                                    .to_matchable(),
+                                ])
+                                .to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("COPY").to_matchable(),
+                                Ref::keyword("GRANTS").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Ref::new("CommentEqualsClauseSegment").to_matchable(),
+                            Ref::new("LogLevelEqualsSegment").to_matchable(),
                         ])
                         .to_matchable(),
                         Sequence::new(vec![
-                            Ref::keyword("COPY").to_matchable(),
-                            Ref::keyword("GRANTS").to_matchable(),
+                            Ref::keyword("AFTER").to_matchable(),
+                            Delimited::new(vec![Ref::new("ObjectReferenceSegment").to_matchable()])
+                                .to_matchable(),
+                        ])
+                        .config(|this| this.optional())
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("EXECUTE").to_matchable(),
+                            Ref::keyword("AS").to_matchable(),
+                            Ref::keyword("USER").to_matchable(),
+                            Ref::new("ObjectReferenceSegment").to_matchable(),
+                        ])
+                        .config(|this| this.optional())
+                        .to_matchable(),
+                        MetaSegment::dedent().to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("WHEN").to_matchable(),
+                            MetaSegment::indent().to_matchable(),
+                            Ref::new("TaskExpressionSegment").to_matchable(),
+                            MetaSegment::dedent().to_matchable(),
+                        ])
+                        .config(|this| this.optional())
+                        .to_matchable(),
+                    ])
+                    .to_matchable()
+                };
+                Sequence::new(vec![
+                    one_of(vec![
+                        Sequence::new(vec![
+                            Ref::keyword("CREATE").to_matchable(),
+                            Ref::new("AlterOrReplaceGrammar").optional().to_matchable(),
+                            Ref::keyword("TASK").to_matchable(),
+                            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                            definition(),
+                            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
                         ])
                         .to_matchable(),
-                        Ref::new("CommentEqualsClauseSegment").to_matchable(),
-                        Ref::new("LogLevelEqualsSegment").to_matchable(),
-                    ])
-                    .to_matchable(),
-                    Sequence::new(vec![
-                        Ref::keyword("AFTER").to_matchable(),
-                        Delimited::new(vec![Ref::new("ObjectReferenceSegment").to_matchable()])
+                        Sequence::new(vec![
+                            Ref::keyword("DEFINE").to_matchable(),
+                            Ref::keyword("TASK").to_matchable(),
+                            definition(),
+                            one_of(vec![
+                                Ref::keyword("STARTED").to_matchable(),
+                                Ref::keyword("SUSPENDED").to_matchable(),
+                            ])
+                            .config(|this| this.optional())
                             .to_matchable(),
+                        ])
+                        .to_matchable(),
                     ])
-                    .config(|this| this.optional())
                     .to_matchable(),
-                    Sequence::new(vec![
-                        Ref::keyword("EXECUTE").to_matchable(),
-                        Ref::keyword("AS").to_matchable(),
-                        Ref::keyword("USER").to_matchable(),
-                        Ref::new("ObjectReferenceSegment").to_matchable(),
-                    ])
-                    .config(|this| this.optional())
-                    .to_matchable(),
+                    Ref::keyword("AS").to_matchable(),
+                    MetaSegment::indent().to_matchable(),
+                    Ref::new("StatementSegment").to_matchable(),
                     MetaSegment::dedent().to_matchable(),
-                    Sequence::new(vec![
-                        Ref::keyword("WHEN").to_matchable(),
-                        MetaSegment::indent().to_matchable(),
-                        Ref::new("TaskExpressionSegment").to_matchable(),
-                        MetaSegment::dedent().to_matchable(),
-                    ])
-                    .config(|this| this.optional())
-                    .to_matchable(),
-                    Sequence::new(vec![
-                        Ref::keyword("AS").to_matchable(),
-                        MetaSegment::indent().to_matchable(),
-                        Ref::new("StatementSegment").to_matchable(),
-                        MetaSegment::dedent().to_matchable(),
-                    ])
-                    .to_matchable(),
                 ])
                 .to_matchable()
             })
@@ -13190,10 +13207,21 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             "CreateStreamStatementSegment".into(),
             NodeMatcher::new(SyntaxKind::CreateStreamStatement, |_| {
                 Sequence::new(vec![
-                    Ref::keyword("CREATE").to_matchable(),
-                    Ref::new("AlterOrReplaceGrammar").optional().to_matchable(),
-                    Ref::keyword("STREAM").to_matchable(),
-                    Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                    one_of(vec![
+                        Sequence::new(vec![
+                            Ref::keyword("CREATE").to_matchable(),
+                            Ref::new("AlterOrReplaceGrammar").optional().to_matchable(),
+                            Ref::keyword("STREAM").to_matchable(),
+                            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("DEFINE").to_matchable(),
+                            Ref::keyword("STREAM").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
                     Ref::new("ObjectReferenceSegment").to_matchable(),
                     Ref::new("TagBracketedEqualsSegment")
                         .optional()

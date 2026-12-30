@@ -1,3 +1,4 @@
+use std::cell::OnceCell;
 use std::cmp::PartialEq;
 use std::mem::take;
 use std::rc::Rc;
@@ -20,12 +21,15 @@ use crate::core::config::FluffConfig;
 use crate::core::rules::LintResult;
 use crate::core::rules::context::RuleContext;
 
+/// Scoped to a single tree and layout configuration in the linter.
+pub(crate) type RootReflowCache = OnceCell<(ReflowSequenceType, Rc<DepthMap>)>;
+
 pub struct ReflowSequence<'a, 'b> {
     root_segment: &'b ErasedSegment,
     elements: ReflowSequenceType,
     lint_results: Vec<LintResult>,
     reflow_config: &'a ReflowConfig,
-    depth_map: DepthMap,
+    depth_map: Rc<DepthMap>,
 }
 
 /// Immutable indexes shared by target-local sequences within a rule pass.
@@ -87,6 +91,26 @@ impl<'a, 'b> ReflowSequence<'a, 'b> {
         Self::from_raw_segments(raws, root_segment, config, Some(depth_map))
     }
 
+    pub(crate) fn from_root_context(context: &'b RuleContext<'a>) -> Self {
+        let Some(cache) = context
+            .root_reflow
+            .filter(|_| context.parent_stack.is_empty())
+        else {
+            return Self::from_root(&context.segment, context.config);
+        };
+        let (elements, depth_map) = cache.get_or_init(|| {
+            let sequence = Self::from_root(&context.segment, context.config);
+            (sequence.elements, sequence.depth_map)
+        });
+        Self {
+            root_segment: &context.segment,
+            elements: elements.clone(),
+            lint_results: Vec::new(),
+            reflow_config: context.config.reflow(),
+            depth_map: Rc::clone(depth_map),
+        }
+    }
+
     pub fn from_raw_segments(
         segments: Vec<ErasedSegment>,
         root_segment: &'b ErasedSegment,
@@ -104,7 +128,7 @@ impl<'a, 'b> ReflowSequence<'a, 'b> {
             elements,
             lint_results: Vec::new(),
             reflow_config,
-            depth_map,
+            depth_map: Rc::new(depth_map),
         }
     }
 
@@ -451,7 +475,7 @@ impl<'a, 'b> ReflowSequence<'a, 'b> {
         let trim_amount = target.path_to(&target_raws[0]).len();
 
         for edit_raw in &edit_raws {
-            self.depth_map.copy_depth_info(
+            Rc::make_mut(&mut self.depth_map).copy_depth_info(
                 &target_raws[0],
                 edit_raw,
                 trim_amount.try_into().unwrap(),
@@ -612,6 +636,37 @@ mod tests {
     use crate::core::config::FluffConfig;
     use crate::core::test_functions::parse_ansi_string;
     use sqruff_lib_core::dialects::syntax::SyntaxKind;
+
+    #[test]
+    fn whole_file_sequences_share_indexes_until_edited() {
+        use super::{Rc, RootReflowCache, RuleContext, Tables};
+
+        let root = parse_ansi_string("SELECT  1");
+        let tables = Tables::default();
+        let config = FluffConfig::default();
+        let mut cache = RootReflowCache::new();
+        let mut context = RuleContext::new(&tables, &config.dialect, &config, root.clone());
+        context.root_reflow = Some(&cache);
+        let first = ReflowSequence::from_root_context(&context);
+        let second = ReflowSequence::from_root_context(&context);
+        assert!(Rc::ptr_eq(&first.depth_map, &second.depth_map));
+        let raws = root.get_raw_segments();
+        let edited = first.replace(raws[0].clone(), &raws[2..3]);
+        assert!(!Rc::ptr_eq(&edited.depth_map, &second.depth_map));
+        let third = ReflowSequence::from_root_context(&context);
+        assert_eq!(third.raw(), "SELECT  1");
+        assert!(third.lint_results.is_empty());
+        assert!(third.elements == second.elements);
+
+        let original_depths = Rc::clone(&second.depth_map);
+        cache.take();
+        let changed = parse_ansi_string("SELECT 2");
+        let mut context = RuleContext::new(&tables, &config.dialect, &config, changed);
+        context.root_reflow = Some(&cache);
+        let rebuilt = ReflowSequence::from_root_context(&context);
+        assert_eq!(rebuilt.raw(), "SELECT 2");
+        assert!(!Rc::ptr_eq(&rebuilt.depth_map, &original_depths));
+    }
 
     #[test]
     fn indexed_sequences_preserve_target_context() {

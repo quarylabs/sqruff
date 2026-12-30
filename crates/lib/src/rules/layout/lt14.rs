@@ -62,7 +62,7 @@ WHERE a = 1
     }
 
     fn eval(&self, context: &RuleContext) -> Vec<LintResult> {
-        ReflowSequence::from_root(&context.segment, context.config)
+        ReflowSequence::from_root_context(context)
             .rebreak(context.tables, RebreakType::Keywords)
             .results()
     }

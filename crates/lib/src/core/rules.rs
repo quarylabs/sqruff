@@ -259,12 +259,21 @@ pub fn crawl(
     config: &FluffConfig,
     on_violation: &mut impl FnMut(LintResult),
 ) -> Result<(), Exception> {
-    let mut root_context = RuleContext::new(tables, dialect, config, tree.clone());
+    let context = RuleContext::new(tables, dialect, config, tree);
+    crawl_with_context(rule, context, templated_file, on_violation)
+}
+
+pub(crate) fn crawl_with_context(
+    rule: &ErasedRule,
+    mut root_context: RuleContext,
+    templated_file: &TemplatedFile,
+    on_violation: &mut impl FnMut(LintResult),
+) -> Result<(), Exception> {
     root_context.templated_file = Some(templated_file.clone());
     let mut has_exception = false;
 
     // TODO Will to return a note that rules were skipped
-    if rule.dialect_skip().contains(&dialect.name) && !rule.force_enable() {
+    if rule.dialect_skip().contains(&root_context.dialect.name) && !rule.force_enable() {
         return Ok(());
     }
 

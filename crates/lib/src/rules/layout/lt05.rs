@@ -73,7 +73,7 @@ FROM my_table
     targets_templated!();
 
     fn eval(&self, context: &RuleContext) -> Vec<LintResult> {
-        let mut results = ReflowSequence::from_root(&context.segment, context.config)
+        let mut results = ReflowSequence::from_root_context(context)
             .break_long_lines(context.tables)
             .results();
 

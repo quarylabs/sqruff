@@ -8,6 +8,7 @@ use sqruff_lib_core::parser::segments::{ErasedSegment, Tables};
 use sqruff_lib_core::templaters::TemplatedFile;
 
 use crate::core::config::FluffConfig;
+use crate::utils::reflow::sequence::RootReflowCache;
 
 #[derive(Debug)]
 pub struct RuleContext<'a> {
@@ -28,6 +29,7 @@ pub struct RuleContext<'a> {
     pub memory: Rc<RefCell<HashMap<TypeId, Box<dyn Any>>>>,
     /// segment_idx: The index of this segment in the parent
     pub segment_idx: usize,
+    pub(crate) root_reflow: Option<&'a RootReflowCache>,
 }
 
 pub struct Checkpoint {
@@ -53,6 +55,7 @@ impl<'a> RuleContext<'a> {
             raw_stack: <_>::default(),
             memory: Rc::new(RefCell::new(HashMap::new())),
             segment_idx: 0,
+            root_reflow: None,
         }
     }
 

@@ -10,10 +10,12 @@ use crate::core::linter::common::{
 use crate::core::linter::discovery::{PathDiscoveryOptions, paths_from_path_with_options};
 use crate::core::linter::linted_file::LintedFile;
 use crate::core::linter::linting_result::LintingResult;
+use crate::core::rules::context::RuleContext;
 use crate::core::rules::noqa::IgnoreMask;
 use crate::core::rules::{ErasedRule, Exception, LintPhase, RulePack, RuleSet};
 use crate::rules::get_ruleset;
 use crate::templaters::{ProcessingMode, Templater, TemplaterKind};
+use crate::utils::reflow::sequence::RootReflowCache;
 use hashbrown::{HashMap, HashSet};
 use itertools::Itertools;
 use rayon::iter::{IntoParallelRefIterator as _, ParallelIterator as _};
@@ -734,6 +736,7 @@ impl Linter {
 
         let mut anchor_info = HashMap::default();
 
+        let mut root_reflow = RootReflowCache::new();
         for phase in phases {
             let loop_limit = if *phase == LintPhase::Main {
                 loop_limit
@@ -772,13 +775,13 @@ impl Linter {
                         continue;
                     }
 
-                    let result = crate::core::rules::crawl(
+                    let mut context =
+                        RuleContext::new(tables, &self.config.dialect, &self.config, tree.clone());
+                    context.root_reflow = Some(&root_reflow);
+                    let result = crate::core::rules::crawl_with_context(
                         rule,
-                        tables,
-                        &self.config.dialect,
+                        context,
                         templated_file,
-                        tree.clone(),
-                        &self.config,
                         &mut |mut result| {
                             // Suppress results anchored in template-generated
                             // regions unless the rule targets templated areas,
@@ -846,6 +849,7 @@ impl Linter {
                         let loop_check_tuple = (new_tree.raw().to_smolstr(), has_source_fixes);
 
                         if previous_versions.insert(loop_check_tuple) {
+                            root_reflow.take();
                             tree = new_tree;
                             changed = true;
                             continue;

@@ -44,6 +44,7 @@ impl StackPosition {
     }
 }
 
+#[derive(Clone, Debug)]
 pub struct DepthMap {
     depth_info: HashMap<u32, DepthInfo>,
 }

@@ -37,6 +37,7 @@ impl RuleRF01 {
         matches!(
             dialect,
             DialectKind::Athena
+                | DialectKind::Clickhouse
                 | DialectKind::Databricks
                 | DialectKind::Duckdb
                 | DialectKind::Hive
@@ -383,8 +384,8 @@ impl Rule for RuleRF01 {
 
     fn long_description(&self) -> &'static str {
         r#"
-For Athena, Databricks, DuckDB, Hive, Impala, Redshift and Trino, dotted
-references can access ROW or struct fields. RF01 exempts single-source SELECTs
+For Athena, ClickHouse, Databricks, DuckDB, Hive, Impala, Redshift and Trino,
+dotted references can access ROW or struct fields. RF01 exempts single-source SELECTs
 by default. In multi-source SELECTs, the qualifier must resolve to a visible
 table or alias. Set `force_enable = True` for strict checking of field access.
 

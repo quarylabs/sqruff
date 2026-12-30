@@ -184,6 +184,7 @@ fn build_datatype_segment_grammar(pgvector: bool) -> Matchable {
         Sequence::new(vec![
             one_of(vec![
                 Ref::keyword("DECIMAL").to_matchable(),
+                Ref::keyword("DEC").to_matchable(),
                 Ref::keyword("NUMERIC").to_matchable(),
             ])
             .to_matchable(),
@@ -197,16 +198,21 @@ fn build_datatype_segment_grammar(pgvector: bool) -> Matchable {
             Sequence::new(vec![
                 one_of(vec![
                     Ref::keyword("BPCHAR").to_matchable(),
-                    Ref::keyword("CHAR").to_matchable(),
                     Sequence::new(vec![
-                        Ref::keyword("CHAR").to_matchable(),
-                        Ref::keyword("VARYING").to_matchable(),
-                    ])
-                    .to_matchable(),
-                    Ref::keyword("CHARACTER").to_matchable(),
-                    Sequence::new(vec![
-                        Ref::keyword("CHARACTER").to_matchable(),
-                        Ref::keyword("VARYING").to_matchable(),
+                        one_of(vec![
+                            Ref::keyword("NCHAR").to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("NATIONAL").optional().to_matchable(),
+                                one_of(vec![
+                                    Ref::keyword("CHAR").to_matchable(),
+                                    Ref::keyword("CHARACTER").to_matchable(),
+                                ])
+                                .to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Ref::keyword("VARYING").optional().to_matchable(),
                     ])
                     .to_matchable(),
                     Ref::keyword("VARCHAR").to_matchable(),
@@ -594,6 +600,13 @@ pub fn raw_dialect() -> Dialect {
     postgres
         .sets_mut("unreserved_keywords")
         .retain(|keyword| !not_keywords.contains(keyword));
+    postgres
+        .sets_mut("cannot_be_type_keywords")
+        .extend(get_keywords(
+            &keywords,
+            "non-reserved-(cannot-be-function-or-type)",
+        ));
+
     // PostgreSQL 17 MERGE qualifiers; keep both usable as identifiers.
     postgres
         .sets_mut("unreserved_keywords")
@@ -1091,6 +1104,25 @@ pub fn raw_dialect() -> Dialect {
         (
             "ComparisonOperatorGrammar".into(),
             build_comparison_operator_grammar().into(),
+        ),
+        (
+            "DatatypeIdentifierSegment".into(),
+            SegmentGenerator::new(|dialect| {
+                // Known types have explicit productions. The generic fallback
+                // must reject PostgreSQL col_name_keywords unless quoted.
+                let blocked = dialect.sets("cannot_be_type_keywords");
+                let pattern = blocked.iter().sorted().join("|");
+                one_of(vec![
+                    RegexParser::new("[A-Z_][A-Z0-9_]*", SyntaxKind::DataTypeIdentifier)
+                        .anti_template(&format!("^(NOT|{pattern})$"))
+                        .to_matchable(),
+                    Ref::new("SingleIdentifierGrammar")
+                        .exclude(Ref::new("NakedIdentifierSegment"))
+                        .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .into(),
         ),
         (
             "NakedIdentifierSegment".into(),

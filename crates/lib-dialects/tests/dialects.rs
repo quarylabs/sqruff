@@ -793,6 +793,43 @@ fn mysql_case_statement_rejects_invalid_syntax() {
 }
 
 #[test]
+fn postgres_family_checks_column_type_keywords() {
+    for kind in [DialectKind::Postgres, DialectKind::Greenplum] {
+        let dialect = kind_to_dialect(&kind, None).unwrap();
+        let tables = Tables::default();
+        let lexer = Lexer::from(&dialect);
+        let parser = Parser::from(&dialect);
+        let valid_type = |columns: &str| {
+            let sql = format!("CREATE TABLE t ({columns})");
+            let (tokens, errors) = lexer.lex(&tables, sql.as_str());
+            assert!(errors.is_empty(), "{sql}");
+            let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+            check_no_unparsable_segments(&tree).is_empty()
+        };
+
+        for columns in [
+            "a int, b varchar(10), c timestamp, d numeric(5, 2)",
+            "a dec, b dec(10, 2)",
+            "a nchar(5), b national character(5), c national char",
+            "a nchar varying(5), b national character varying(5), c national char varying(5)",
+            "x my_custom_type",
+            r#"x "between""#,
+            "a bigint, b boolean, c json",
+        ] {
+            assert!(valid_type(columns), "{kind:?}: {columns}");
+        }
+        for columns in ["type between NOT NULL", "a values", "a setof", "a row"] {
+            assert!(!valid_type(columns), "{kind:?}: {columns}");
+        }
+        if kind == DialectKind::Greenplum {
+            for keyword in ["cube", "rollup", "sets", "median", "group_id", "grouping"] {
+                assert!(!valid_type(&format!("a {keyword} NOT NULL")), "{keyword}");
+            }
+        }
+    }
+}
+
+#[test]
 fn redshift_rejects_postgres_foreign_tables() {
     let dialect = kind_to_dialect(&DialectKind::Redshift, None).unwrap();
     let tables = Tables::default();

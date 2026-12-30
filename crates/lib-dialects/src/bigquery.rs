@@ -4084,10 +4084,35 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             .into(),
         ),
         (
+            "WithExpressionSegment".into(),
+            NodeMatcher::new(SyntaxKind::WithExpression, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("WITH").to_matchable(),
+                    Bracketed::new(vec![
+                        Delimited::new(vec![
+                            Sequence::new(vec![
+                                Ref::new("SingleIdentifierGrammar").to_matchable(),
+                                Ref::keyword("AS").to_matchable(),
+                                Ref::new("ExpressionSegment").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Ref::new("CommaSegment").to_matchable(),
+                        Ref::new("ExpressionSegment").to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
             "FunctionNameIdentifierSegment".into(),
             one_of(vec![
                 RegexParser::new("[A-Z_][A-Z0-9_]*", SyntaxKind::FunctionNameIdentifier)
-                    .anti_template("^(STRUCT|ARRAY)$")
+                    .anti_template("^(STRUCT|ARRAY|WITH)$")
                     .to_matchable(),
                 RegexParser::new("`[^`]*`", SyntaxKind::FunctionNameIdentifier).to_matchable(),
             ])
@@ -4095,6 +4120,19 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             .into(),
         ),
     ]);
+
+    let atom = "Expression_D_Potential_Select_Statement_Without_Brackets";
+    dialect.replace_grammar(
+        atom,
+        dialect.grammar(atom).copy(
+            Some(vec![Ref::new("WithExpressionSegment").to_matchable()]),
+            None,
+            None,
+            None,
+            vec![],
+            false,
+        ),
+    );
 
     dialect.replace_grammar(
         "SelectClauseTerminatorGrammar",

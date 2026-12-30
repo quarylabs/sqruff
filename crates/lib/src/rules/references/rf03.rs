@@ -37,6 +37,7 @@ impl RuleRF03 {
         is_struct_dialect: bool,
         query: Query<'_>,
         identifier_case: IdentifierCase,
+        variable_refs: &HashSet<u32>,
     ) -> Vec<LintResult> {
         #[allow(unused_assignments)]
         let mut select_info = None;
@@ -53,10 +54,11 @@ impl RuleRF03 {
             {
                 let order_by_aliases =
                     postgres_order_by_alias_references(&select_info.select_statement, dialect_name);
-                if !order_by_aliases.is_empty() {
-                    select_info
-                        .reference_buffer
-                        .retain(|reference| !order_by_aliases.contains(&reference.0.id()));
+                if !order_by_aliases.is_empty() || !variable_refs.is_empty() {
+                    select_info.reference_buffer.retain(|reference| {
+                        !order_by_aliases.contains(&reference.0.id())
+                            && !variable_refs.contains(&reference.0.id())
+                    });
                 }
 
                 // :TRICKY: A subquery may be able to see the tables of the
@@ -117,6 +119,7 @@ impl RuleRF03 {
                 is_struct_dialect,
                 child,
                 identifier_case,
+                variable_refs,
             ));
         }
 
@@ -762,6 +765,7 @@ FROM foo
             is_struct_dialect,
             query,
             identifier_case,
+            &super::with_expression_refs(context),
         )
     }
 

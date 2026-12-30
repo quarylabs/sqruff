@@ -224,6 +224,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | GroupbyClause
         | FrameClause
         | WithCompoundStatement
+        | WithExpression
         | CommonTableExpression
         | CTEColumnList
         | ReferencedColumnList

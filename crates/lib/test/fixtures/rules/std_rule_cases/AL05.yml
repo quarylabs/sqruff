@@ -236,6 +236,53 @@ test_fail_exasol_values_clause:
     core:
       dialect: exasol
 
+test_pass_sparksql_struct_wildcard:
+  pass_str: SELECT e.payload.* FROM events AS e
+  configs:
+    core:
+      dialect: sparksql
+
+test_pass_sparksql_struct_wildcard_in_function:
+  pass_str: SELECT TO_JSON(STRUCT(e.payload.*, c.x)) FROM events AS e JOIN customers AS c ON TRUE
+  configs:
+    core:
+      dialect: sparksql
+
+test_pass_databricks_struct_wildcard:
+  pass_str: SELECT e.payload.* FROM events AS e
+  configs:
+    core:
+      dialect: databricks
+
+test_pass_databricks_struct_wildcard_in_function:
+  pass_str: SELECT TO_JSON(STRUCT(e.payload.*, c.x)) FROM events AS e JOIN customers AS c ON TRUE
+  configs:
+    core:
+      dialect: databricks
+
+test_pass_sparksql_struct_wildcard_matching_table:
+  pass_str: |
+    SELECT events.* FROM events AS e;
+    SELECT TO_JSON(STRUCT(events.*, 1)) FROM sales.events AS e;
+  configs:
+    core:
+      dialect: sparksql
+
+test_pass_databricks_struct_wildcard_matching_table:
+  pass_str: |
+    SELECT events.* FROM events AS e;
+    SELECT TO_JSON(STRUCT(events.*, 1)) FROM sales.events AS e;
+  configs:
+    core:
+      dialect: databricks
+
+test_fail_sparksql_unrelated_struct_wildcard:
+  fail_str: SELECT payload.* FROM events AS e
+  fix_str: SELECT payload.* FROM events
+  configs:
+    core:
+      dialect: sparksql
+
 test_pass_sparksql_values_clause:
   pass_str: |
     SELECT *

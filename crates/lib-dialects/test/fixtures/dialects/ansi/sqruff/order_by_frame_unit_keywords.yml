@@ -37,7 +37,7 @@ file:
       - keyword: ORDER
       - keyword: BY
       - column_reference:
-        - naked_identifier: groups
+        - quoted_identifier: '"groups"'
 - statement_terminator: ;
 - statement:
   - select_statement:
@@ -60,7 +60,7 @@ file:
         - naked_identifier: a
       - comma: ','
       - column_reference:
-        - naked_identifier: range
+        - quoted_identifier: '"range"'
       - keyword: DESC
 - statement_terminator: ;
 - statement:
@@ -82,7 +82,7 @@ file:
       - keyword: BY
       - expression:
         - column_reference:
-          - naked_identifier: groups
+          - quoted_identifier: '"groups"'
         - binary_operator: +
         - numeric_literal: '1'
 - statement_terminator: ;
@@ -114,7 +114,7 @@ file:
                   - keyword: ORDER
                   - keyword: BY
                   - column_reference:
-                    - naked_identifier: range
+                    - quoted_identifier: '"range"'
                 - frame_clause:
                   - keyword: ROWS
                   - keyword: BETWEEN

@@ -69,6 +69,7 @@ pub fn raw_dialect() -> Dialect {
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "DATEFORMAT");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "DELIM");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "DRIVER");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "FILE_SIZE_BYTES");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "GLOB");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "INSTALL");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "LAYER_NAME");
@@ -81,6 +82,7 @@ pub fn raw_dialect() -> Dialect {
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PARQUET_VERSION");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PARTITION_BY");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PERCENT");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PER_THREAD_OUTPUT");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "POSITIONAL");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PREFIX");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "PROGRAM");
@@ -2044,6 +2046,26 @@ pub fn raw_dialect() -> Dialect {
                         Sequence::new(vec![
                             Ref::keyword("APPEND").to_matchable(),
                             Ref::new("BooleanLiteralGrammar").optional().to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("PER_THREAD_OUTPUT").to_matchable(),
+                            one_of(vec![
+                                Ref::new("BooleanLiteralGrammar").to_matchable(),
+                                Ref::new("NumericLiteralSegment").to_matchable(),
+                                Ref::new("QuotedLiteralSegment").to_matchable(),
+                            ])
+                            .config(|this| this.optional())
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("FILE_SIZE_BYTES").to_matchable(),
+                            one_of(vec![
+                                Ref::new("NumericLiteralSegment").to_matchable(),
+                                Ref::new("QuotedLiteralSegment").to_matchable(),
+                            ])
+                            .to_matchable(),
                         ])
                         .to_matchable(),
                         Sequence::new(vec![

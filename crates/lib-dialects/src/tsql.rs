@@ -1794,6 +1794,41 @@ pub fn raw_dialect() -> Dialect {
             .into(),
         ),
         (
+            "EndConversationStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::EndConversationStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("END").to_matchable(),
+                    Ref::keyword("CONVERSATION").to_matchable(),
+                    one_of(vec![
+                        Ref::new("ParameterNameSegment").to_matchable(),
+                        Ref::new("QuotedLiteralSegmentOptWithN").to_matchable(),
+                    ])
+                    .to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("WITH").to_matchable(),
+                        one_of(vec![
+                            Ref::keyword("CLEANUP").to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("ERROR").to_matchable(),
+                                Ref::new("EqualsSegment").to_matchable(),
+                                Ref::new("ExpressionSegment").to_matchable(),
+                                Ref::keyword("DESCRIPTION").to_matchable(),
+                                Ref::new("EqualsSegment").to_matchable(),
+                                Ref::new("ExpressionSegment").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
             "FetchCursorStatementSegment".into(),
             NodeMatcher::new(SyntaxKind::FetchCursorStatement, |_| {
                 Sequence::new(vec![
@@ -3608,6 +3643,7 @@ pub fn raw_dialect() -> Dialect {
             Ref::new("FetchCursorStatementSegment").to_matchable(),
             Ref::new("CloseCursorStatementSegment").to_matchable(),
             Ref::new("DeallocateCursorStatementSegment").to_matchable(),
+            Ref::new("EndConversationStatementSegment").to_matchable(),
             Ref::new("DeclareStatementSegment").to_matchable(),
             Ref::new("DbccStatementSegment").to_matchable(),
             Ref::new("SetContextInfoSegment").to_matchable(),

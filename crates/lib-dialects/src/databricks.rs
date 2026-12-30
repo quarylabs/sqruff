@@ -134,24 +134,26 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
     // https://learn.microsoft.com/en-us/azure/databricks/notebooks/notebooks-code#language-magic
     databricks.insert_lexer_matchers(
         vec![
-            Matcher::regex(
+            Matcher::legacy(
                 "notebook_start",
-                r"-- Databricks notebook source(\r?\n){1}",
+                |s| s.starts_with("-- Databricks notebook source"),
+                r"-- Databricks notebook source(?=\r?\n)",
                 SyntaxKind::NotebookStart,
             ),
             Matcher::regex(
                 "magic_single_line",
-                r"(-- MAGIC %)([^\n]{2,})( [^%]{1})([^\n]*)",
+                r"-- MAGIC %[^\r\n]{2,} [^%\r\n][^\r\n]*",
                 SyntaxKind::MagicSingleLine,
             ),
-            Matcher::regex(
+            Matcher::legacy(
                 "magic_line",
-                r"(-- MAGIC)( [^%]{1})([^\n]*)",
+                |s| s.starts_with("-- MAGIC"),
+                r"-- MAGIC(?! ?%)(?: [^%\r\n][^\r\n]*)?",
                 SyntaxKind::MagicLine,
             ),
             Matcher::regex(
                 "magic_start",
-                r"(-- MAGIC %)([^\n]{2,})(\r?\n)",
+                r"-- MAGIC %[^\r\n]{2,}",
                 SyntaxKind::MagicStart,
             ),
         ],
@@ -169,6 +171,20 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
     let command_trim = || Pattern::string("command", "-- COMMAND ----------", SyntaxKind::Command);
     let starts_with_newline = |s: &str| s.starts_with('\n') || s.starts_with("\r\n");
 
+    // Both cell boundaries use the same command list and stop before the next cell.
+    macro_rules! bare_magic_cell {
+        ($boundary:literal) => {
+            concat!(
+                r"(?s)",
+                $boundary,
+                r"(?:%(?:python|scala|r|sh|md|run|fs|pip|conda|tensorboard|",
+                r"set_cell_max_output_size_in_mb|skip)\b|%%(?:profile|oprofile)\b|%uv[ \t]+pip\b)",
+                r"[^\r\n]*(?:(?!(?:\r?\n){2}-- COMMAND ----------(?:\r?\n)).)*",
+                r"(?=(?:\r?\n){2}-- COMMAND ----------(?:\r?\n)|\Z)",
+            )
+        };
+    }
+
     // A bare magic cell at the start of a notebook must consume the header
     // before the ordinary notebook_start matcher sees it.
     databricks.insert_lexer_matchers(
@@ -184,7 +200,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             Matcher::legacy(
                 "notebook_start_bare_magic_cell",
                 |s| s.starts_with("-- Databricks notebook source"),
-                r"(?s)-- Databricks notebook source(?:\r?\n)%(?:python|scala|r|sh|md|run|fs|pip|conda)\b[^\r\n]*(?:(?!(?:\r?\n){2}-- COMMAND ----------(?:\r?\n)).)*(?=(?:\r?\n){2}-- COMMAND ----------(?:\r?\n)|\Z)",
+                bare_magic_cell!(r"-- Databricks notebook source(?:\r?\n)"),
                 SyntaxKind::BareMagicCell,
             )
             .subdivider(newline_subdivider())
@@ -208,7 +224,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             Matcher::legacy(
                 "bare_magic_cell",
                 starts_with_newline,
-                r"(?s)(\r?\n)+-- COMMAND ----------(\r?\n)+%(?:python|scala|r|sh|md|run|fs|pip|conda)\b[^\r\n]*(?:(?!(?:\r?\n){2}-- COMMAND ----------(?:\r?\n)).)*(?=(?:\r?\n){2}-- COMMAND ----------(?:\r?\n)|\Z)",
+                bare_magic_cell!(r"(\r?\n)+-- COMMAND ----------(\r?\n)+"),
                 SyntaxKind::BareMagicCell,
             )
             .subdivider(newline_subdivider())

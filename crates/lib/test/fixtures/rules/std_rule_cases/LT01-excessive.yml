@@ -487,3 +487,27 @@ test_clickhouse_system_path:
   configs:
     core:
       dialect: clickhouse
+
+test_databricks_magic_start_lf:
+  pass_str: "-- Databricks notebook source\n-- MAGIC %md\n-- MAGIC Some notebook prose\n\n-- COMMAND ----------\n\nSELECT 1;"
+  configs:
+    core:
+      dialect: databricks
+
+test_databricks_magic_empty_lf:
+  pass_str: "-- Databricks notebook source\n-- MAGIC %md # Title\n-- MAGIC\n-- MAGIC More prose\n\n-- COMMAND ----------\n\nSELECT 1;"
+  configs:
+    core:
+      dialect: databricks
+
+test_databricks_magic_start_crlf:
+  pass_str: "-- Databricks notebook source\r\n-- MAGIC %md\r\n-- MAGIC Some notebook prose\r\n\r\n-- COMMAND ----------\r\n\r\nSELECT 1;"
+  configs:
+    core:
+      dialect: databricks
+
+test_databricks_magic_empty_crlf:
+  pass_str: "-- Databricks notebook source\r\n-- MAGIC %md # Title\r\n-- MAGIC\r\n-- MAGIC More prose\r\n\r\n-- COMMAND ----------\r\n\r\nSELECT 1;"
+  configs:
+    core:
+      dialect: databricks

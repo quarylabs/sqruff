@@ -1,0 +1,19 @@
+file:
+- statement:
+  - drop_masking_policy_statement:
+    - keyword: DROP
+    - keyword: MASKING
+    - keyword: POLICY
+    - object_reference:
+      - naked_identifier: mask_email
+- statement_terminator: ;
+- statement:
+  - drop_masking_policy_statement:
+    - keyword: DROP
+    - keyword: MASKING
+    - keyword: POLICY
+    - object_reference:
+      - naked_identifier: analytics
+      - dot: .
+      - quoted_identifier: '"customer mask"'
+- statement_terminator: ;

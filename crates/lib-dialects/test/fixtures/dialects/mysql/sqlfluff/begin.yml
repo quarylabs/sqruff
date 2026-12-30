@@ -1,4 +1,7 @@
 file:
+- delimiter_statement:
+  - keyword: DELIMITER
+  - delimiter_argument: '~'
 - statement:
   - compound_statement:
     - naked_identifier: blocks
@@ -15,3 +18,6 @@ file:
     - keyword: END
     - naked_identifier: blocks
 - statement_terminator: '~'
+- delimiter_statement:
+  - keyword: DELIMITER
+  - delimiter_argument: ;

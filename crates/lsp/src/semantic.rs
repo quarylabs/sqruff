@@ -673,6 +673,8 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | PsqlVariableColon
         | TernaryColon
         | StatementTerminator
+        | ClientDelimiter
+        | ClientShortCommand
         | StartSquareBracket
         | EndSquareBracket
         | StartCurlyBracket
@@ -949,6 +951,12 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | DefinerSegment
         | DeleteTargetTable
         | DelimiterStatement
+        | SourceStatement
+        | ClientCommandIgnored
+        | ClientCommandMisread
+        | ClientCommandRejected
+        | SourceFileName
+        | DelimiterArgument
         | DisableTrigger
         | DistributebyClause
         | DoubleAmpersand

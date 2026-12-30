@@ -239,6 +239,11 @@ pub enum SyntaxKind {
     CheckpointStatement,
     ChecksumTableStatement,
     ClearCache,
+    ClientCommandIgnored,
+    ClientCommandMisread,
+    ClientCommandRejected,
+    ClientDelimiter,
+    ClientShortCommand,
     CloseCursorStatement,
     CloseSchemaStatement,
     CloseStatement,
@@ -480,6 +485,7 @@ pub enum SyntaxKind {
     DefinitionParameters,
     DeleteStatement,
     DeleteTargetTable,
+    DelimiterArgument,
     DelimiterStatement,
     DenyStatement,
     DescDatashareStatement,
@@ -1249,6 +1255,8 @@ pub enum SyntaxKind {
     SnowflakeTaskExpressionSegment,
     SortByClause,
     SortbyClause,
+    SourceFileName,
+    SourceStatement,
     SqlConfOption,
     SqlcmdCommandSegment,
     SqlcmdOperator,
@@ -1448,6 +1456,20 @@ pub enum SyntaxKind {
 }
 
 impl SyntaxKind {
+    /// Client text can spell an arbitrary SQL token, including a keyword.
+    /// Only its typed parser may consume it.
+    pub fn is_client_text(self) -> bool {
+        matches!(
+            self,
+            Self::ClientCommandIgnored
+                | Self::ClientCommandMisread
+                | Self::ClientCommandRejected
+                | Self::ClientDelimiter
+                | Self::DelimiterArgument
+                | Self::SourceFileName
+        )
+    }
+
     pub fn indent_val(self) -> i8 {
         match self {
             SyntaxKind::Indent | SyntaxKind::Implicit => 1,

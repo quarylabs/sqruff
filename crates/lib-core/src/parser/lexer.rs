@@ -11,6 +11,7 @@ use smol_str::SmolStr;
 use super::markers::PositionMarker;
 use super::segments::{BlockType, ErasedSegment, SegmentBuilder, Tables, TemplateInfo};
 use crate::dialects::Dialect;
+use crate::dialects::init::DialectKind;
 use crate::dialects::syntax::SyntaxKind;
 use crate::errors::SQLLexError;
 use crate::slice_helpers::{is_zero_slice, offset_slice};
@@ -456,6 +457,8 @@ pub fn nested_block_comment(cursor: &mut Cursor) -> bool {
     }
 }
 
+mod mysql;
+
 /// The Lexer class actually does the lexing step.
 #[derive(Debug, Clone)]
 pub struct Lexer {
@@ -463,12 +466,17 @@ pub struct Lexer {
     regex: regex_automata::meta::Regex,
     regex_caches: Arc<RegexCachePool>,
     matchers: Vec<Matcher>,
+    mysql_client: Option<DialectKind>,
     last_resort_lexer: Matcher,
 }
 
 impl<'a> From<&'a Dialect> for Lexer {
     fn from(dialect: &'a Dialect) -> Self {
-        Lexer::new(dialect.lexer_matchers())
+        let mut lexer = Lexer::new(dialect.lexer_matchers());
+        if matches!(dialect.name, DialectKind::Mysql | DialectKind::Mariadb) {
+            lexer.mysql_client = Some(dialect.name);
+        }
+        lexer
     }
 }
 
@@ -506,6 +514,7 @@ impl Lexer {
             matchers,
             regex,
             regex_caches: Arc::new(RegexCachePool::new(cache_factory)),
+            mysql_client: None,
             last_resort_lexer: Matcher::legacy(
                 "<unlexable>",
                 |_| true,
@@ -530,23 +539,27 @@ impl Lexer {
         // permits separate files to be lexed concurrently.
         let mut regex_cache = self.regex_caches.get();
 
-        loop {
-            let mut res = self.lex_match(str_buff, &mut regex_cache);
-            element_buffer.append(&mut res.elements);
+        if let Some(client) = self.mysql_client {
+            element_buffer = mysql::Script::new(str_buff, client).lex(self, &mut regex_cache);
+        } else {
+            loop {
+                let mut res = self.lex_match(str_buff, &mut regex_cache);
+                element_buffer.append(&mut res.elements);
 
-            if res.forward_string.is_empty() {
-                break;
+                if res.forward_string.is_empty() {
+                    break;
+                }
+
+                // Preserve an otherwise unlexable span so it can produce a violation.
+                str_buff = res.forward_string;
+                let mut resort_res = self.last_resort_lexer.matches(str_buff);
+                if resort_res.elements.is_empty() {
+                    break;
+                }
+
+                str_buff = resort_res.forward_string;
+                element_buffer.append(&mut resort_res.elements);
             }
-
-            // Preserve an otherwise unlexable span so it can produce a violation.
-            str_buff = res.forward_string;
-            let mut resort_res = self.last_resort_lexer.matches(str_buff);
-            if resort_res.elements.is_empty() {
-                break;
-            }
-
-            str_buff = resort_res.forward_string;
-            element_buffer.append(&mut resort_res.elements);
         }
 
         // Return the cache before the template-to-segment mapping work.
@@ -593,7 +606,8 @@ impl Lexer {
         let mut elem_buff = Vec::new();
 
         'main: loop {
-            if forward_string.is_empty() {
+            // A client command can change how the very next token is read.
+            if forward_string.is_empty() || (self.mysql_client.is_some() && !elem_buff.is_empty()) {
                 return Match {
                     forward_string,
                     elements: elem_buff,

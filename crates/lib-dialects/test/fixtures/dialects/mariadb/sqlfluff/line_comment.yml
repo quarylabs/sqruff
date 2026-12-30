@@ -23,3 +23,22 @@ file:
     - database_reference:
       - naked_identifier: db
 - statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - expression:
+          - numeric_literal: '1'
+          - binary_operator: '-'
+          - numeric_literal:
+            - sign_indicator: '-'
+            - numeric_literal: '1'
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - numeric_literal: '1'
+- statement_terminator: ;

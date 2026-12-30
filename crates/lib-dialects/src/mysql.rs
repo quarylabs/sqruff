@@ -34,6 +34,21 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
     raw_dialect().config(|dialect| dialect.expand())
 }
 
+fn client_command(keyword: &'static str, short: &'static str, argument: SyntaxKind) -> Matchable {
+    Sequence::new(vec![
+        one_of(vec![
+            Ref::keyword(keyword).to_matchable(),
+            StringParser::new(short, SyntaxKind::ClientShortCommand).to_matchable(),
+        ])
+        .to_matchable(),
+        TypedParser::new(argument, argument).to_matchable(),
+        Ref::new("ClientCommandIgnoredSegment")
+            .optional()
+            .to_matchable(),
+    ])
+    .to_matchable()
+}
+
 pub fn raw_dialect() -> Dialect {
     let mut mysql = ansi::raw_dialect();
     mysql.name = DialectKind::Mysql;
@@ -110,7 +125,19 @@ pub fn raw_dialect() -> Dialect {
 
     // Patch inline comments to support # syntax, and single/double quotes for MySQL escaping.
     mysql.patch_lexer_matchers(vec![
-        Matcher::regex("inline_comment", r"(--|#)[^\n]*", SyntaxKind::InlineComment),
+        Matcher::regex("word", r"[0-9A-Za-z_$]+", SyntaxKind::Word),
+        Matcher::legacy(
+            "numeric_literal",
+            |s| s.as_bytes().first().is_some_and(|b| b.is_ascii_digit() || *b == b'.'),
+            r"(?>\d+\.\d+|\d+\.(?![.\w])|\.\d+|\d+(?=[eE][+-]?\d|(?![\w$])))(?:\.?[eE][+-]?\d+)?(?:(?<=\.)|(?=\b))",
+            SyntaxKind::NumericLiteral,
+        ),
+        Matcher::legacy(
+            "inline_comment",
+            |s| s.starts_with("--") || s.starts_with('#'),
+            r"(--(?=\s|$)|#)[^\n]*",
+            SyntaxKind::InlineComment,
+        ),
         Matcher::regex(
             "single_quote",
             r"'([^'\\]|\\.|'')*'",
@@ -122,6 +149,18 @@ pub fn raw_dialect() -> Dialect {
             SyntaxKind::DoubleQuote,
         ),
     ]);
+
+    // An unmatched dollar-quote opener is a lexical error, even though
+    // identifiers can contain dollar signs. A complete quote wins first.
+    mysql.insert_lexer_matchers(
+        vec![Matcher::legacy(
+            "dollar_quote_opener",
+            |s| s.starts_with('$'),
+            r"\$\w*\$",
+            SyntaxKind::Unlexable,
+        )],
+        "numeric_literal",
+    );
 
     // A national string is one token only when N touches the opening quote.
     mysql.insert_lexer_matchers(
@@ -136,14 +175,16 @@ pub fn raw_dialect() -> Dialect {
     // Hexadecimal and bit value literals before numeric_literal.
     mysql.insert_lexer_matchers(
         vec![
-            Matcher::regex(
+            Matcher::legacy(
                 "hexadecimal_literal",
-                r"([xX]'([\da-fA-F][\da-fA-F])+'|0x[\da-fA-F]+)",
+                |s| matches!(s.as_bytes().first(), Some(b'0' | b'x' | b'X')),
+                r"([xX]'([\da-fA-F][\da-fA-F])+'|0x[\da-fA-F]+(?![\w$]))",
                 SyntaxKind::NumericLiteral,
             ),
-            Matcher::regex(
+            Matcher::legacy(
                 "bit_value_literal",
-                r"([bB]'[01]+'|0b[01]+)",
+                |s| matches!(s.as_bytes().first(), Some(b'0' | b'b' | b'B')),
+                r"([bB]'[01]+'|0b[01]+(?![\w$]))",
                 SyntaxKind::NumericLiteral,
             ),
         ],
@@ -313,7 +354,7 @@ pub fn raw_dialect() -> Dialect {
         .into(),
     )]);
 
-    // NakedIdentifierSegment - allow a bare `_` as an identifier in MySQL.
+    // A dollar sign is valid anywhere in a MySQL identifier.
     mysql.add([(
         "NakedIdentifierSegment".into(),
         SegmentGenerator::new(|dialect| {
@@ -322,9 +363,12 @@ pub fn raw_dialect() -> Dialect {
             let pattern = reserved_keywords.iter().join("|");
             let anti_template = format!("^({pattern})$");
 
-            RegexParser::new("([A-Z0-9_]*[A-Z][A-Z0-9_]*)|_", SyntaxKind::NakedIdentifier)
-                .anti_template(&anti_template)
-                .to_matchable()
+            RegexParser::new(
+                "([A-Z0-9_$]*[A-Z$][A-Z0-9_$]*)|_",
+                SyntaxKind::NakedIdentifier,
+            )
+            .anti_template(&anti_template)
+            .to_matchable()
         })
         .into(),
     )]);
@@ -638,14 +682,6 @@ pub fn raw_dialect() -> Dialect {
         .into(),
     )]);
 
-    // TildeSegment for delimiter grammar.
-    mysql.add([(
-        "TildeSegment".into(),
-        StringParser::new("~", SyntaxKind::StatementTerminator)
-            .to_matchable()
-            .into(),
-    )]);
-
     // ============================================================
     // Grammar replacements
     // ============================================================
@@ -875,12 +911,42 @@ pub fn raw_dialect() -> Dialect {
         Ref::keyword("BINARY").to_matchable(),
     );
 
-    // DelimiterGrammar - semicolon or tilde.
+    // Client commands consume their arguments as raw text and end at the line
+    // boundary. Ordinary SQL can still end at EOF without a terminator.
+    let delimiters = || AnyNumberOf::new(vec![Ref::new("DelimiterGrammar").to_matchable()]);
+    mysql.replace_grammar(
+        "FileSegment",
+        Sequence::new(vec![
+            delimiters().to_matchable(),
+            AnyNumberOf::new(vec![
+                Sequence::new(vec![
+                    one_of(vec![
+                        Ref::new("DelimiterStatement").to_matchable(),
+                        Ref::new("SourceStatementSegment").to_matchable(),
+                    ])
+                    .to_matchable(),
+                    delimiters().to_matchable(),
+                ])
+                .to_matchable(),
+                Sequence::new(vec![
+                    Ref::new("StatementSegment").to_matchable(),
+                    delimiters().config(|this| this.min_times(1)).to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .to_matchable(),
+            Ref::new("StatementSegment").optional().to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
     mysql.replace_grammar(
         "DelimiterGrammar",
         one_of(vec![
             Ref::new("SemicolonSegment").to_matchable(),
-            Ref::new("TildeSegment").to_matchable(),
+            TypedParser::new(SyntaxKind::ClientDelimiter, SyntaxKind::StatementTerminator)
+                .to_matchable(),
+            StringParser::new(r"\G", SyntaxKind::StatementTerminator).to_matchable(),
         ])
         .to_matchable(),
     );
@@ -888,7 +954,7 @@ pub fn raw_dialect() -> Dialect {
     // ParameterNameSegment.
     mysql.replace_grammar(
         "ParameterNameSegment",
-        RegexParser::new(r"`?[A-Za-z0-9_]*`?", SyntaxKind::Parameter).to_matchable(),
+        RegexParser::new(r"`?[A-Za-z0-9_$]*`?", SyntaxKind::Parameter).to_matchable(),
     );
 
     // AndOperatorGrammar - AND and &&.
@@ -1949,15 +2015,33 @@ pub fn raw_dialect() -> Dialect {
         .into(),
     )]);
 
-    // DelimiterStatement.
-    mysql.add([(
-        "DelimiterStatement".into(),
-        NodeMatcher::new(SyntaxKind::DelimiterStatement, |_| {
-            Ref::keyword("DELIMITER").to_matchable()
-        })
-        .to_matchable()
-        .into(),
-    )]);
+    mysql.add([
+        (
+            "ClientCommandIgnoredSegment".into(),
+            TypedParser::new(
+                SyntaxKind::ClientCommandIgnored,
+                SyntaxKind::ClientCommandIgnored,
+            )
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DelimiterStatement".into(),
+            NodeMatcher::new(SyntaxKind::DelimiterStatement, |_| {
+                client_command("DELIMITER", r"\D", SyntaxKind::DelimiterArgument)
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "SourceStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::SourceStatement, |_| {
+                client_command("SOURCE", r"\.", SyntaxKind::SourceFileName)
+            })
+            .to_matchable()
+            .into(),
+        ),
+    ]);
 
     // DefinerSegment.
     mysql.add([(
@@ -4894,7 +4978,6 @@ pub fn raw_dialect() -> Dialect {
         "StatementSegment",
         ansi::statement_segment().copy(
             Some(vec![
-                Ref::new("DelimiterStatement").to_matchable(),
                 Ref::new("CompoundStatementSegment").to_matchable(),
                 Ref::new("CreateProcedureStatementSegment").to_matchable(),
                 Ref::new("DeclareStatement").to_matchable(),

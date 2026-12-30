@@ -2151,11 +2151,19 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
     databricks.replace_grammar(
         "FromExpressionElementSegment",
         Sequence::new(vec![
-            Ref::new("PreTableFunctionKeywordsGrammar")
-                .optional()
+            // STREAM is also a valid table name. Consume the prefix only
+            // when the following table expression matches.
+            one_of(vec![
+                Sequence::new(vec![
+                    Ref::new("PreTableFunctionKeywordsGrammar").to_matchable(),
+                    optionally_bracketed(vec![Ref::new("TableExpressionSegment").to_matchable()])
+                        .to_matchable(),
+                ])
                 .to_matchable(),
-            optionally_bracketed(vec![Ref::new("TableExpressionSegment").to_matchable()])
-                .to_matchable(),
+                optionally_bracketed(vec![Ref::new("TableExpressionSegment").to_matchable()])
+                    .to_matchable(),
+            ])
+            .to_matchable(),
             Ref::new("SamplingExpressionSegment")
                 .optional()
                 .to_matchable(),
@@ -2211,7 +2219,9 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
     databricks.replace_grammar(
         "FunctionNameIdentifierSegment",
         one_of(vec![
-            TypedParser::new(SyntaxKind::Word, SyntaxKind::FunctionNameIdentifier).to_matchable(),
+            RegexParser::new("[A-Z_][A-Z0-9_]*", SyntaxKind::FunctionNameIdentifier)
+                .anti_template("^IDENTIFIER$")
+                .to_matchable(),
             Ref::new("BackQuotedIdentifierSegment").to_matchable(),
         ])
         .to_matchable(),
@@ -3183,6 +3193,14 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         .to_matchable(),
     );
 
+    databricks.replace_grammar(
+        "ColumnReferenceSegment",
+        databricks
+            .grammar("ObjectReferenceSegment")
+            .match_grammar(&databricks)
+            .unwrap(),
+    );
+
     // The main table expression e.g. within a FROM clause.
     // Enhance to allow for additional clauses allowed in Spark and Delta Lake.
     databricks.replace_grammar(
@@ -3201,42 +3219,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             ),
     );
 
-    // Databricks allows PIVOT aggregates without aliases, so FOR must not be
-    // consumed as an implicit alias before the pivot's FOR clause.
-    databricks.replace_grammar(
-        "AliasExpressionSegment",
-        Sequence::new(vec![
-            MetaSegment::indent().to_matchable(),
-            Ref::new("AsAliasOperatorSegment").optional().to_matchable(),
-            one_of(vec![
-                Sequence::new(vec![
-                    Ref::new("SingleIdentifierGrammar")
-                        .optional()
-                        .to_matchable(),
-                    Bracketed::new(vec![Ref::new("SingleIdentifierListSegment").to_matchable()])
-                        .to_matchable(),
-                ])
-                .to_matchable(),
-                Ref::new("SingleIdentifierGrammar").to_matchable(),
-            ])
-            .config(|config| {
-                config.exclude = one_of(vec![
-                    Ref::keyword("LATERAL").to_matchable(),
-                    Ref::new("JoinTypeKeywords").to_matchable(),
-                    Ref::keyword("WINDOW").to_matchable(),
-                    Ref::keyword("PIVOT").to_matchable(),
-                    Ref::keyword("KEYS").to_matchable(),
-                    Ref::keyword("FROM").to_matchable(),
-                    Ref::keyword("FOR").to_matchable(),
-                ])
-                .to_matchable()
-                .into();
-            })
-            .to_matchable(),
-            MetaSegment::dedent().to_matchable(),
-        ])
-        .to_matchable(),
-    );
+    databricks.replace_grammar("AliasExpressionSegment", sparksql::alias_expression(true));
 
     databricks.add([
         (

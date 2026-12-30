@@ -87,3 +87,31 @@ file:
       - naked_identifier: customer
     - naked_identifier: name
 - statement_terminator: ;
+- statement:
+  - describe_statement:
+    - keyword: DESCRIBE
+    - table_reference:
+      - naked_identifier: history
+      - dot: .
+      - naked_identifier: tbl
+- statement_terminator: ;
+- statement:
+  - describe_statement:
+    - keyword: DESCRIBE
+    - table_reference:
+      - naked_identifier: detail
+      - dot: .
+      - naked_identifier: tbl
+- statement_terminator: ;
+- statement:
+  - describe_statement:
+    - keyword: DESCRIBE
+    - table_reference:
+      - naked_identifier: history
+- statement_terminator: ;
+- statement:
+  - describe_statement:
+    - keyword: DESCRIBE
+    - table_reference:
+      - naked_identifier: detail
+- statement_terminator: ;

@@ -1482,17 +1482,7 @@ pub fn raw_dialect() -> Dialect {
                         Ref::new("ColonSegment").to_matchable(),
                     ])
                     .to_matchable(),
-                    one_of(vec![
-                        Ref::new("NakedSemiStructuredElementSegment").to_matchable(),
-                        Bracketed::new(vec![
-                            Ref::new("QuotedSemiStructuredElementSegment").to_matchable(),
-                        ])
-                        .config(|config| {
-                            config.bracket_type = "square";
-                        })
-                        .to_matchable(),
-                    ])
-                    .to_matchable(),
+                    one_of(vec![json_path_field(), json_path_wildcard()]).to_matchable(),
                     Ref::new("ArrayAccessorSegment").optional().to_matchable(),
                     AnyNumberOf::new(vec![
                         Sequence::new(vec![
@@ -1501,19 +1491,10 @@ pub fn raw_dialect() -> Dialect {
                                 Ref::new("ColonSegment").to_matchable(),
                             ])
                             .to_matchable(),
-                            one_of(vec![
-                                Ref::new("NakedSemiStructuredElementSegment").to_matchable(),
-                                Bracketed::new(vec![
-                                    Ref::new("QuotedSemiStructuredElementSegment").to_matchable(),
-                                ])
-                                .config(|config| {
-                                    config.bracket_type = "square";
-                                })
-                                .to_matchable(),
-                            ])
-                            .to_matchable(),
+                            json_path_field(),
                         ])
                         .to_matchable(),
+                        json_path_wildcard(),
                         Ref::new("ArrayAccessorSegment").optional().to_matchable(),
                     ])
                     .to_matchable(),
@@ -3011,7 +2992,11 @@ pub fn raw_dialect() -> Dialect {
             config.exclude = Some(
                 Sequence::new(vec![
                     Ref::keyword("EXCEPT").to_matchable(),
-                    Bracketed::new(vec![Anything::new().to_matchable()]).to_matchable(),
+                    Bracketed::new(vec![
+                        Delimited::new(vec![Ref::new("ColumnReferenceSegment").to_matchable()])
+                            .to_matchable(),
+                    ])
+                    .to_matchable(),
                 ])
                 .to_matchable(),
             )
@@ -3673,14 +3658,6 @@ pub fn raw_dialect() -> Dialect {
                 ])
                 .to_matchable(),
             ])
-            .config(|config| {
-                config.exclude = one_of(vec![
-                    Ref::keyword("HISTORY").to_matchable(),
-                    Ref::keyword("DETAIL").to_matchable(),
-                ])
-                .to_matchable()
-                .into();
-            })
             .to_matchable()
             .into(),
         ),
@@ -3919,58 +3896,68 @@ pub fn raw_dialect() -> Dialect {
 
     sparksql_dialect.replace_grammar(
         "StatementSegment",
-        ansi::statement_segment().copy(
-            Some(vec![
-                Ref::new("FromInsertStatementSegment").to_matchable(),
-                Ref::new("AlterDatabaseStatementSegment").to_matchable(),
-                Ref::new("AlterTableStatementSegment").to_matchable(),
-                Ref::new("AlterViewStatementSegment").to_matchable(),
-                Ref::new("CreateSqlFunctionStatementSegment").to_matchable(),
-                Ref::new("CreateTableStatementSegment").to_matchable(),
-                Ref::new("MsckRepairTableStatementSegment").to_matchable(),
-                Ref::new("UseDatabaseStatementSegment").to_matchable(),
-                Ref::new("AddFileSegment").to_matchable(),
-                Ref::new("AddJarSegment").to_matchable(),
-                Ref::new("AnalyzeTableSegment").to_matchable(),
-                Ref::new("CacheTableSegment").to_matchable(),
-                Ref::new("ClearCacheSegment").to_matchable(),
-                Ref::new("ListFileSegment").to_matchable(),
-                Ref::new("ListJarSegment").to_matchable(),
-                Ref::new("RefreshStatementSegment").to_matchable(),
-                Ref::new("ResetStatementSegment").to_matchable(),
-                Ref::new("SetStatementSegment").to_matchable(),
-                Ref::new("ShowStatement").to_matchable(),
-                Ref::new("UncacheTableSegment").to_matchable(),
-                Ref::new("InsertOverwriteDirectorySegment").to_matchable(),
-                Ref::new("InsertOverwriteDirectoryHiveFmtSegment").to_matchable(),
-                Ref::new("LoadDataSegment").to_matchable(),
-                Ref::new("ClusterByClauseSegment").to_matchable(),
-                Ref::new("DistributeByClauseSegment").to_matchable(),
-                Ref::new("VacuumStatementSegment").to_matchable(),
-                Ref::new("DescribeHistoryStatementSegment").to_matchable(),
-                Ref::new("DescribeDetailStatementSegment").to_matchable(),
-                Ref::new("GenerateManifestFileStatementSegment").to_matchable(),
-                Ref::new("ConvertToDeltaStatementSegment").to_matchable(),
-                Ref::new("ExecuteImmediateStatementSegment").to_matchable(),
-                Ref::new("RestoreTableStatementSegment").to_matchable(),
-                Ref::new("ConstraintStatementSegment").to_matchable(),
-                Ref::new("CreateWidgetStatementSegment").to_matchable(),
-                Ref::new("RemoveWidgetStatementSegment").to_matchable(),
-                Ref::new("ReplaceTableStatementSegment").to_matchable(),
-                Ref::new("SetVariableStatementSegment").to_matchable(),
-            ]),
-            None,
-            None,
-            Some(vec![
-                Ref::new("TransactionStatementSegment").to_matchable(),
-                Ref::new("CreateSchemaStatementSegment").to_matchable(),
-                Ref::new("SetSchemaStatementSegment").to_matchable(),
-                Ref::new("CreateModelStatementSegment").to_matchable(),
-                Ref::new("DropModelStatementSegment").to_matchable(),
-            ]),
-            Vec::new(),
-            false,
-        ),
+        ansi::statement_segment()
+            .copy(
+                Some(vec![
+                    Ref::new("FromInsertStatementSegment").to_matchable(),
+                    Ref::new("AlterDatabaseStatementSegment").to_matchable(),
+                    Ref::new("AlterTableStatementSegment").to_matchable(),
+                    Ref::new("AlterViewStatementSegment").to_matchable(),
+                    Ref::new("CreateSqlFunctionStatementSegment").to_matchable(),
+                    Ref::new("CreateTableStatementSegment").to_matchable(),
+                    Ref::new("MsckRepairTableStatementSegment").to_matchable(),
+                    Ref::new("UseDatabaseStatementSegment").to_matchable(),
+                    Ref::new("AddFileSegment").to_matchable(),
+                    Ref::new("AddJarSegment").to_matchable(),
+                    Ref::new("AnalyzeTableSegment").to_matchable(),
+                    Ref::new("CacheTableSegment").to_matchable(),
+                    Ref::new("ClearCacheSegment").to_matchable(),
+                    Ref::new("ListFileSegment").to_matchable(),
+                    Ref::new("ListJarSegment").to_matchable(),
+                    Ref::new("RefreshStatementSegment").to_matchable(),
+                    Ref::new("ResetStatementSegment").to_matchable(),
+                    Ref::new("SetStatementSegment").to_matchable(),
+                    Ref::new("ShowStatement").to_matchable(),
+                    Ref::new("UncacheTableSegment").to_matchable(),
+                    Ref::new("InsertOverwriteDirectorySegment").to_matchable(),
+                    Ref::new("InsertOverwriteDirectoryHiveFmtSegment").to_matchable(),
+                    Ref::new("LoadDataSegment").to_matchable(),
+                    Ref::new("ClusterByClauseSegment").to_matchable(),
+                    Ref::new("DistributeByClauseSegment").to_matchable(),
+                    Ref::new("VacuumStatementSegment").to_matchable(),
+                    Ref::new("GenerateManifestFileStatementSegment").to_matchable(),
+                    Ref::new("ConvertToDeltaStatementSegment").to_matchable(),
+                    Ref::new("ExecuteImmediateStatementSegment").to_matchable(),
+                    Ref::new("RestoreTableStatementSegment").to_matchable(),
+                    Ref::new("ConstraintStatementSegment").to_matchable(),
+                    Ref::new("CreateWidgetStatementSegment").to_matchable(),
+                    Ref::new("RemoveWidgetStatementSegment").to_matchable(),
+                    Ref::new("ReplaceTableStatementSegment").to_matchable(),
+                    Ref::new("SetVariableStatementSegment").to_matchable(),
+                ]),
+                None,
+                None,
+                Some(vec![
+                    Ref::new("TransactionStatementSegment").to_matchable(),
+                    Ref::new("CreateSchemaStatementSegment").to_matchable(),
+                    Ref::new("SetSchemaStatementSegment").to_matchable(),
+                    Ref::new("CreateModelStatementSegment").to_matchable(),
+                    Ref::new("DropModelStatementSegment").to_matchable(),
+                ]),
+                Vec::new(),
+                false,
+            )
+            .copy(
+                Some(vec![
+                    Ref::new("DescribeHistoryStatementSegment").to_matchable(),
+                    Ref::new("DescribeDetailStatementSegment").to_matchable(),
+                ]),
+                None,
+                Some(Ref::new("DescribeStatementSegment").to_matchable()),
+                None,
+                Vec::new(),
+                false,
+            ),
     );
 
     sparksql_dialect.replace_grammar(
@@ -4025,38 +4012,7 @@ pub fn raw_dialect() -> Dialect {
         .to_matchable(),
     );
 
-    sparksql_dialect.replace_grammar(
-        "AliasExpressionSegment",
-        Sequence::new(vec![
-            MetaSegment::indent().to_matchable(),
-            Ref::new("AsAliasOperatorSegment").optional().to_matchable(),
-            one_of(vec![
-                Sequence::new(vec![
-                    Ref::new("SingleIdentifierGrammar")
-                        .optional()
-                        .to_matchable(),
-                    Bracketed::new(vec![Ref::new("SingleIdentifierListSegment").to_matchable()])
-                        .to_matchable(),
-                ])
-                .to_matchable(),
-                Ref::new("SingleIdentifierGrammar").to_matchable(),
-            ])
-            .config(|config| {
-                config.exclude = one_of(vec![
-                    Ref::keyword("LATERAL").to_matchable(),
-                    Ref::new("JoinTypeKeywords").to_matchable(),
-                    Ref::keyword("WINDOW").to_matchable(),
-                    Ref::keyword("PIVOT").to_matchable(),
-                    Ref::keyword("FROM").to_matchable(),
-                ])
-                .to_matchable()
-                .into();
-            })
-            .to_matchable(),
-            MetaSegment::dedent().to_matchable(),
-        ])
-        .to_matchable(),
-    );
+    sparksql_dialect.replace_grammar("AliasExpressionSegment", alias_expression(false));
 
     sparksql_dialect.replace_grammar(
         "ValuesClauseSegment",
@@ -5006,4 +4962,74 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         .unwrap_or_default();
 
     raw_dialect().config(|c| c.expand())
+}
+
+fn json_path_field() -> Matchable {
+    one_of(vec![
+        Ref::new("NakedSemiStructuredElementSegment").to_matchable(),
+        Bracketed::new(vec![
+            Ref::new("QuotedSemiStructuredElementSegment").to_matchable(),
+        ])
+        .config(|config| config.bracket_type = "square")
+        .to_matchable(),
+        Ref::new("BackQuotedIdentifierSegment").to_matchable(),
+    ])
+    .to_matchable()
+}
+
+fn json_path_wildcard() -> Matchable {
+    Bracketed::new(vec![Ref::new("StarSegment").to_matchable()])
+        .config(|config| config.bracket_type = "square")
+        .to_matchable()
+}
+
+/// Explicit AS disambiguates aliases such as WINDOW and PIVOT. Databricks
+/// also needs FOR to remain available for an unaliased PIVOT aggregate.
+pub(crate) fn alias_expression(databricks: bool) -> Matchable {
+    let alias = |explicit: bool| {
+        let mut excluded = vec![
+            Ref::keyword("LATERAL").to_matchable(),
+            Ref::new("JoinTypeKeywords").to_matchable(),
+            Ref::keyword("FROM").to_matchable(),
+        ];
+        if databricks {
+            excluded.push(Ref::keyword("FOR").to_matchable());
+        }
+        if !explicit {
+            excluded.extend([
+                Ref::keyword("WINDOW").to_matchable(),
+                Ref::keyword("PIVOT").to_matchable(),
+            ]);
+            if databricks {
+                excluded.push(Ref::keyword("KEYS").to_matchable());
+            }
+        }
+        one_of(vec![
+            Sequence::new(vec![
+                Ref::new("SingleIdentifierGrammar")
+                    .optional()
+                    .to_matchable(),
+                Bracketed::new(vec![Ref::new("SingleIdentifierListSegment").to_matchable()])
+                    .to_matchable(),
+            ])
+            .to_matchable(),
+            Ref::new("SingleIdentifierGrammar").to_matchable(),
+        ])
+        .config(|config| config.exclude = one_of(excluded).to_matchable().into())
+        .to_matchable()
+    };
+    Sequence::new(vec![
+        MetaSegment::indent().to_matchable(),
+        one_of(vec![
+            Sequence::new(vec![
+                Ref::new("AsAliasOperatorSegment").to_matchable(),
+                alias(true),
+            ])
+            .to_matchable(),
+            alias(false),
+        ])
+        .to_matchable(),
+        MetaSegment::dedent().to_matchable(),
+    ])
+    .to_matchable()
 }

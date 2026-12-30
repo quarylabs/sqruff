@@ -1,5 +1,6 @@
 file:
 - command_cell: -- COMMAND ----------
+- command_cell: -- COMMAND ----------
 - statement:
   - magic_cell_segment:
     - bare_magic_cell: '%python'

@@ -2,6 +2,7 @@ file:
 - statement:
   - magic_cell_segment:
     - magic_single_line: '-- MAGIC %md # Dummy Notebook'
+    - magic_line: -- MAGIC
     - magic_line: -- MAGIC Some prose describing the pipeline, on the lines after a magic
     - magic_line: -- MAGIC directive that already carried content of its own.
 - command_cell: -- COMMAND ----------

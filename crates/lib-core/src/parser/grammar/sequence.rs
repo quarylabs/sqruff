@@ -307,7 +307,7 @@ impl MatchableTrait for Sequence {
                         start: idx,
                         end: stop_idx,
                     },
-                    matched: Matched::SyntaxKind(SyntaxKind::Unparsable).into(),
+                    matched: Some(Matched::UnexpectedToken),
                     ..Default::default()
                 });
                 matched_idx = stop_idx;

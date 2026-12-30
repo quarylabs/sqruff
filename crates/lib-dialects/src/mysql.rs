@@ -3341,6 +3341,9 @@ pub fn raw_dialect() -> Dialect {
                             // Rename column
                             Sequence::new(vec![
                                 Ref::keyword("COLUMN").to_matchable(),
+                                Ref::new("AlterTableIfExistsGrammar")
+                                    .optional()
+                                    .to_matchable(),
                                 Ref::new("ColumnReferenceSegment").to_matchable(),
                                 Ref::keyword("TO").to_matchable(),
                                 Ref::new("ColumnReferenceSegment").to_matchable(),

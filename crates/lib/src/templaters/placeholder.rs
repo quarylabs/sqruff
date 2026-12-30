@@ -77,21 +77,42 @@ impl PlaceholderTemplater {
 
         let template_config = config.get("placeholder", "templater").as_map();
 
+        // fancy-regex looks up only the last group with a given name, so the
+        // three Databricks alternatives use distinct captures.
+        let databricks = template_config
+            .and_then(|cfg| cfg.get("param_style"))
+            .and_then(|value| value.as_string())
+            == Some("databricks");
+        let name_groups: &[&str] = if databricks {
+            &["param_name", "dashboard_name", "widget_name"]
+        } else {
+            &["param_name"]
+        };
+
         for cap in regex.captures_iter(in_str) {
             let cap = cap.unwrap();
             let span = cap.get(0).unwrap().range();
 
-            let param_name = if let Some(name) = cap.name("param_name") {
-                name.as_str().to_string()
-            } else {
-                let name = param_counter.to_string();
-                param_counter += 1;
-                name
-            };
+            let param_name =
+                if let Some(name) = name_groups.iter().find_map(|group| cap.name(group)) {
+                    name.as_str().to_string()
+                } else {
+                    let name = param_counter.to_string();
+                    param_counter += 1;
+                    name
+                };
 
             let last_literal_length = span.start - last_pos_raw;
             let mut replacement = template_config
-                .and_then(|config| config.get(&param_name))
+                .and_then(|config| {
+                    if databricks && let Some((key, tail)) = param_name.split_once('.') {
+                        // The INI loader expands dotted keys into nested maps.
+                        return tail
+                            .split('.')
+                            .try_fold(config.get(key)?, |value, name| value.as_map()?.get(name));
+                    }
+                    config.get(&param_name)
+                })
                 .map_or(Ok(param_name.clone()), |v| {
                     match (v.as_string(), v.as_int(), v.as_bool()) {
                         (Some(s), None, None) => Ok(s.to_string()),
@@ -233,6 +254,11 @@ A few common styles are supported:
  -- dollar
  WHERE bla = $my_name or WHERE bla = ${my_name}
 
+ -- databricks (notebook widgets and dashboard parameters)
+ WHERE bla = ${my_name} or WHERE bla = $my_name or
+     WHERE bla = ${dotted.name} or WHERE bla = {{ dashboard_param }} or
+     WHERE bla = ${}  -- empty widget, filled by position like question_mark
+
  -- dollar_surround (DbUp compatible variable)
  WHERE bla = $my_name$
 
@@ -335,7 +361,7 @@ param_style = colon",
     #[test]
     fn test_all_the_known_styles() {
         // in, param_style, expected_out, values
-        let cases: [PlaceholderCase<'_>; 24] = [
+        let cases: [PlaceholderCase<'_>; 27] = [
             (
                 "SELECT * FROM f, o, o WHERE a < 10\n\n",
                 "colon",
@@ -698,6 +724,24 @@ AND date > '2020-10-01'
                 "flyway_var",
                 "SELECT metadata$filename, $1 FROM @stg_data_export_env_name;",
                 vec![],
+            ),
+            (
+                "SELECT user_mail, city_id FROM users_data WHERE userid = ${user_id} AND city = {{ city }}",
+                "databricks",
+                "SELECT user_mail, city_id FROM users_data WHERE userid = 42 AND city = 'London'",
+                vec![("user_id", "42"), ("city", "'London'")],
+            ),
+            (
+                "SELECT ${test.nrows}, $npartitions, ${} FROM t;",
+                "databricks",
+                "SELECT 100, npartitions, 1 FROM t;",
+                vec![("test.nrows", "100")],
+            ),
+            (
+                r"SELECT $value, ${}, {{dataset.id}}, ${}, :$value, x$value, \$value, $3",
+                "databricks",
+                r"SELECT 42, 1, customer_id, 2, :$value, x$value, \$value, $3",
+                vec![("value", "42"), ("dataset.id", "customer_id")],
             ),
         ];
 

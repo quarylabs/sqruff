@@ -994,6 +994,32 @@ from cte2
 }
 
 #[test]
+fn clickhouse_cp03_preserves_function_case_across_fixes() {
+    let sql = "SELECT randCanonical(), randBinomial(24, 0.5);\n";
+    for policy in ["consistent", "upper", "lower"] {
+        let config = FluffConfig::from_source(
+            &format!(
+                "[sqruff]\ndialect = clickhouse\nrules = CP03\n\
+                 [sqruff:rules:capitalisation.functions]\nextended_capitalisation_policy = {policy}\n"
+            ),
+            None,
+        );
+        let mut linter = Linter::new(config, None, None, true).unwrap();
+        let mut fixed = sql.to_string();
+        for _ in 0..2 {
+            let result = linter.lint_string_wrapped(&fixed, true).unwrap();
+            assert!(
+                result.violations().is_empty(),
+                "{policy}: {:?}",
+                result.violations()
+            );
+            fixed = result.fix_string();
+            assert_eq!(fixed, sql, "{policy}");
+        }
+    }
+}
+
+#[test]
 fn test_clickhouse_parametric_type_spacing_fix() {
     let config = FluffConfig::new(
         HashMap::from([(

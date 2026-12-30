@@ -2363,9 +2363,10 @@ References cannot reference objects not present in 'FROM' clause.
 
 **Fixable:** No
 
-For Trino, single-source SELECTs are exempt by default because dotted
-references may access ROW fields. SELECTs with multiple sources are still
-checked. Set `force_enable = True` to check single-source SELECTs strictly too.
+For Athena, Databricks, DuckDB, Hive, Impala, Redshift and Trino, dotted
+references can access ROW or struct fields. RF01 exempts single-source SELECTs
+by default. In multi-source SELECTs, the qualifier must resolve to a visible
+table or alias. Set `force_enable = True` for strict checking of field access.
 
 **Anti-pattern**
 

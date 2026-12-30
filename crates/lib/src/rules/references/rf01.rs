@@ -33,16 +33,15 @@ pub struct RuleRF01 {
 }
 
 impl RuleRF01 {
-    fn dialect_supports_dot_access(dialect: DialectKind) -> bool {
+    fn supports_struct_access(dialect: DialectKind) -> bool {
         matches!(
             dialect,
             DialectKind::Athena
-                | DialectKind::Bigquery
                 | DialectKind::Databricks
                 | DialectKind::Duckdb
                 | DialectKind::Hive
+                | DialectKind::Impala
                 | DialectKind::Redshift
-                | DialectKind::Sparksql
                 | DialectKind::Trino
         )
     }
@@ -147,26 +146,28 @@ impl RuleRF01 {
             .collect();
         let dialect = RefCell::borrow(&query.inner).dialect.name;
 
-        // The Trino exemption belongs to the reference's own SELECT, not an
-        // ancestor visited while resolving a correlated reference.
-        let single_trino_source = dialect == DialectKind::Trino
-            && payloads.get(&query.id()).is_some_and(|payload| {
-                payload.aliases.len() == 1 && payload.standalone_aliases.is_empty()
-            });
-        if Self::dialect_supports_dot_access(dialect)
-            && !(dialect == DialectKind::Trino && is_parent_lookup)
+        if !self.force_enable && matches!(dialect, DialectKind::Bigquery | DialectKind::Sparksql) {
+            return None;
+        }
+
+        let allow_struct_access = !self.force_enable && Self::supports_struct_access(dialect);
+        // The single-source exemption belongs to this SELECT, never an
+        // ancestor visited while resolving a correlated reference. One
+        // aliased table contributes both its name and alias to targets.
+        if allow_struct_access
+            && !is_parent_lookup
             && (distinct_targets.len() == 1
-                || single_trino_source
-                || matches!(dialect, DialectKind::Bigquery | DialectKind::Sparksql))
-            && !self.force_enable
+                || payloads.get(&query.id()).is_some_and(|payload| {
+                    payload.aliases.len() == 1 && payload.standalone_aliases.is_empty()
+                }))
         {
             return None;
         }
 
         targets.extend(implicit_targets.iter().cloned());
 
-        if dialect == DialectKind::Trino && !self.force_enable {
-            // ROW access starts with a visible table/alias, then a column and
+        if allow_struct_access {
+            // Struct access starts with a visible table/alias, then a column and
             // its fields. Match only the prefix, never an alias in a field suffix.
             let reference = r.iter_raw_references();
             for end in 1..reference.len().saturating_sub(1) {
@@ -378,9 +379,10 @@ impl Rule for RuleRF01 {
 
     fn long_description(&self) -> &'static str {
         r#"
-For Trino, single-source SELECTs are exempt by default because dotted
-references may access ROW fields. SELECTs with multiple sources are still
-checked. Set `force_enable = True` to check single-source SELECTs strictly too.
+For Athena, Databricks, DuckDB, Hive, Impala, Redshift and Trino, dotted
+references can access ROW or struct fields. RF01 exempts single-source SELECTs
+by default. In multi-source SELECTs, the qualifier must resolve to a visible
+table or alias. Set `force_enable = True` for strict checking of field access.
 
 **Anti-pattern**
 

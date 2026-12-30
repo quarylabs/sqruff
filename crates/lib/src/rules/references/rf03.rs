@@ -8,6 +8,7 @@ use sqruff_lib_core::dialects::init::DialectKind;
 use sqruff_lib_core::dialects::syntax::{SyntaxKind, SyntaxSet};
 use sqruff_lib_core::helpers::capitalize;
 use sqruff_lib_core::lint_fix::LintFix;
+use sqruff_lib_core::parser::parsers::CaseFold;
 use sqruff_lib_core::parser::segments::from::FromClauseSegment;
 use sqruff_lib_core::parser::segments::object_reference::{
     ObjectReferenceLevel, ObjectReferenceSegment,
@@ -35,7 +36,7 @@ impl RuleRF03 {
         single_table_references: &str,
         is_struct_dialect: bool,
         query: Query<'_>,
-        _visited: &mut HashSet<ErasedSegment>,
+        identifier_case: IdentifierCase,
     ) -> Vec<LintResult> {
         #[allow(unused_assignments)]
         let mut select_info = None;
@@ -71,6 +72,7 @@ impl RuleRF03 {
                         &select_info.reference_buffer,
                         &select_info.table_aliases,
                         &outer_aliases,
+                        identifier_case,
                     );
                 if references_outer {
                     possible_ref_tables.extend(outer_aliases);
@@ -114,7 +116,7 @@ impl RuleRF03 {
                 single_table_references,
                 is_struct_dialect,
                 child,
-                _visited,
+                identifier_case,
             ));
         }
 
@@ -311,54 +313,65 @@ fn is_expression_subquery(query: &Query<'_>) -> bool {
     !is_from_source
 }
 
-/// A comparison key for one part of a reference or table name. Unquoted
-/// identifiers are matched case-insensitively; quoted ones keep their case.
-fn part_key(segments: &[ErasedSegment]) -> String {
-    let joined: String = segments
-        .iter()
-        .map(|seg| seg.raw_normalized().to_string())
-        .collect();
-    let quoted = segments
-        .iter()
-        .any(|seg| seg.is_type(SyntaxKind::QuotedIdentifier));
-    if quoted {
-        joined
-    } else {
-        joined.to_lowercase()
-    }
+#[derive(Clone, Copy)]
+struct IdentifierCase {
+    unquoted: Option<CaseFold>,
+    quoted: Option<CaseFold>,
 }
 
-/// The parts of a reference, normalized for comparison.
-fn normalized_parts(reference: &ObjectReferenceSegment) -> Vec<String> {
-    reference
-        .iter_raw_references()
-        .iter()
-        .map(|part| part_key(&part.segments))
-        .collect()
-}
-
-/// The names which qualify references to a table.
-///
-/// Aliased tables are only known by their alias. Other tables may also be known
-/// by their schema qualified name, e.g. `public.orders`.
-fn table_names(alias: &AliasInfo) -> Vec<String> {
-    if !alias.aliased
-        && let Some(object_reference) = &alias.object_reference
-    {
-        let parts = normalized_parts(&object_reference.reference());
-        if !parts.is_empty() {
-            return parts;
+impl IdentifierCase {
+    /// Fold unquoted identifiers as the dialect does when resolving names.
+    /// For example, Snowflake resolves o to "O" while PostgreSQL resolves it to "o".
+    fn part_key(self, segments: &[ErasedSegment]) -> String {
+        let mut key = String::new();
+        for segment in segments {
+            let raw = segment.raw_normalized();
+            let fold = if segment.is_type(SyntaxKind::QuotedIdentifier) {
+                self.quoted
+            } else {
+                self.unquoted
+            };
+            if let Some(fold) = fold {
+                key.push_str(&fold.apply(&raw));
+            } else {
+                key.push_str(&raw);
+            }
         }
-        // Table variables (e.g. T-SQL `@orders`) aren't identifiers, but
-        // references can still name them, e.g. `[@orders].id`.
-        return vec![part_key(std::slice::from_ref(object_reference))];
+        key
     }
-    // Aliases without a segment have no name (e.g. an unaliased subquery).
-    alias
-        .segment
-        .as_ref()
-        .map(|segment| vec![part_key(std::slice::from_ref(segment))])
-        .unwrap_or_default()
+
+    /// The parts of a reference, normalized for comparison.
+    fn normalized_parts(self, reference: &ObjectReferenceSegment) -> Vec<String> {
+        reference
+            .iter_raw_references()
+            .iter()
+            .map(|part| self.part_key(&part.segments))
+            .collect()
+    }
+
+    /// The names which qualify references to a table.
+    ///
+    /// Aliased tables are only known by their alias. Other tables may also be known
+    /// by their schema qualified name, e.g. `public.orders`.
+    fn table_names(self, alias: &AliasInfo) -> Vec<String> {
+        if !alias.aliased
+            && let Some(object_reference) = &alias.object_reference
+        {
+            let parts = self.normalized_parts(&object_reference.reference());
+            if !parts.is_empty() {
+                return parts;
+            }
+            // Table variables (e.g. T-SQL `@orders`) aren't identifiers, but
+            // references can still name them, e.g. `[@orders].id`.
+            return vec![self.part_key(std::slice::from_ref(object_reference))];
+        }
+        // Aliases without a segment have no name (e.g. an unaliased subquery).
+        alias
+            .segment
+            .as_ref()
+            .map(|segment| vec![self.part_key(std::slice::from_ref(segment))])
+            .unwrap_or_default()
+    }
 }
 
 fn is_suffix(short: &[String], long: &[String]) -> bool {
@@ -376,12 +389,14 @@ fn references_outer_table(
     references: &[ObjectReferenceSegment],
     inner_aliases: &[AliasInfo],
     outer_aliases: &[AliasInfo],
+    identifier_case: IdentifierCase,
 ) -> bool {
-    let inner_names: Vec<Vec<String>> = inner_aliases.iter().map(table_names).collect();
-    let outer_names: Vec<Vec<String>> = outer_aliases.iter().map(table_names).collect();
+    let names = |alias: &AliasInfo| identifier_case.table_names(alias);
+    let inner_names: Vec<Vec<String>> = inner_aliases.iter().map(names).collect();
+    let outer_names: Vec<Vec<String>> = outer_aliases.iter().map(names).collect();
 
     for reference in references {
-        let parts = normalized_parts(reference);
+        let parts = identifier_case.normalized_parts(reference);
         // The leading parts of a column reference name the table, but it isn't
         // clear how many (e.g. `schema.table.column` or
         // `table.column.struct_field`), so try all of them, longest first.
@@ -728,7 +743,16 @@ FROM foo
             });
 
         let query: Query<'_> = Query::from_segment(&context.segment, context.dialect, None);
-        let mut visited: HashSet<ErasedSegment> = HashSet::new();
+        let unquoted = context
+            .dialect
+            .grammar("NakedIdentifierSegment")
+            .as_regex()
+            .and_then(|parser| parser.casefold);
+        // T-SQL also folds bracketed and double-quoted identifiers, e.g. [@orders].
+        let identifier_case = IdentifierCase {
+            unquoted,
+            quoted: (context.dialect.name == DialectKind::Tsql).then_some(CaseFold::Upper),
+        };
         let is_struct_dialect = self.dialect_skip().contains(&context.dialect.name);
 
         Self::visit_queries(
@@ -737,7 +761,7 @@ FROM foo
             single_table_references,
             is_struct_dialect,
             query,
-            &mut visited,
+            identifier_case,
         )
     }
 

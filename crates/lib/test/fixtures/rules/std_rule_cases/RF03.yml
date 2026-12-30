@@ -933,6 +933,72 @@ test_pass_postgres_lateral_correlated_unqualified_8626:
       references.consistent:
         single_table_references: unqualified
 
+test_pass_snowflake_lateral_quoted_outer_alias:
+  # Snowflake folds the unquoted reference o to "O".
+  pass_str: |
+    select s.id
+    from orders as "O"
+    cross join lateral (
+        select l.id from lines as l where l.id = o.id
+    ) as s
+  configs:
+    core:
+      dialect: snowflake
+    rules:
+      references.consistent:
+        single_table_references: unqualified
+
+test_pass_snowflake_lateral_distinct_quoted_alias:
+  # The inner o folds to "O", so it cannot shadow the outer "o".
+  pass_str: |
+    select s.id
+    from orders as "o"
+    cross join lateral (
+        select o.id from lines as o where o.id = "o".id
+    ) as s
+  configs:
+    core:
+      dialect: snowflake
+    rules:
+      references.consistent:
+        single_table_references: unqualified
+
+test_fail_snowflake_lateral_unquoted_inner_alias:
+  # The unquoted o.id refers to the inner table, not the outer "o".
+  fail_str: |
+    select s.id
+    from orders as "o"
+    cross join lateral (
+        select o.id from lines as o
+    ) as s
+  fix_str: |
+    select s.id
+    from orders as "o"
+    cross join lateral (
+        select id from lines as o
+    ) as s
+  configs:
+    core:
+      dialect: snowflake
+    rules:
+      references.consistent:
+        single_table_references: unqualified
+
+test_pass_postgres_lateral_quoted_outer_alias:
+  # PostgreSQL folds the unquoted alias O to "o".
+  pass_str: |
+    select s.id
+    from orders as O
+    cross join lateral (
+        select l.id from lines as l where l.id = "o".id
+    ) as s
+  configs:
+    core:
+      dialect: postgres
+    rules:
+      references.consistent:
+        single_table_references: unqualified
+
 test_fail_no_fix_tsql_cross_apply_correlated_qualified_8626:
   # The unqualified `order_id` could refer to either `l` or `o`, so
   # qualifying it is unsafe.

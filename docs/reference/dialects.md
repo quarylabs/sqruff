@@ -5762,7 +5762,7 @@ Snowflake SQL dialect for cloud data platform.
 ```
 
 <details>
-<summary>Segment types (417)</summary>
+<summary>Segment types (419)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -5784,6 +5784,7 @@ Snowflake SQL dialect for cloud data platform.
 <li><code>alter_external_volume_statement</code></li>
 <li><code>alter_file_format_segment</code></li>
 <li><code>alter_function_statement</code></li>
+<li><code>alter_git_repository_statement</code></li>
 <li><code>alter_materialized_view_statement</code></li>
 <li><code>alter_password_policy_statement</code></li>
 <li><code>alter_pipe_segment</code></li>
@@ -5882,6 +5883,7 @@ Snowflake SQL dialect for cloud data platform.
 <li><code>create_external_volume_statement</code></li>
 <li><code>create_file_format_segment</code></li>
 <li><code>create_function_statement</code></li>
+<li><code>create_git_repository_statement</code></li>
 <li><code>create_mcp_server_statement</code></li>
 <li><code>create_model_statement</code></li>
 <li><code>create_password_policy_statement</code></li>

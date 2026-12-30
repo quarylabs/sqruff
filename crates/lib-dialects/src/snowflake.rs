@@ -298,6 +298,14 @@ fn database_object_assignment(keyword: &'static str) -> Matchable {
     database_assignment(keyword, Ref::new("ObjectReferenceSegment").to_matchable())
 }
 
+fn git_repository_options() -> Vec<Matchable> {
+    vec![
+        database_object_assignment("API_INTEGRATION"),
+        database_object_assignment("GIT_CREDENTIALS"),
+        Ref::new("CommentEqualsClauseSegment").to_matchable(),
+    ]
+}
+
 fn storage_serialization_policy_assignment() -> Matchable {
     database_assignment(
         "STORAGE_SERIALIZATION_POLICY",
@@ -3253,6 +3261,8 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                 Ref::new("AlterStorageIntegrationSegment").to_matchable(),
                 Ref::new("ExecuteImmediateClauseSegment").to_matchable(),
                 Ref::new("ExecuteTaskClauseSegment").to_matchable(),
+                Ref::new("CreateGitRepositoryStatementSegment").to_matchable(),
+                Ref::new("AlterGitRepositoryStatementSegment").to_matchable(),
                 Ref::new("CreateSecretStatementSegment").to_matchable(),
                 Ref::new("AlterSecretStatementSegment").to_matchable(),
                 Ref::new("CreateSequenceStatementSegment").to_matchable(),
@@ -13708,6 +13718,16 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                     Ref::keyword("ROLES").to_matchable(),
                     Ref::keyword("GRANTS").to_matchable(),
                     Ref::keyword("USERS").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("GIT").to_matchable(),
+                        one_of(vec![
+                            Ref::keyword("BRANCHES").to_matchable(),
+                            Ref::keyword("TAGS").to_matchable(),
+                            Ref::keyword("REPOSITORIES").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
                     Ref::keyword("WAREHOUSES").to_matchable(),
                     Ref::keyword("DATABASES").to_matchable(),
                     Sequence::new(vec![
@@ -13844,6 +13864,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                             Ref::keyword("USER").to_matchable(),
                             Ref::keyword("WAREHOUSE").to_matchable(),
                             Ref::keyword("VIEW").to_matchable(),
+                            Ref::new("GitRepositoryGrammar").to_matchable(),
                             Ref::keyword("WORKSPACE").to_matchable(),
                             Sequence::new(vec![
                                 Ref::keyword("DBT").to_matchable(),
@@ -14486,6 +14507,88 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             .into(),
         ),
         (
+            "GitRepositoryGrammar".into(),
+            Sequence::new(vec![
+                Ref::keyword("GIT").to_matchable(),
+                Ref::keyword("REPOSITORY").to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "CreateGitRepositoryStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::CreateGitRepositoryStatement, |_| {
+                let mut options = git_repository_options();
+                options.push(database_quoted_assignment("ORIGIN"));
+                options.push(Ref::new("TagBracketedEqualsSegment").to_matchable());
+                Sequence::new(vec![
+                    Ref::keyword("CREATE").to_matchable(),
+                    Ref::new("OrReplaceGrammar").optional().to_matchable(),
+                    Ref::new("GitRepositoryGrammar").to_matchable(),
+                    Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    any_set_of(options)
+                        .config(|this| this.min_times(1))
+                        .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "AlterGitRepositoryStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::AlterGitRepositoryStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("ALTER").to_matchable(),
+                    Ref::new("GitRepositoryGrammar").to_matchable(),
+                    Ref::new("IfExistsGrammar").optional().to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    one_of(vec![
+                        Ref::keyword("FETCH").to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("SET").to_matchable(),
+                            one_of(vec![
+                                Ref::new("TagEqualsSegment").to_matchable(),
+                                any_set_of(git_repository_options())
+                                    .config(|this| this.min_times(1))
+                                    .to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("UNSET").to_matchable(),
+                            one_of(vec![
+                                Sequence::new(vec![
+                                    Ref::keyword("TAG").to_matchable(),
+                                    Delimited::new(vec![
+                                        Ref::new("TagReferenceSegment").to_matchable(),
+                                    ])
+                                    .to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Delimited::new(vec![
+                                    one_of(vec![
+                                        Ref::keyword("GIT_CREDENTIALS").to_matchable(),
+                                        Ref::keyword("COMMENT").to_matchable(),
+                                    ])
+                                    .to_matchable(),
+                                ])
+                                .to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
             "CreateSecretStatementSegment".into(),
             NodeMatcher::new(SyntaxKind::CreateSecretStatement, |_| {
                 Sequence::new(vec![
@@ -14720,6 +14823,11 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                     ])
                     .to_matchable(),
                     one_of(vec![
+                        Sequence::new(vec![
+                            Ref::new("GitRepositoryGrammar").to_matchable(),
+                            Ref::new("ObjectReferenceSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
                         Sequence::new(vec![
                             Ref::keyword("RESULT").to_matchable(),
                             one_of(vec![
@@ -15463,6 +15571,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                         Sequence::new(vec![
                             one_of(vec![
                                 Ref::keyword("ALERT").to_matchable(),
+                                Ref::new("GitRepositoryGrammar").to_matchable(),
                                 Ref::keyword("CONNECTION").to_matchable(),
                                 Sequence::new(vec![
                                     Ref::keyword("CORTEX").to_matchable(),
@@ -17112,6 +17221,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
 
 fn snowflake_access_schema_object() -> Matchable {
     one_of(vec![
+        Ref::new("GitRepositoryGrammar").to_matchable(),
         Ref::keyword("TABLE").to_matchable(),
         Ref::keyword("VIEW").to_matchable(),
         Ref::keyword("STAGE").to_matchable(),
@@ -17204,6 +17314,11 @@ fn snowflake_access_schema_object() -> Matchable {
 
 fn snowflake_access_schema_plural_object() -> Matchable {
     one_of(vec![
+        Sequence::new(vec![
+            Ref::keyword("GIT").to_matchable(),
+            Ref::keyword("REPOSITORIES").to_matchable(),
+        ])
+        .to_matchable(),
         Ref::keyword("TABLES").to_matchable(),
         Ref::keyword("VIEWS").to_matchable(),
         Ref::keyword("STAGES").to_matchable(),

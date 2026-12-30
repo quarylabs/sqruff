@@ -1005,6 +1005,33 @@ pub fn raw_dialect() -> Dialect {
         // Base Expression element is the right thing to reference for everything
         // which functions as an expression, but could include literals.
         (
+            "FunctionNameExclusionGrammar".into(),
+            one_of(vec![
+                Ref::new("DatePartFunctionNameSegment").to_matchable(),
+                Ref::new("ColumnsExpressionFunctionNameSegment").to_matchable(),
+                Ref::new("ValuesClauseSegment").to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        // Dialects such as MySQL allow only specific typed literals, e.g. DATE '...'.
+        (
+            "TypedLiteralGrammar".into(),
+            Sequence::new(vec![
+                Ref::new("DatatypeSegment").to_matchable(),
+                one_of(vec![
+                    Ref::new("QuotedLiteralSegment").to_matchable(),
+                    Ref::new("NumericLiteralSegment").to_matchable(),
+                    Ref::new("BooleanLiteralGrammar").to_matchable(),
+                    Ref::new("NullLiteralSegment").to_matchable(),
+                    Ref::new("DateTimeLiteralGrammar").to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
             "BaseExpressionElementGrammar".into(),
             one_of(vec![
                 Ref::new("LiteralGrammar").to_matchable(),
@@ -1565,11 +1592,7 @@ pub fn raw_dialect() -> Dialect {
                     Sequence::new(vec![
                         Sequence::new(vec![
                             Ref::new("FunctionNameSegment")
-                                .exclude(one_of(vec![
-                                    Ref::new("DatePartFunctionNameSegment").to_matchable(),
-                                    Ref::new("ColumnsExpressionFunctionNameSegment").to_matchable(),
-                                    Ref::new("ValuesClauseSegment").to_matchable(),
-                                ]))
+                                .exclude(Ref::new("FunctionNameExclusionGrammar"))
                                 .to_matchable(),
                             Ref::new("FunctionContentsSegment").to_matchable(),
                         ])
@@ -5202,18 +5225,7 @@ pub fn raw_dialect() -> Dialect {
                         .to_matchable(),
                     ])
                     .to_matchable(),
-                    Sequence::new(vec![
-                        Ref::new("DatatypeSegment").to_matchable(),
-                        one_of(vec![
-                            Ref::new("QuotedLiteralSegment").to_matchable(),
-                            Ref::new("NumericLiteralSegment").to_matchable(),
-                            Ref::new("BooleanLiteralGrammar").to_matchable(),
-                            Ref::new("NullLiteralSegment").to_matchable(),
-                            Ref::new("DateTimeLiteralGrammar").to_matchable(),
-                        ])
-                        .to_matchable(),
-                    ])
-                    .to_matchable(),
+                    Ref::new("TypedLiteralGrammar").to_matchable(),
                     Ref::new("LocalAliasSegment").to_matchable(),
                     Ref::new("ListComprehensionGrammar").to_matchable(),
                 ])

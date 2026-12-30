@@ -15,6 +15,7 @@ use sqruff_lib_core::parser::grammar::delimited::Delimited;
 use sqruff_lib_core::parser::grammar::sequence::{Bracketed, Sequence};
 use sqruff_lib_core::parser::matchable::{Matchable, MatchableTrait};
 use sqruff_lib_core::parser::node_matcher::NodeMatcher;
+use sqruff_lib_core::parser::parsers::StringParser;
 use sqruff_lib_core::parser::segments::meta::MetaSegment;
 use sqruff_lib_core::parser::types::ParseMode;
 use sqruff_lib_core::value::Value;
@@ -440,6 +441,66 @@ fn union_table_option() -> Matchable {
 pub fn raw_dialect() -> Dialect {
     let mut mariadb = mysql::raw_dialect();
     mariadb.name = DialectKind::Mariadb;
+
+    mariadb.sets_mut("character_set_names").remove("GB18030");
+
+    // Aggregate LIMIT accepts numbers, parameters and routine variables,
+    // whereas a query LIMIT also permits expressions and ALL.
+    mariadb.add([(
+        "AggregateLimitValueGrammar".into(),
+        one_of(vec![
+            Ref::new("NumericLiteralSegment").to_matchable(),
+            Ref::new("ParameterSegment").to_matchable(),
+            Ref::new("LocalVariableNameSegment")
+                .exclude(Ref::keyword("ALL"))
+                .to_matchable(),
+        ])
+        .to_matchable()
+        .into(),
+    )]);
+    mariadb.replace_grammar(
+        "AggregateLimitClauseGrammar",
+        NodeMatcher::new(SyntaxKind::LimitClause, |_| {
+            Sequence::new(vec![
+                Ref::keyword("LIMIT").to_matchable(),
+                Ref::new("AggregateLimitValueGrammar").to_matchable(),
+                Sequence::new(vec![
+                    one_of(vec![
+                        Ref::new("CommaSegment").to_matchable(),
+                        Ref::keyword("OFFSET").to_matchable(),
+                    ])
+                    .to_matchable(),
+                    Ref::new("AggregateLimitValueGrammar").to_matchable(),
+                ])
+                .config(|this| this.optional())
+                .to_matchable(),
+            ])
+            .to_matchable()
+        })
+        .to_matchable(),
+    );
+    let json_arrayagg = mysql::aggregate_function(
+        &mut mariadb,
+        "JsonArrayaggFunctionNameSegment",
+        |_| StringParser::new("JSON_ARRAYAGG", SyntaxKind::FunctionNameIdentifier).to_matchable(),
+        |_| mysql::aggregate_contents(false),
+    );
+    let functions = mariadb
+        .grammar("FunctionSegment")
+        .as_node_matcher_ref()
+        .unwrap()
+        .match_grammar(&mariadb);
+    mariadb.replace_grammar(
+        "FunctionSegment",
+        functions.copy(
+            Some(vec![json_arrayagg]),
+            Some(0),
+            None,
+            None,
+            vec![],
+            false,
+        ),
+    );
 
     // MariaDB has its own reserved/unreserved keyword sets.
     for kw in MARIADB_UNRESERVED_KEYWORDS.lines() {
@@ -1474,7 +1535,7 @@ pub fn raw_dialect() -> Dialect {
                 Sequence::new(vec![
                     Ref::keyword("QUERY").to_matchable(),
                     Ref::keyword("ID").to_matchable(),
-                    Ref::new("KillIdGrammar").to_matchable(),
+                    Ref::new("ExpressionSegment").to_matchable(),
                 ])
                 .to_matchable(),
                 Sequence::new(vec![
@@ -1490,7 +1551,7 @@ pub fn raw_dialect() -> Dialect {
                             Ref::new("RoleReferenceSegment").to_matchable(),
                         ])
                         .to_matchable(),
-                        Ref::new("KillIdGrammar").to_matchable(),
+                        Ref::new("ExpressionSegment").to_matchable(),
                     ])
                     .to_matchable(),
                 ])

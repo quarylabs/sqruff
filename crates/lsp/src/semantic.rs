@@ -156,7 +156,9 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | SystemFunctionName => Highlight::Function,
 
         // Type names.
-        CharacterSet | DataTypeIdentifier | PrimitiveType => Highlight::Type,
+        CharacterSet | CharacterSetIntroducer | DataTypeIdentifier | PrimitiveType => {
+            Highlight::Type
+        }
 
         // Parameters.
         Parameter | PipelineParameter => Highlight::Parameter,
@@ -316,6 +318,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | StructType
         | StructLiteral
         | TypedStructLiteral
+        | IntroducedLiteral
         | IntervalExpression
         | ArrayType
         | ArrayTypeSuffix
@@ -1707,6 +1710,10 @@ mod tests {
     #[test]
     fn highlights_character_set_names_as_types() {
         assert_eq!(classify(SyntaxKind::CharacterSet), Some(Highlight::Type));
+        assert_eq!(
+            classify(SyntaxKind::CharacterSetIntroducer),
+            Some(Highlight::Type)
+        );
     }
 
     #[test]

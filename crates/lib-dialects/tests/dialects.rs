@@ -615,6 +615,42 @@ fn teradata_rejects_duplicate_data_type_attributes() {
 }
 
 #[test]
+fn mysql_family_rejects_invalid_typed_literals_and_aggregate_clauses() {
+    let mysql = [
+        "SELECT HARD 5",
+        "SELECT foo 5 FROM t",
+        "SELECT INT 5",
+        "SELECT GROUP_CONCAT(v SEPARATOR '|' ORDER BY v) FROM t",
+        "SELECT GROUP_CONCAT(v SEPARATOR 5) FROM t",
+        "SELECT GROUP_CONCAT(v SEPARATOR 'a' 'b') FROM t",
+        "SELECT GROUP_CONCAT(v SEPARATOR CONCAT('|')) FROM t",
+        "SELECT GROUP_CONCAT(v LIMIT 2) FROM t",
+    ];
+    let mariadb = [
+        "SELECT GROUP_CONCAT(v LIMIT 1 SEPARATOR '|') FROM t",
+        "SELECT JSON_ARRAYAGG(v SEPARATOR ',') FROM t",
+        "SELECT GROUP_CONCAT(v LIMIT ALL) FROM t",
+        "SELECT GROUP_CONCAT(v LIMIT 1 + 1) FROM t",
+        "SELECT GROUP_CONCAT(v LIMIT @x) FROM t",
+    ];
+    for (kind, cases) in [
+        (DialectKind::Mysql, mysql.as_slice()),
+        (DialectKind::Mariadb, mariadb.as_slice()),
+    ] {
+        let dialect = kind_to_dialect(&kind, None).unwrap();
+        let tables = Tables::default();
+        let lexer = Lexer::from(&dialect);
+        let parser = Parser::from(&dialect);
+        for &sql in cases {
+            let (tokens, errors) = lexer.lex(&tables, sql);
+            assert!(errors.is_empty(), "{sql}");
+            let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+            assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+        }
+    }
+}
+
+#[test]
 fn mysql_kill_rejects_mariadb_only_forms() {
     let dialect = kind_to_dialect(&DialectKind::Mysql, None).unwrap();
     let tables = Tables::default();

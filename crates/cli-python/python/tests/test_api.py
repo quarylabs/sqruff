@@ -7,10 +7,12 @@ Requires the package to be built first:
 import io
 import json
 import pathlib
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import textwrap
+from contextlib import closing
 
 import pytest
 import sqruff
@@ -543,6 +545,50 @@ select_clause_trailing_comma = require_multiline_forbid_single_line
 
 
 # ── convenience functions ─────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("dialect", ["ansi", "sqlite"])
+@pytest.mark.parametrize(
+    "sql,expected",
+    [
+        ("SELECT\n17\n-- comment\n;SELECT 29;", [[(17,)], [(29,)]]),
+        (
+            "CREATE TABLE t (v INTEGER);\n"
+            "INSERT INTO t\nVALUES (17)\n-- comment\n;"
+            "INSERT INTO t VALUES (29);SELECT v FROM t ORDER BY v;",
+            [[], [], [], [(17,), (29,)]],
+        ),
+        (
+            "CREATE TABLE t (v INTEGER);INSERT INTO t VALUES (17), (29);\n"
+            "DELETE FROM t\nWHERE v = 17\n-- comment\n;"
+            "DELETE FROM t WHERE v = 29;SELECT v FROM t;",
+            [[], [], [], [], []],
+        ),
+    ],
+    ids=["select", "insert", "delete"],
+)
+def test_cv06_newline_preserves_execution(
+    sql: str, expected: list[list[tuple[int, ...]]], dialect: str
+) -> None:
+    """Moving a terminator must not extend a line comment over the next SQL."""
+    config = FluffConfig.from_source(
+        f"[sqruff]\ndialect = {dialect}\nrules = CV06\ntemplater = raw\n"
+        "[sqruff:rules:convention.terminator]\nmultiline_newline = true\n"
+    )
+    fixed = sqruff.fix(sql, config=config)
+    assert not sqruff.lint(fixed, config=config).has_violations
+    assert sqruff.fix(fixed, config=config) == fixed
+
+    for script in (sql, fixed):
+        with closing(sqlite3.connect(":memory:")) as connection:
+            results = []
+            statement = ""
+            for char in script:
+                statement += char
+                if sqlite3.complete_statement(statement):
+                    results.append(connection.execute(statement).fetchall())
+                    statement = ""
+            assert results == expected
 
 
 class TestConvenienceFunctions:

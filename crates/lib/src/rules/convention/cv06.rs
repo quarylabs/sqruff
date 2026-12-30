@@ -279,24 +279,8 @@ impl RuleCV06 {
             return None;
         }
 
-        // Moving the semicolon must not leave the next statement inside
-        // the preceding line comment. The preceding segments are in reverse order.
-        let mut deletions = info.whitespace_deletions;
-        if info
-            .before_segment
-            .base
-            .get(deletions.len())
-            .is_some_and(|s| s.is_type(SyntaxKind::InlineComment))
-            && let Some(newline) = deletions
-                .base
-                .iter()
-                .rposition(|s| s.is_type(SyntaxKind::Newline))
-            && Segments::from_vec(parent_segment.get_raw_segments(), None)
-                .iter_after_while(&target_segment, |s| !s.is_type(SyntaxKind::Newline))
-                .any(|s| s.is_code())
-        {
-            deletions.base.remove(newline);
-        }
+        let anchor_segment = info.anchor_segment.clone();
+        let deletions = info.whitespace_to_delete(&target_segment, &parent_segment, None);
 
         // If preceding segments are found then delete the old
         // semicolon and its preceding whitespace and then insert
@@ -304,7 +288,7 @@ impl RuleCV06 {
         let fixes = self.create_semicolon_and_delete_whitespace(
             target_segment,
             parent_segment,
-            info.anchor_segment.clone(),
+            anchor_segment.clone(),
             deletions,
             vec![
                 SegmentBuilder::token(tables.next_id(), ";", SyntaxKind::StatementTerminator)
@@ -312,12 +296,7 @@ impl RuleCV06 {
             ],
         );
 
-        Some(LintResult::new(
-            Some(info.anchor_segment),
-            fixes,
-            None,
-            None,
-        ))
+        Some(LintResult::new(Some(anchor_segment), fixes, None, None))
     }
 
     /// Adjust segments to not move preceding inline comments.
@@ -400,11 +379,13 @@ impl RuleCV06 {
                 None,
             )]
         } else {
+            let deletions =
+                info.whitespace_to_delete(&target_segment, &parent_segment, Some(&anchor_segment));
             self.create_semicolon_and_delete_whitespace(
                 target_segment,
                 parent_segment,
                 anchor_segment.clone(),
-                info.whitespace_deletions.clone(),
+                deletions,
                 vec![
                     SegmentBuilder::newline(tables.next_id(), "\n"),
                     SegmentBuilder::token(tables.next_id(), ";", SyntaxKind::StatementTerminator)
@@ -601,6 +582,35 @@ struct SegmentMoveContext {
     is_one_line: bool,
     before_segment: Segments,
     whitespace_deletions: Segments,
+}
+
+impl SegmentMoveContext {
+    /// Keep the newline ending a line comment if moving the semicolon would
+    /// otherwise comment out the next statement or a following comment.
+    fn whitespace_to_delete(
+        self,
+        target: &ErasedSegment,
+        parent: &ErasedSegment,
+        newline_anchor: Option<&ErasedSegment>,
+    ) -> Segments {
+        let mut deletions = self.whitespace_deletions;
+        // Segments run backwards from the semicolon. If it moves after the
+        // comment, the fix itself supplies the newline that ends the comment.
+        if let Some(comment) = self.before_segment.base.get(deletions.len())
+            && comment.is_type(SyntaxKind::InlineComment)
+            && Some(comment) != newline_anchor
+            && let Some(newline) = deletions
+                .base
+                .iter()
+                .rposition(|s| s.is_type(SyntaxKind::Newline))
+            && Segments::from_vec(parent.get_raw_segments(), None)
+                .iter_after_while(target, |s| !s.is_type(SyntaxKind::Newline))
+                .any(|s| s.is_code() || (newline_anchor.is_some() && s.is_comment()))
+        {
+            deletions.base.remove(newline);
+        }
+        deletions
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

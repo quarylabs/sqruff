@@ -1108,7 +1108,7 @@ Databricks SQL dialect for lakehouse analytics.
 ```
 
 <details>
-<summary>Segment types (313)</summary>
+<summary>Segment types (333)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -1148,6 +1148,7 @@ Databricks SQL dialect for lakehouse analytics.
 <li><code>bytes_quoted_literal</code></li>
 <li><code>bytes_single_quote</code></li>
 <li><code>cache_table</code></li>
+<li><code>call_statement</code></li>
 <li><code>caret</code></li>
 <li><code>case_expression</code></li>
 <li><code>cast_expression</code></li>
@@ -1177,6 +1178,7 @@ Databricks SQL dialect for lakehouse analytics.
 <li><code>create_function_statement</code></li>
 <li><code>create_index_statement</code></li>
 <li><code>create_materialized_view_statement</code></li>
+<li><code>create_procedure_statement</code></li>
 <li><code>create_role_statement</code></li>
 <li><code>create_sequence_options_segment</code></li>
 <li><code>create_sequence_statement</code></li>
@@ -1209,6 +1211,7 @@ Databricks SQL dialect for lakehouse analytics.
 <li><code>drop_database_statement</code></li>
 <li><code>drop_function_statement</code></li>
 <li><code>drop_index_statement</code></li>
+<li><code>drop_procedure_statement</code></li>
 <li><code>drop_role_statement</code></li>
 <li><code>drop_schema_statement</code></li>
 <li><code>drop_sequence_statement</code></li>
@@ -1324,6 +1327,7 @@ Databricks SQL dialect for lakehouse analytics.
 <li><code>placeholder</code></li>
 <li><code>plus</code></li>
 <li><code>primitive_type</code></li>
+<li><code>procedure_parameter</code></li>
 <li><code>properties_naked_identifier</code></li>
 <li><code>property_name_identifier</code></li>
 <li><code>qualify_clause</code></li>
@@ -1345,6 +1349,22 @@ Databricks SQL dialect for lakehouse analytics.
 <li><code>role_reference</code></li>
 <li><code>row_format_clause</code></li>
 <li><code>sample_expression</code></li>
+<li><code>scripting_block_statement</code></li>
+<li><code>scripting_body</code></li>
+<li><code>scripting_case_statement</code></li>
+<li><code>scripting_condition_values</code></li>
+<li><code>scripting_declare_statement</code></li>
+<li><code>scripting_for_statement</code></li>
+<li><code>scripting_get_diagnostics_statement</code></li>
+<li><code>scripting_if_statement</code></li>
+<li><code>scripting_iterate_statement</code></li>
+<li><code>scripting_label</code></li>
+<li><code>scripting_leave_statement</code></li>
+<li><code>scripting_loop_statement</code></li>
+<li><code>scripting_repeat_statement</code></li>
+<li><code>scripting_resignal_statement</code></li>
+<li><code>scripting_signal_statement</code></li>
+<li><code>scripting_while_statement</code></li>
 <li><code>select_clause</code></li>
 <li><code>select_clause_element</code></li>
 <li><code>select_clause_modifier</code></li>

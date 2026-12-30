@@ -1,0 +1,17 @@
+file:
+- statement:
+  - drop_procedure_statement:
+    - keyword: DROP
+    - keyword: PROCEDURE
+    - object_reference:
+      - naked_identifier: p
+- statement_terminator: ;
+- statement:
+  - drop_procedure_statement:
+    - keyword: DROP
+    - keyword: PROCEDURE
+    - keyword: IF
+    - keyword: EXISTS
+    - object_reference:
+      - naked_identifier: p
+- statement_terminator: ;

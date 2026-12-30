@@ -1165,6 +1165,19 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | ReturnSegment
         | ReturningClause
         | SchemaReference
+        | ProcedureParameter
+        | ScriptingBody
+        | ScriptingConditionValues
+        | ScriptingForStatement
+        | ScriptingGetDiagnosticsStatement
+        | ScriptingIterateStatement
+        | ScriptingLabel
+        | ScriptingLeaveStatement
+        | ScriptingLoopStatement
+        | ScriptingRepeatStatement
+        | ScriptingResignalStatement
+        | ScriptingSignalStatement
+        | ScriptingWhileStatement
         | ScriptingDeclareStatement
         | ScriptingIfStatement
         | ScriptingRaiseStatement

@@ -83,6 +83,26 @@ test_fail_distinct_concat_inside_count:
   fix_str: |
     SELECT COUNT(DISTINCT CONCAT(col1, '-', col2, '-', col3))
 
+test_pass_distinct_row_constructor_inside_count:
+  pass_str: SELECT COUNT(DISTINCT(a, b)) FROM foo;
+  configs:
+    core:
+      dialect: postgres
+
+test_pass_distinct_row_constructor_with_space_inside_count:
+  pass_str: SELECT COUNT(DISTINCT (a, b)) FROM foo;
+  configs:
+    core:
+      dialect: postgres
+
+test_fail_distinct_nested_function_inside_count_postgres:
+  fail_str: SELECT COUNT(DISTINCT(CONCAT(a, '-', b))) FROM foo;
+  fix_str: SELECT COUNT(DISTINCT CONCAT(a, '-', b)) FROM foo;
+  roundtrip: true
+  configs:
+    core:
+      dialect: postgres
+
 test_pass_distinct_subquery_inside_count:
   pass_str: |
     SELECT

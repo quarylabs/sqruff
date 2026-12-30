@@ -159,14 +159,18 @@ SELECT DISTINCT a, b FROM foo
             }
 
             let bracketed = &bracketed.children_all()[0];
-            if !bracketed
-                .recursive_crawl(
-                    const { &SyntaxSet::new(&[SyntaxKind::SelectStatement]) },
-                    false,
-                    &SyntaxSet::EMPTY,
-                    true,
-                )
-                .is_empty()
+            // A direct comma makes the brackets part of a row argument.
+            if bracketed
+                .direct_descendant_type_set()
+                .contains(SyntaxKind::Comma)
+                || !bracketed
+                    .recursive_crawl(
+                        const { &SyntaxSet::new(&[SyntaxKind::SelectStatement]) },
+                        false,
+                        &SyntaxSet::EMPTY,
+                        true,
+                    )
+                    .is_empty()
             {
                 return Vec::new();
             }

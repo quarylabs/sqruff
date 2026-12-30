@@ -1,4 +1,5 @@
 use hashbrown::{HashMap, HashSet};
+use smol_str::StrExt;
 use sqruff_lib_core::dialects::syntax::{SyntaxKind, SyntaxSet};
 use sqruff_lib_core::utils::analysis::query::{Query, Selectable, Source, WildcardInfo};
 
@@ -222,7 +223,7 @@ impl RuleAM07 {
             let alias_info = selectable.find_alias(&wildcard_table);
             if let Some(alias_info) = alias_info {
                 let select_info_target = root_query
-                    .crawl_sources(alias_info.from_expression_element, false, true)
+                    .crawl_sources(alias_info.from_expression_element, false, false)
                     .into_iter()
                     .next()
                     .unwrap();
@@ -240,11 +241,18 @@ impl RuleAM07 {
                 }
             }
 
-            let cte = root_query.lookup_cte(&cte_name, true);
-            if let Some(cte) = cte {
-                let (cols, _resolved) = self.resolve_wild_query(cte);
+            // Hide the CTE only along the current resolution path to break
+            // cycles. Sibling wildcards still need it in its defining scope.
+            if let Some(cte) = root_query.lookup_cte(&cte_name, true) {
+                let owner = cte.parent().unwrap_or_else(|| root_query.clone());
+                let (cols, cte_resolved) = self.resolve_wild_query(cte.clone());
+                owner
+                    .inner
+                    .borrow_mut()
+                    .ctes
+                    .insert(cte_name.to_uppercase_smolstr(), cte);
                 num_columns += cols;
-                resolved = resolved && _resolved;
+                resolved &= cte_resolved;
             } else {
                 resolved = false;
             }

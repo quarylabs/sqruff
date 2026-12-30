@@ -154,6 +154,29 @@ fn scripting_loop_body(terminator: Matchable) -> Vec<Matchable> {
     ]
 }
 
+fn file_format_options() -> Matchable {
+    Sequence::new(vec![
+        MetaSegment::indent().to_matchable(),
+        one_of(vec![
+            Ref::new("CsvFileFormatTypeParameters").to_matchable(),
+            Ref::new("JsonFileFormatTypeParameters").to_matchable(),
+            Ref::new("AvroFileFormatTypeParameters").to_matchable(),
+            Ref::new("OrcFileFormatTypeParameters").to_matchable(),
+            Ref::new("ParquetFileFormatTypeParameters").to_matchable(),
+            Ref::new("XmlFileFormatTypeParameters").to_matchable(),
+        ])
+        .to_matchable(),
+        Sequence::new(vec![
+            Ref::new("CommaSegment").optional().to_matchable(),
+            Ref::new("CommentEqualsClauseSegment").to_matchable(),
+        ])
+        .config(|this| this.optional())
+        .to_matchable(),
+        MetaSegment::dedent().to_matchable(),
+    ])
+    .to_matchable()
+}
+
 fn copy_option_matchables() -> Vec<Matchable> {
     vec![
         Sequence::new(vec![
@@ -11255,21 +11278,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                     ])
                     .to_matchable(),
                     Ref::new("ObjectReferenceSegment").to_matchable(),
-                    one_of(vec![
-                        Ref::new("CsvFileFormatTypeParameters").to_matchable(),
-                        Ref::new("JsonFileFormatTypeParameters").to_matchable(),
-                        Ref::new("AvroFileFormatTypeParameters").to_matchable(),
-                        Ref::new("OrcFileFormatTypeParameters").to_matchable(),
-                        Ref::new("ParquetFileFormatTypeParameters").to_matchable(),
-                        Ref::new("XmlFileFormatTypeParameters").to_matchable(),
-                    ])
-                    .to_matchable(),
-                    Sequence::new(vec![
-                        Ref::new("CommaSegment").optional().to_matchable(),
-                        Ref::new("CommentEqualsClauseSegment").to_matchable(),
-                    ])
-                    .config(|this| this.optional())
-                    .to_matchable(),
+                    file_format_options(),
                 ])
                 .to_matchable()
             })
@@ -11297,24 +11306,10 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                         .to_matchable(),
                         Sequence::new(vec![
                             Ref::keyword("SET").to_matchable(),
-                            one_of(vec![
-                                Ref::new("CsvFileFormatTypeParameters").to_matchable(),
-                                Ref::new("JsonFileFormatTypeParameters").to_matchable(),
-                                Ref::new("AvroFileFormatTypeParameters").to_matchable(),
-                                Ref::new("OrcFileFormatTypeParameters").to_matchable(),
-                                Ref::new("ParquetFileFormatTypeParameters").to_matchable(),
-                                Ref::new("XmlFileFormatTypeParameters").to_matchable(),
-                            ])
-                            .to_matchable(),
+                            file_format_options(),
                         ])
                         .to_matchable(),
                     ])
-                    .to_matchable(),
-                    Sequence::new(vec![
-                        Ref::new("CommaSegment").optional().to_matchable(),
-                        Ref::new("CommentEqualsClauseSegment").to_matchable(),
-                    ])
-                    .config(|this| this.optional())
                     .to_matchable(),
                 ])
                 .to_matchable()

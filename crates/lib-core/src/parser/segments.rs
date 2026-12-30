@@ -498,8 +498,9 @@ impl ErasedSegment {
         let mut templated_idx = pos_marker.templated_slice.start;
         let mut insert_buff = String::new();
         let mut first_segment_pos = None;
+        let inside_next = inside_next_segment_flags(segments);
 
-        for segment in segments {
+        for (idx, segment) in segments.iter().enumerate() {
             let child_pos = segment.get_position_marker().unwrap();
             if !segment.raw().is_empty() && child_pos.is_point() {
                 insert_buff.push_str(segment.raw().as_ref());
@@ -511,17 +512,18 @@ impl ErasedSegment {
             // no templated space. The lexer may place it before an adjacent
             // literal whose templated position is earlier. It therefore cannot
             // contribute a gap patch or advance either running index.
-            if segment.is_empty_templated_placeholder() {
+            if segment.is_empty_templated_placeholder() || inside_next[idx] {
                 acc.extend(segment.iter_source_fix_patches(templated_file));
                 continue;
             }
 
-            let start_diff = child_pos.templated_slice.start - templated_idx;
+            let has_gap = child_pos.templated_slice.start > templated_idx;
 
-            if start_diff > 0 || !insert_buff.is_empty() {
+            if has_gap || !insert_buff.is_empty() {
                 let fixed_raw = std::mem::take(&mut insert_buff);
 
-                let patch_end_pos = if start_diff > 0 {
+                // A pending insertion also replaces any gap before this child.
+                let patch_end_pos = if has_gap {
                     child_pos
                 } else {
                     first_segment_pos.unwrap_or(child_pos)
@@ -530,9 +532,14 @@ impl ErasedSegment {
                 // The slices must never go backwards so the end of the slice
                 // must be >= the start. This can happen when source positions
                 // are non-monotonic due to template expansion.
-                let templated_slice =
-                    templated_idx..patch_end_pos.templated_slice.start.max(templated_idx);
-                let source_slice = if start_diff > 0 && fixed_raw.is_empty() {
+                let templated_slice = templated_idx
+                    ..first_segment_pos
+                        .unwrap_or(child_pos)
+                        .templated_slice
+                        .start
+                        .max(templated_idx)
+                        .max(child_pos.templated_slice.start);
+                let source_slice = if has_gap {
                     templated_file
                         .templated_slice_to_source_slice(templated_slice.clone())
                         .unwrap_or_else(|_| {
@@ -1290,6 +1297,25 @@ impl PartialEq for ErasedSegment {
     }
 }
 
+/// A lexer may emit zero-width template markers before the token spanning
+/// them (e.g. b{% if x %}c{% endif %}). Using those markers as patch
+/// boundaries would delete the start of the token.
+fn inside_next_segment_flags(segments: &[ErasedSegment]) -> Vec<bool> {
+    let mut flags = vec![false; segments.len()];
+    let mut next_start = None;
+    for (idx, segment) in segments.iter().enumerate().rev() {
+        let Some(pos) = segment.get_position_marker() else {
+            continue;
+        };
+        if pos.templated_slice.is_empty() {
+            flags[idx] = next_start.is_some_and(|start| start < pos.templated_slice.start);
+        } else {
+            next_start = Some(pos.templated_slice.start);
+        }
+    }
+    flags
+}
+
 pub fn position_segments(
     segments: &[ErasedSegment],
     parent_pos: &PositionMarker,
@@ -1301,50 +1327,38 @@ pub fn position_segments(
     let (mut line_no, mut line_pos) = { (parent_pos.working_line_no, parent_pos.working_line_pos) };
 
     let mut segment_buffer: Vec<ErasedSegment> = Vec::new();
+    let mut inside_next = None;
     for (idx, segment) in enumerate(segments) {
         let old_position = segment.get_position_marker();
 
         let mut new_position = match old_position {
             Some(pos_marker) => pos_marker.clone(),
             None => {
-                let start_point = if idx > 0 {
-                    let prev_seg = segment_buffer[idx - 1].clone();
-                    Some(prev_seg.get_position_marker().unwrap().end_point_marker())
-                } else {
-                    Some(parent_pos.start_point_marker())
-                };
-
-                let mut end_point = None;
-                for fwd_seg in &segments[idx + 1..] {
-                    if fwd_seg.get_position_marker().is_some() {
-                        // Empty-rendering placeholders may precede a sibling whose
-                        // templated position is earlier. Using one as the endpoint
-                        // would give an inserted segment an over-wide source slice.
-                        if fwd_seg.is_empty_templated_placeholder() {
-                            continue;
+                let flags = inside_next.get_or_insert_with(|| inside_next_segment_flags(segments));
+                let start = segment_buffer.last().map_or_else(
+                    || parent_pos.start_point_marker(),
+                    |prev| prev.get_position_marker().unwrap().end_point_marker(),
+                );
+                let end = segments
+                    .iter()
+                    .enumerate()
+                    .skip(idx + 1)
+                    .find_map(|(next, sibling)| {
+                        sibling.get_position_marker()?;
+                        if flags[next] || sibling.is_empty_templated_placeholder() {
+                            return None;
                         }
-                        end_point = Some(
-                            fwd_seg.get_raw_segments()[0]
+                        Some(
+                            sibling.get_raw_segments()[0]
                                 .get_position_marker()
                                 .unwrap()
                                 .start_point_marker(),
-                        );
-                        break;
-                    }
-                }
-
-                if let Some((start_point, end_point)) = start_point
-                    .as_ref()
-                    .zip(end_point.as_ref())
-                    .filter(|(start_point, end_point)| start_point != end_point)
-                {
-                    PositionMarker::from_points(start_point, end_point)
-                } else if let Some(start_point) = start_point.as_ref() {
-                    start_point.clone()
-                } else if let Some(end_point) = end_point.as_ref() {
-                    end_point.clone()
-                } else {
-                    unimplemented!("Unable to position new segment")
+                        )
+                    });
+                match end {
+                    Some(end) if idx > 0 && flags[idx - 1] => end,
+                    Some(end) if start != end => PositionMarker::from_points(&start, &end),
+                    _ => start,
                 }
             }
         };

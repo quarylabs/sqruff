@@ -592,6 +592,55 @@ foo.bar = {value}
     }
 
     #[test]
+    fn test_fix_token_spanning_jinja_tag() {
+        let long_name = "a".repeat(65);
+        let variant = format!("{{% if false %}}select {long_name}{{% endif %}}select 1\n");
+        let wrapped = format!("{{% if false %}}\n    select\n{long_name}{{% endif %}}select 1\n");
+        for (rules, sql, expected) in [
+            (
+                "LT02",
+                "select\nb{% if true %}c{% endif %}\n",
+                "select\n    b{% if true %}c{% endif %}\n",
+            ),
+            (
+                "LT01",
+                "select a  , b{% if true %}c{% endif %}\n",
+                "select a, b{% if true %}c{% endif %}\n",
+            ),
+            (
+                "LT01",
+                "select a  , b{# note #}c\n",
+                "select a, b{# note #}c\n",
+            ),
+            (
+                "LT09",
+                "select a, b{% if true %}c{% endif %}\n",
+                "select\na,\nb{% if true %}c{% endif %}\n",
+            ),
+            // sqruff keeps this single target on its own line with the comment in place.
+            (
+                "LT02,LT09",
+                "select\nb{# note #}c\n",
+                "select\n    b{# note #}c\n",
+            ),
+            ("LT05", &variant, &wrapped),
+        ] {
+            let config = FluffConfig::from_source(
+                &format!(
+                    "[sqruff]\ndialect = ansi\ntemplater = jinja\nrules = {rules}\nrender_variant_limit = 5\n"
+                ),
+                None,
+            );
+            let fixed = Linter::new(config, None, None, false)
+                .unwrap()
+                .lint_string(sql, Some("test.sql".to_string()), true)
+                .unwrap()
+                .fix_string();
+            assert_eq!(fixed, expected, "{rules}: {sql}");
+        }
+    }
+
+    #[test]
     fn test_jinja_dbt_var_subscript_allows_layout_fix() {
         let sql = "select {{ var('123')['123'] }} ,1/2 as d from d\n";
         let config = FluffConfig::from_source(

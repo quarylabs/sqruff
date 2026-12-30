@@ -541,6 +541,151 @@ def test_jinja_analyzer_receives_config():
     assert templater.analyzer_config is config
 
 
+@pytest.mark.parametrize(
+    "string,expected",
+    [
+        ('{"columns": ["a", "b"]}', {"columns": ["a", "b"]}),
+        ('[1, true, null, "café"]', [1, True, None, "café"]),
+        ('"hello"', "hello"),
+        ("42", 42),
+        ("1.5", 1.5),
+        ("false", False),
+        ("null", None),
+    ],
+)
+def test_dbt_fromjson(string, expected):
+    """Deserialize JSON objects, arrays and scalars."""
+    assert DBT_BUILTINS["fromjson"](string=string) == expected
+
+
+@pytest.mark.parametrize("string", ["", "not json", '{"a":}'])
+def test_dbt_fromjson_default(string):
+    """Invalid JSON returns the default without changing its type."""
+    default = {"columns": ["fallback"]}
+    assert DBT_BUILTINS["fromjson"](string) is None
+    assert DBT_BUILTINS["fromjson"](string, default=default) is default
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        ({"columns": ["a", "b"]}, '{"columns": ["a", "b"]}'),
+        ([1, True, None], "[1, true, null]"),
+        ("hello", '"hello"'),
+        (42, "42"),
+        (1.5, "1.5"),
+        (False, "false"),
+        (None, "null"),
+    ],
+)
+def test_dbt_tojson(value, expected):
+    """Serialize Python primitives using JSON syntax."""
+    assert DBT_BUILTINS["tojson"](value=value) == expected
+
+
+def test_dbt_tojson_sort_keys():
+    """Keep insertion order unless sorting is requested."""
+    value = {"b": 2, "a": 1}
+    assert DBT_BUILTINS["tojson"](value) == '{"b": 2, "a": 1}'
+    assert DBT_BUILTINS["tojson"](value, sort_keys=True) == '{"a": 1, "b": 2}'
+
+
+def test_dbt_tojson_default():
+    """Circular data returns the default, matching dbt's ValueError handling."""
+    value = []
+    value.append(value)
+    default = {"fallback": True}
+    assert DBT_BUILTINS["tojson"](value) is None
+    assert DBT_BUILTINS["tojson"](value, default=default) is default
+
+
+@pytest.mark.parametrize("name,value", [("fromjson", None), ("tojson", object())])
+def test_dbt_json_invalid_type(name, value):
+    """Type errors propagate even when a default is supplied, as in dbt."""
+    with pytest.raises(TypeError):
+        DBT_BUILTINS[name](value, default="fallback")
+
+
+@pytest.mark.parametrize("name", ["fromjson", "tojson"])
+def test_dbt_json_uncalled(name):
+    """Rendering a JSON helper without calling it gives a useful error."""
+    with pytest.raises(SQLTemplaterError, match=f"builtin callable '{name}'"):
+        str(DBT_BUILTINS[name])
+
+
+@pytest.mark.parametrize(
+    "instr,expected",
+    [
+        (
+            '{% set columns = fromjson(\'["a", "b"]\') %}'
+            "SELECT {{ columns | join(', ') }} FROM my_table",
+            "SELECT a, b FROM my_table",
+        ),
+        (
+            "SELECT {{ fromjson('invalid', default=[1]) | join(', ') }}",
+            "SELECT 1",
+        ),
+        (
+            "SELECT '{{ tojson({'b': 2, 'a': 1}, sort_keys=True) }}'",
+            'SELECT \'{"a": 1, "b": 2}\'',
+        ),
+        (
+            "SELECT {{ fromjson(tojson([1, 2])) | join(', ') }}",
+            "SELECT 1, 2",
+        ),
+    ],
+)
+def test_jinja_dbt_json(instr, expected):
+    """JSON helpers render SQL through the Jinja templater."""
+    config = _jinja_config(apply_dbt_builtins=True)
+    outstr, violations = JinjaTemplater().process(
+        in_str=instr, fname="test.sql", config=config
+    )
+    assert outstr.templated_str == expected
+    assert not violations
+
+
+@pytest.mark.parametrize("apply_dbt_builtins", [True, False])
+def test_jinja_dbt_json_enabled(apply_dbt_builtins):
+    """JSON helpers respect the existing builtin configuration switch."""
+    config = _jinja_config(apply_dbt_builtins=apply_dbt_builtins)
+    _, context, _ = JinjaTemplater().construct_render_func(config=config)
+    assert ("fromjson" in context) is apply_dbt_builtins
+    assert ("tojson" in context) is apply_dbt_builtins
+
+
+@pytest.mark.parametrize("name", ["fromjson", "tojson"])
+def test_jinja_dbt_json_override(name, tmp_path):
+    """Macros loaded from a configured path override the JSON helpers."""
+    macro = tmp_path / "custom_json.sql"
+    macro.write_text(f"{{% macro {name}(value) %}}42{{% endmacro %}}", encoding="utf-8")
+    config = _jinja_config(macro_paths=[str(macro)], apply_dbt_builtins=True)
+    outstr, violations = JinjaTemplater().process(
+        in_str=f"SELECT {{{{ {name}('input') }}}}", fname="test.sql", config=config
+    )
+    assert outstr.templated_str == "SELECT 42"
+    assert not violations
+
+
+@pytest.mark.parametrize("name", ["fromjson", "tojson"])
+@pytest.mark.parametrize(
+    "override,call",
+    [(42, ""), (lambda value: 42, "('input')")],
+    ids=["value", "callable"],
+)
+def test_jinja_dbt_json_context_override(name, override, call):
+    """Context values and callables take precedence over JSON builtins."""
+    config = _jinja_config(apply_dbt_builtins=True)
+    outstr, violations = JinjaTemplater().process(
+        in_str=f"SELECT {{{{ {name}{call} }}}}",
+        fname="test.sql",
+        config=config,
+        context={name: override},
+    )
+    assert outstr.templated_str == "SELECT 42"
+    assert not violations
+
+
 def test_dbt_builtin_function_relation():
     """The dbt function builtin emulates qualified and unqualified functions."""
     function = DBT_BUILTINS["function"]("my_udf")

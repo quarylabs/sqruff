@@ -338,6 +338,13 @@ The jinja templater will expand this to valid SQL before linting.
 
 When `apply_dbt_builtins` is enabled (the default), common dbt functions like `ref()`, `source()`, and `config()` are available as dummy implementations. This allows linting dbt-style SQL without a full dbt project setup. The same setting enables dbt's `test` and `materialization` blocks. A block such as `{% materialization my_view, adapter='snowflake' %}` defines a macro named `materialization_my_view_snowflake`. The adapter defaults to `default` and the supported languages default to `['sql']`.
 
+Use `fromjson(string, default=None)` to read JSON and `tojson(value, default=None, sort_keys=False)` to serialize values. Both return the supplied default on a value error. Invalid argument types raise a type error.
+
+```sql
+{% set columns = fromjson('["a", "b"]') %}
+SELECT {{ columns | join(', ') }} FROM my_table
+```
+
 For full dbt support, use the `dbt` templater instead.
 
 ## Library Filters

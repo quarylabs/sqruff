@@ -207,6 +207,11 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
     clickhouse_dialect.replace_grammar(
         "Expression_D_Grammar",
         one_of(vec![
+            Sequence::new(vec![
+                Ref::new("TrailingCommaTupleGrammar").to_matchable(),
+                Ref::new("AccessorGrammar").optional().to_matchable(),
+            ])
+            .to_matchable(),
             // Prefer postfix tuple access before ClickHouse datatype-literal
             // parsing can consume `.N` as a standalone numeric literal.
             Sequence::new(vec![
@@ -1121,11 +1126,31 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             .into(),
         ),
         (
+            // Match the final comma explicitly to leave ordinary parenthesized
+            // expressions and SELECT subqueries to their existing grammars.
+            "TrailingCommaTupleGrammar".into(),
+            Bracketed::new(vec![
+                Delimited::new(vec![
+                    Ref::new("BaseExpressionElementGrammar")
+                        .exclude(Ref::keyword("SELECT"))
+                        .to_matchable(),
+                ])
+                .to_matchable(),
+                Ref::new("CommaSegment").to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
             "TupleSegment".into(),
             NodeMatcher::new(SyntaxKind::Tuple, |_| {
-                Bracketed::new(vec![
-                    Delimited::new(vec![
-                        Ref::new("BaseExpressionElementGrammar").to_matchable(),
+                one_of(vec![
+                    Ref::new("TrailingCommaTupleGrammar").to_matchable(),
+                    Bracketed::new(vec![
+                        Delimited::new(vec![
+                            Ref::new("BaseExpressionElementGrammar").to_matchable(),
+                        ])
+                        .to_matchable(),
                     ])
                     .to_matchable(),
                 ])
@@ -2531,6 +2556,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                                 ])
                                 .to_matchable(),
                             ])
+                            .config(|this| this.allow_trailing())
                             .to_matchable(),
                         ])
                         .config(|this| this.optional())
@@ -2623,6 +2649,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                                 ])
                                 .to_matchable(),
                             ])
+                            .config(|this| this.allow_trailing())
                             .to_matchable(),
                         ])
                         .config(|this| this.optional())

@@ -460,6 +460,33 @@ fn bigquery_semi_structured_wildcard_accepts_except_replace() {
 }
 
 #[test]
+fn clickhouse_rejects_misplaced_commas() {
+    let dialect = kind_to_dialect(&DialectKind::Clickhouse, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    for sql in [
+        "CREATE TABLE t (,a UInt8) ENGINE = Memory",
+        "CREATE TABLE t (a UInt8,,) ENGINE = Memory",
+        "CREATE TEMPORARY TABLE t (a UInt8,, b UInt8)",
+        "SELECT (,)",
+        "SELECT (1,,2)",
+        "SELECT (1,2,,)",
+        "SELECT a IN (SELECT 1,) FROM t",
+        "SELECT [1,2,]",
+        "SELECT tuple(1,2,)",
+        "SELECT a FROM t GROUP BY a,",
+        "SELECT a FROM t ORDER BY a,",
+    ] {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+    }
+}
+
+#[test]
 fn clickhouse_regexp_rejects_not_and_escape() {
     let dialect = kind_to_dialect(&DialectKind::Clickhouse, None).unwrap();
     let tables = Tables::default();

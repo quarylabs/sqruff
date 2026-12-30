@@ -790,6 +790,32 @@ pub fn raw_dialect() -> Dialect {
             .into(),
         ),
         (
+            // PostgreSQL 18 allows RETURNING to rename the OLD and NEW row references.
+            // https://www.postgresql.org/docs/18/sql-update.html
+            "ReturningOldNewAliasesGrammar".into(),
+            Sequence::new(vec![
+                Ref::keyword("WITH").to_matchable(),
+                Bracketed::new(vec![
+                    Delimited::new(vec![
+                        Sequence::new(vec![
+                            one_of(vec![
+                                Ref::keyword("OLD").to_matchable(),
+                                Ref::keyword("NEW").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Ref::keyword("AS").to_matchable(),
+                            Ref::new("SingleIdentifierGrammar").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
             "IsClauseGrammar".into(),
             one_of(vec![
                 Ref::new("NullLiteralSegment").to_matchable(),
@@ -7955,6 +7981,9 @@ pub fn raw_dialect() -> Dialect {
             .to_matchable(),
             Sequence::new(vec![
                 Ref::keyword("RETURNING").to_matchable(),
+                Ref::new("ReturningOldNewAliasesGrammar")
+                    .optional()
+                    .to_matchable(),
                 MetaSegment::indent().to_matchable(),
                 one_of(vec![
                     Ref::new("StarSegment").to_matchable(),
@@ -7986,6 +8015,9 @@ pub fn raw_dialect() -> Dialect {
             Some(vec![
                 Sequence::new(vec![
                     Ref::keyword("RETURNING").to_matchable(),
+                    Ref::new("ReturningOldNewAliasesGrammar")
+                        .optional()
+                        .to_matchable(),
                     MetaSegment::indent().to_matchable(),
                     one_of(vec![
                         Ref::new("StarSegment").to_matchable(),
@@ -9277,6 +9309,9 @@ pub fn raw_dialect() -> Dialect {
             .to_matchable(),
             Sequence::new(vec![
                 Ref::keyword("RETURNING").to_matchable(),
+                Ref::new("ReturningOldNewAliasesGrammar")
+                    .optional()
+                    .to_matchable(),
                 MetaSegment::indent().to_matchable(),
                 one_of(vec![
                     Ref::new("StarSegment").to_matchable(),
@@ -9395,6 +9430,9 @@ pub fn raw_dialect() -> Dialect {
                     .to_matchable(),
                     Sequence::new(vec![
                         Ref::keyword("RETURNING").to_matchable(),
+                        Ref::new("ReturningOldNewAliasesGrammar")
+                            .optional()
+                            .to_matchable(),
                         MetaSegment::indent().to_matchable(),
                         one_of(vec![
                             Ref::new("StarSegment").to_matchable(),

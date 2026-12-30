@@ -11,7 +11,7 @@ use sqruff_lib_core::parser::segments::ErasedSegment;
 use sqruff_lib_core::parser::segments::object_reference::ObjectReferenceLevel;
 use sqruff_lib_core::utils::analysis::query::{Query, QueryInner};
 use sqruff_lib_core::utils::analysis::select::{
-    SelectStatementColumnsAndTables, get_select_statement_info,
+    SelectStatementColumnsAndTables, get_object_references, get_select_statement_info,
 };
 
 use crate::core::config::Value;
@@ -264,7 +264,7 @@ impl RuleAL05 {
         for selectable in &selectables {
             if let Some(select_info) = selectable.select_info() {
                 let table_aliases = select_info.table_aliases;
-                let reference_buffer = select_info.reference_buffer;
+                let mut reference_buffer = select_info.reference_buffer;
                 let table_reference_buffer = select_info.table_reference_buffer;
 
                 payloads
@@ -272,6 +272,50 @@ impl RuleAL05 {
                     .or_default()
                     .aliases
                     .extend(table_aliases);
+
+                // These dialect-specific clauses are outside the usual SELECT
+                // reference buffers. Nested SELECTs resolve their own aliases.
+                for clause in selectable.selectable.recursive_crawl(
+                    const {
+                        &SyntaxSet::new(&[
+                            SyntaxKind::NamedWindow,
+                            SyntaxKind::ForClause,
+                            SyntaxKind::ConnectbyClause,
+                            SyntaxKind::ConnectByClause,
+                            SyntaxKind::LateralViewClause,
+                            SyntaxKind::DistributeByClause,
+                            SyntaxKind::PreWhereClause,
+                            SyntaxKind::ArrayJoinClause,
+                        ])
+                    },
+                    false,
+                    const { &SyntaxSet::single(SyntaxKind::SelectStatement) },
+                    false,
+                ) {
+                    for reference in get_object_references(&clause) {
+                        if Self::is_collation_name(&clause, &reference.0) {
+                            continue;
+                        }
+                        // FOR UPDATE OF t names the table directly, without a column.
+                        if clause.is_type(SyntaxKind::ForClause)
+                            && reference.0.is_type(SyntaxKind::TableReference)
+                        {
+                            for part in reference.extract_possible_references(
+                                ObjectReferenceLevel::Object,
+                                dialect.name,
+                            ) {
+                                self.resolve_and_mark_reference(
+                                    query.clone(),
+                                    &part,
+                                    dialect.name,
+                                    payloads,
+                                );
+                            }
+                        } else {
+                            reference_buffer.push(reference);
+                        }
+                    }
+                }
 
                 for r in reference_buffer.into_iter().chain(table_reference_buffer) {
                     let table_refs =
@@ -341,6 +385,18 @@ impl RuleAL05 {
         if let Some(parent) = query.parent() {
             self.resolve_and_mark_reference(parent, reference, dialect, payloads);
         }
+    }
+
+    fn is_collation_name(clause: &ErasedSegment, reference: &ErasedSegment) -> bool {
+        // Some dialects parse the COLLATE operand as an ordinary identifier.
+        reference.is_type(SyntaxKind::CollationReference)
+            || clause.path_to(reference).last().is_some_and(|parent| {
+                parent.segment.segments()[..parent.idx]
+                    .iter()
+                    .rev()
+                    .find(|s| s.is_code())
+                    .is_some_and(|s| s.is_keyword("COLLATE"))
+            })
     }
 
     fn is_alias_required(

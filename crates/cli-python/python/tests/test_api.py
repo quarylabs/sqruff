@@ -385,6 +385,40 @@ class TestLinter:
         )
         assert result.returncode == 0, result.stderr
 
+    def test_inline_jinja_templater_does_not_deadlock(self, tmp_path):
+        jinja_path = tmp_path / "jinja.sql"
+        jinja_path.write_text(
+            "-- sqlfluff:templater:jinja\n"
+            "{% set column = 'a' %}\n"
+            "SELECT {{ column }} FROM t\n",
+        )
+        raw_path = tmp_path / "raw.sql"
+        raw_path.write_text("SELECT a FROM t\n")
+        # Run in a subprocess so a GIL deadlock cannot hang pytest itself.
+        script = textwrap.dedent(
+            """
+            import sys
+
+            import sqruff
+
+            config = sqruff.FluffConfig.from_source(
+                "[sqruff]\\ntemplater = raw\\nrules = CP01\\n"
+            )
+            linter = sqruff.Linter(config, include_parse_errors=True)
+            result = linter.lint_paths(sys.argv[1:])
+            assert len(result) == 2
+            assert not result.has_violations
+            """,
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", script, str(jinja_path), str(raw_path)],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        assert result.returncode == 0, result.stderr
+
     def test_default_linter(self):
         linter = Linter()
         result = linter.lint_string(SIMPLE_SQL, filename="test.sql")

@@ -257,12 +257,21 @@ impl Linter {
                 let results: Vec<_> = paths
                     .par_iter()
                     .map(|path| {
-                        let rendered = self.render_file(path.clone());
-                        self.lint_rendered(rendered, fix)
+                        let (sql, scoped) = self.read_file(path)?;
+                        let linter = scoped.as_ref().unwrap_or(self);
+                        // An inline directive can select a templater that needs the Python
+                        // GIL. The calling thread may hold it, so don't wait for it here.
+                        if linter.templater.processing_mode() != ProcessingMode::Parallel {
+                            return Ok(None);
+                        }
+                        linter.lint_source(&sql, path, fix).map(Some)
                     })
                     .collect();
-                for result in results {
-                    files.push(result?);
+                for (path, result) in paths.iter().zip(results) {
+                    files.push(match result? {
+                        Some(linted) => linted,
+                        None => self.lint_file(path, fix)?,
+                    });
                 }
             }
             ProcessingMode::Batch => {
@@ -272,7 +281,12 @@ impl Linter {
                 for result in batch_results {
                     match result {
                         BatchRenderedResult::Rendered(rendered) => {
-                            files.push(self.lint_rendered(rendered, fix)?);
+                            let scoped = self.with_file_inline_config(
+                                &rendered.source_str,
+                                &rendered.filename,
+                            )?;
+                            let linter = scoped.as_ref().unwrap_or(self);
+                            files.push(linter.lint_rendered(rendered, fix)?);
                         }
                         BatchRenderedResult::Skipped { filename, reason } => {
                             files_skipped += 1;
@@ -285,13 +299,43 @@ impl Linter {
             }
             ProcessingMode::Sequential => {
                 for path in &paths {
-                    let rendered = self.render_file(path.clone());
-                    files.push(self.lint_rendered(rendered, fix)?);
+                    files.push(self.lint_file(path, fix)?);
                 }
             }
         }
 
         Ok(LintingResult::new_with_files_skipped(files, files_skipped))
+    }
+
+    /// Read a file, and create a linter for it if it has inline configuration.
+    fn read_file(&self, path: &str) -> Result<(String, Option<Self>), SQLFluffUserError> {
+        let sql = std::fs::read_to_string(path).unwrap();
+        let scoped = self.with_file_inline_config(&sql, path)?;
+        Ok((sql, scoped))
+    }
+
+    fn with_file_inline_config(
+        &self,
+        sql: &str,
+        path: &str,
+    ) -> Result<Option<Self>, SQLFluffUserError> {
+        self.with_inline_config(sql)
+            .map_err(|error| SQLFluffUserError::new(format!("{path}: {}", error.value)))
+    }
+
+    fn lint_file(&self, path: &str, fix: bool) -> Result<LintedFile, SQLFluffUserError> {
+        let (sql, scoped) = self.read_file(path)?;
+        scoped.as_ref().unwrap_or(self).lint_source(&sql, path, fix)
+    }
+
+    fn lint_source(
+        &self,
+        sql: &str,
+        path: &str,
+        fix: bool,
+    ) -> Result<LintedFile, SQLFluffUserError> {
+        let rendered = self.render_source(sql, path.to_owned());
+        self.lint_rendered(rendered, fix)
     }
 
     fn skip_large_file(&self, path: &str) -> Result<bool, SQLFluffUserError> {
@@ -382,11 +426,15 @@ impl Linter {
 
     pub fn render_file(&self, fname: String) -> RenderedFile {
         let in_str = std::fs::read_to_string(&fname).unwrap();
-        match self.render_string(&in_str, fname.clone(), &self.config) {
+        self.render_source(&in_str, fname)
+    }
+
+    fn render_source(&self, in_str: &str, fname: String) -> RenderedFile {
+        match self.render_string(in_str, fname.clone(), &self.config) {
             Ok(rendered) => rendered,
             Err(err) => {
                 log::error!("Failed to template file {}: {:?}", fname, err);
-                let (source_str, newline_map) = Self::normalise_newlines(&in_str);
+                let (source_str, newline_map) = Self::normalise_newlines(in_str);
                 let source_str = source_str.into_owned();
                 RenderedFile {
                     templated_file: TemplatedFile::new(

@@ -228,6 +228,79 @@ fn file_inline_dialect() {
     );
 }
 
+/// `lint` and `fix` must honor the inline directives of on-disk files, and only
+/// in the file that contains them.
+#[test]
+fn file_inline_dialect_lint_and_fix() {
+    let tsql = "-- sqlfluff:dialect:tsql\nSELECT TOP (1) [name] FROM [users];\n";
+    let postgres = "-- sqruff:dialect:postgres\nSELECT DISTINCT ON (id) id FROM items;\n";
+    // Only valid with the default ansi dialect: `TOP` is a column here.
+    let ansi = "SELECT top FROM users;\n";
+
+    let temp = tempfile::TempDir::new().unwrap();
+    let files = [
+        ("tsql.sql", tsql),
+        ("ansi.sql", ansi),
+        ("postgres.sql", postgres),
+    ];
+    for (name, sql) in files {
+        fs::write(temp.path().join(name), sql).unwrap();
+    }
+    for command in ["lint", "fix"] {
+        Command::new(sqruff_path())
+            .current_dir(temp.path())
+            .args([command, "--ignore-local-config", "--parsing-errors", "."])
+            .assert()
+            .success();
+    }
+    for (name, sql) in files {
+        assert_eq!(fs::read_to_string(temp.path().join(name)).unwrap(), sql);
+    }
+}
+
+#[test]
+fn file_inline_rules_only_apply_to_their_file() {
+    let temp = tempfile::TempDir::new().unwrap();
+    let with_directive = temp.path().join("with_directive.sql");
+    let without_directive = temp.path().join("without_directive.sql");
+    fs::write(&with_directive, "-- sqlfluff:rules:LT12\nSELECT 1 from t").unwrap();
+    fs::write(&without_directive, "SELECT 1 from t").unwrap();
+
+    Command::new(sqruff_path())
+        .current_dir(temp.path())
+        .args(["fix", "--ignore-local-config", "."])
+        .assert()
+        .success();
+    assert_eq!(
+        fs::read_to_string(&with_directive).unwrap(),
+        "-- sqlfluff:rules:LT12\nSELECT 1 from t\n"
+    );
+    assert_eq!(
+        fs::read_to_string(&without_directive).unwrap(),
+        "SELECT 1 FROM t\n"
+    );
+}
+
+/// An invalid directive must name the file it is in, as several files can be
+/// linted at once.
+#[test]
+fn file_invalid_inline_dialect_names_the_file() {
+    let temp = tempfile::TempDir::new().unwrap();
+    fs::write(temp.path().join("valid.sql"), "SELECT 1\n").unwrap();
+    fs::write(
+        temp.path().join("invalid.sql"),
+        "-- sqlfluff:dialect:unknown\nSELECT 1\n",
+    )
+    .unwrap();
+    let assertion = Command::new(sqruff_path())
+        .current_dir(temp.path())
+        .args(["lint", "--ignore-local-config", "."])
+        .assert()
+        .failure();
+    let stderr = String::from_utf8_lossy(&assertion.get_output().stderr).into_owned();
+    assert!(stderr.contains("invalid.sql"), "{stderr}");
+}
+
 #[cfg(feature = "parser")]
 #[test]
 fn parse_stdin_filename_inline_configuration() {

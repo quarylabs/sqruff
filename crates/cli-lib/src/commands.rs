@@ -114,6 +114,10 @@ pub struct FixArgs {
     #[arg(long, visible_alias = "disregard-sqlfluffignores")]
     pub disregard_sqruffignores: bool,
 
+    /// Insert a suffix before the file extension when writing fixes. An empty value overrides fixed_suffix and edits in place.
+    #[arg(long)]
+    pub fixed_suffix: Option<String>,
+
     /// Files or directories to fix. Use `-` to read from stdin.
     pub paths: Vec<PathBuf>,
     /// The output format for the results.

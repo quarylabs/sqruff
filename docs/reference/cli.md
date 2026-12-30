@@ -103,6 +103,7 @@ Fix SQL files via passing a list of files or using stdin
 * `-q`, `--quiet` — Suppress routine status output while preserving diagnostics and results
 * `-v`, `--verbose` — Show more detail about processed files. Repeat for higher verbosity
 * `--disregard-sqruffignores` [alias: `disregard-sqlfluffignores`] — Perform the operation regardless of .sqruffignore and .sqlfluffignore configurations
+* `--fixed-suffix <FIXED_SUFFIX>` — Insert a suffix before the file extension when writing fixes. An empty value overrides fixed_suffix and edits in place
 * `-f`, `--format <FORMAT>` — The output format for the results
 
   Default value: `human`

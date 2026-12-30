@@ -912,6 +912,30 @@ from foo; --noqa: CP01
     }
 
     #[test]
+    fn test_disable_noqa_except_line_range() {
+        let sql = "select 1 -- noqa: disable=LT01\n;\nSELECT a+b FROM t\n";
+        for (allowed, expected) in [
+            ("CP01", vec!["CP01", "LT01", "LT01", "CP01"]),
+            ("LT01", vec!["CP01", "CP01"]),
+        ] {
+            let config = FluffConfig::from_source(
+                &format!(
+                    "[sqruff]\ndialect = ansi\nrules = LT01, CP01\ndisable_noqa_except = {allowed}\n"
+                ),
+                None,
+            );
+            let linter = Linter::new(config, None, None, false).unwrap();
+            let result = linter.lint_string(sql, None, false).unwrap();
+            let codes = result
+                .violations()
+                .iter()
+                .map(|violation| violation.rule.as_ref().unwrap().code)
+                .collect_vec();
+            assert_eq!(codes, expected, "disable_noqa_except = {allowed}");
+        }
+    }
+
+    #[test]
     fn test_range_code() {
         let linter_without_disabled = Linter::new(
             FluffConfig::from_source(

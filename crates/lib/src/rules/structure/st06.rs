@@ -96,6 +96,7 @@ from x
                 SyntaxKind::InsertStatement
                     | SyntaxKind::SetExpression
                     | SyntaxKind::CreateTableStatement
+                    | SyntaxKind::CreateTableAsStatement
                     | SyntaxKind::MergeStatement
             )
         }) {
@@ -163,6 +164,10 @@ from x
         // Reordering the SELECT targets would corrupt the positional mapping
         // declared by an explicit CREATE VIEW column list.
         if is_view_with_explicit_columns(context) {
+            return Vec::new();
+        }
+
+        if has_direct_column_list(context) {
             return Vec::new();
         }
 
@@ -425,6 +430,35 @@ fn is_simple_expression(segment: &ErasedSegment, child_type: SyntaxKind) -> bool
             .segments()
             .first()
             .is_some_and(is_simple_expression_segment)
+}
+
+/// Follow only wrappers that pass this SELECT's columns directly to its owner.
+fn has_direct_column_list(context: &RuleContext) -> bool {
+    for parent in context.parent_stack.iter().rev().skip(1) {
+        match parent.get_type() {
+            SyntaxKind::CommonTableExpression => {
+                return parent
+                    .segments()
+                    .iter()
+                    .any(|child| child.is_type(SyntaxKind::CTEColumnList));
+            }
+            SyntaxKind::FromExpressionElement => {
+                return parent.segments().iter().any(|child| {
+                    child.is_type(SyntaxKind::AliasExpression)
+                        && child
+                            .segments()
+                            .iter()
+                            .any(|part| part.is_type(SyntaxKind::Bracketed))
+                });
+            }
+            SyntaxKind::Bracketed
+            | SyntaxKind::TableExpression
+            | SyntaxKind::WithCompoundStatement
+            | SyntaxKind::SetExpression => {}
+            _ => return false,
+        }
+    }
+    false
 }
 
 fn is_view_with_explicit_columns(context: &RuleContext) -> bool {

@@ -66,6 +66,39 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                 false,
             ),
     );
+    databricks.replace_grammar(
+        "PrimitiveTypeSegment",
+        databricks
+            .grammar("PrimitiveTypeSegment")
+            .match_grammar(&databricks)
+            .unwrap()
+            .copy(
+                Some(vec![
+                    Sequence::new(vec![
+                        one_of(vec![
+                            Ref::keyword("GEOGRAPHY").to_matchable(),
+                            Ref::keyword("GEOMETRY").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Bracketed::new(vec![
+                            one_of(vec![
+                                Ref::new("NumericLiteralSegment").to_matchable(),
+                                Ref::keyword("ANY").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ]),
+                None,
+                None,
+                None,
+                Vec::new(),
+                false,
+            ),
+    );
+
     // Resolve METASTORE before the equally long generic object reference.
     databricks.replace_grammar(
         "AccessObjectSegment",

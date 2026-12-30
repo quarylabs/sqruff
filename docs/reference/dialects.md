@@ -1985,7 +1985,7 @@ DuckDB SQL dialect for in-process analytical database.
 ```
 
 <details>
-<summary>Segment types (372)</summary>
+<summary>Segment types (375)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -2026,6 +2026,7 @@ DuckDB SQL dialect for in-process analytical database.
 <li><code>alter_system_statement</code></li>
 <li><code>alter_table_action_segment</code></li>
 <li><code>alter_table_statement</code></li>
+<li><code>alter_tablespace_statement</code></li>
 <li><code>alter_text_search_configuration_statement</code></li>
 <li><code>alter_trigger</code></li>
 <li><code>alter_type_statement</code></li>
@@ -2093,6 +2094,7 @@ DuckDB SQL dialect for in-process analytical database.
 <li><code>create_server_statement</code></li>
 <li><code>create_subscription</code></li>
 <li><code>create_table_statement</code></li>
+<li><code>create_tablespace_statement</code></li>
 <li><code>create_text_search_configuration_statement</code></li>
 <li><code>create_trigger_statement</code></li>
 <li><code>create_type_statement</code></li>
@@ -2142,6 +2144,7 @@ DuckDB SQL dialect for in-process analytical database.
 <li><code>drop_sequence_statement</code></li>
 <li><code>drop_subscription</code></li>
 <li><code>drop_table_statement</code></li>
+<li><code>drop_tablespace_statement</code></li>
 <li><code>drop_text_search_configuration_statement</code></li>
 <li><code>drop_trigger_statement</code></li>
 <li><code>drop_type_statement</code></li>
@@ -2890,7 +2893,7 @@ Greenplum SQL dialect, a massively parallel Postgres.
 ```
 
 <details>
-<summary>Segment types (360)</summary>
+<summary>Segment types (363)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -2931,6 +2934,7 @@ Greenplum SQL dialect, a massively parallel Postgres.
 <li><code>alter_system_statement</code></li>
 <li><code>alter_table_action_segment</code></li>
 <li><code>alter_table_statement</code></li>
+<li><code>alter_tablespace_statement</code></li>
 <li><code>alter_text_search_configuration_statement</code></li>
 <li><code>alter_trigger</code></li>
 <li><code>alter_type_statement</code></li>
@@ -2999,6 +3003,7 @@ Greenplum SQL dialect, a massively parallel Postgres.
 <li><code>create_subscription</code></li>
 <li><code>create_table_as_statement</code></li>
 <li><code>create_table_statement</code></li>
+<li><code>create_tablespace_statement</code></li>
 <li><code>create_text_search_configuration_statement</code></li>
 <li><code>create_trigger_statement</code></li>
 <li><code>create_type_statement</code></li>
@@ -3049,6 +3054,7 @@ Greenplum SQL dialect, a massively parallel Postgres.
 <li><code>drop_sequence_statement</code></li>
 <li><code>drop_subscription</code></li>
 <li><code>drop_table_statement</code></li>
+<li><code>drop_tablespace_statement</code></li>
 <li><code>drop_text_search_configuration_statement</code></li>
 <li><code>drop_trigger_statement</code></li>
 <li><code>drop_type_statement</code></li>
@@ -5000,7 +5006,7 @@ pgvector = true
 ```
 
 <details>
-<summary>Segment types (355)</summary>
+<summary>Segment types (358)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -5041,6 +5047,7 @@ pgvector = true
 <li><code>alter_system_statement</code></li>
 <li><code>alter_table_action_segment</code></li>
 <li><code>alter_table_statement</code></li>
+<li><code>alter_tablespace_statement</code></li>
 <li><code>alter_text_search_configuration_statement</code></li>
 <li><code>alter_trigger</code></li>
 <li><code>alter_type_statement</code></li>
@@ -5108,6 +5115,7 @@ pgvector = true
 <li><code>create_subscription</code></li>
 <li><code>create_table_as_statement</code></li>
 <li><code>create_table_statement</code></li>
+<li><code>create_tablespace_statement</code></li>
 <li><code>create_text_search_configuration_statement</code></li>
 <li><code>create_trigger_statement</code></li>
 <li><code>create_type_statement</code></li>
@@ -5155,6 +5163,7 @@ pgvector = true
 <li><code>drop_sequence_statement</code></li>
 <li><code>drop_subscription</code></li>
 <li><code>drop_table_statement</code></li>
+<li><code>drop_tablespace_statement</code></li>
 <li><code>drop_text_search_configuration_statement</code></li>
 <li><code>drop_trigger_statement</code></li>
 <li><code>drop_type_statement</code></li>
@@ -5377,7 +5386,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 ```
 
 <details>
-<summary>Segment types (385)</summary>
+<summary>Segment types (388)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -5419,6 +5428,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 <li><code>alter_system_statement</code></li>
 <li><code>alter_table_action_segment</code></li>
 <li><code>alter_table_statement</code></li>
+<li><code>alter_tablespace_statement</code></li>
 <li><code>alter_text_search_configuration_statement</code></li>
 <li><code>alter_trigger</code></li>
 <li><code>alter_type_statement</code></li>
@@ -5500,6 +5510,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 <li><code>create_subscription</code></li>
 <li><code>create_table_as_statement</code></li>
 <li><code>create_table_statement</code></li>
+<li><code>create_tablespace_statement</code></li>
 <li><code>create_text_search_configuration_statement</code></li>
 <li><code>create_trigger_statement</code></li>
 <li><code>create_type_statement</code></li>
@@ -5554,6 +5565,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 <li><code>drop_sequence_statement</code></li>
 <li><code>drop_subscription</code></li>
 <li><code>drop_table_statement</code></li>
+<li><code>drop_tablespace_statement</code></li>
 <li><code>drop_text_search_configuration_statement</code></li>
 <li><code>drop_trigger_statement</code></li>
 <li><code>drop_type_statement</code></li>

@@ -966,6 +966,9 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | DropAssignmentStatement
         | DropCapacityStatement
         | DropCatalogStatement
+        | CreateTablespaceStatement
+        | AlterTablespaceStatement
+        | DropTablespaceStatement
         | DropCollationStatement
         | DropColumnClause
         | DropCredentialStatement

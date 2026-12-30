@@ -365,37 +365,6 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             .into(),
         ),
         (
-            "FunctionParameterListGrammarWithComments".into(),
-            NodeMatcher::new(SyntaxKind::FunctionParameterListWithComments, |_| {
-                Bracketed::new(vec![
-                    Delimited::new(vec![
-                        Sequence::new(vec![
-                            Ref::new("FunctionParameterGrammar").to_matchable(),
-                            AnyNumberOf::new(vec![
-                                Sequence::new(vec![
-                                    Ref::keyword("DEFAULT").to_matchable(),
-                                    one_of(vec![
-                                        Ref::new("LiteralGrammar").to_matchable(),
-                                        Ref::new("FunctionSegment").to_matchable(),
-                                    ])
-                                    .to_matchable(),
-                                ])
-                                .to_matchable(),
-                                Ref::new("CommentClauseSegment").to_matchable(),
-                            ])
-                            .to_matchable(),
-                        ])
-                        .to_matchable(),
-                    ])
-                    .config(|this| this.optional())
-                    .to_matchable(),
-                ])
-                .to_matchable()
-            })
-            .to_matchable()
-            .into(),
-        ),
-        (
             "DatabricksFunctionDefinitionGrammar".into(),
             NodeMatcher::new(SyntaxKind::FunctionDefinition, |_| {
                 Sequence::new(vec![
@@ -476,43 +445,9 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         (
             "CreateDatabricksFunctionStatementSegment".into(),
             NodeMatcher::new(SyntaxKind::CreateFunctionStatement, |_| {
-                Sequence::new(vec![
-                    Ref::keyword("CREATE").to_matchable(),
-                    Ref::new("OrReplaceGrammar").optional().to_matchable(),
-                    Ref::new("TemporaryGrammar").optional().to_matchable(),
-                    Ref::keyword("FUNCTION").to_matchable(),
-                    Ref::new("IfNotExistsGrammar").optional().to_matchable(),
-                    Ref::new("FunctionNameSegment").to_matchable(),
-                    Ref::new("FunctionParameterListGrammarWithComments").to_matchable(),
-                    Sequence::new(vec![
-                        Ref::keyword("RETURNS").to_matchable(),
-                        one_of(vec![
-                            Ref::new("DatatypeSegment").to_matchable(),
-                            Sequence::new(vec![
-                                Ref::keyword("TABLE").to_matchable(),
-                                Bracketed::new(vec![
-                                    Delimited::new(vec![
-                                        Sequence::new(vec![
-                                            Ref::new("ColumnReferenceSegment").to_matchable(),
-                                            Ref::new("DatatypeSegment").to_matchable(),
-                                            Ref::new("CommentGrammar").optional().to_matchable(),
-                                        ])
-                                        .to_matchable(),
-                                    ])
-                                    .to_matchable(),
-                                ])
-                                .config(|config| config.optional())
-                                .to_matchable(),
-                            ])
-                            .to_matchable(),
-                        ])
-                        .to_matchable(),
-                    ])
-                    .config(|this| this.optional())
-                    .to_matchable(),
+                sparksql::sql_function_statement(
                     Ref::new("DatabricksFunctionDefinitionGrammar").to_matchable(),
-                ])
-                .to_matchable()
+                )
             })
             .to_matchable()
             .into(),
@@ -3474,7 +3409,9 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                 ]),
                 None,
                 None,
-                None,
+                Some(vec![
+                    Ref::new("CreateSqlFunctionStatementSegment").to_matchable(),
+                ]),
                 Vec::new(),
                 false,
             ),

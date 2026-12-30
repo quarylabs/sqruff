@@ -33,9 +33,22 @@ pub fn raw_dialect() -> Dialect {
     let mut sqlite_dialect = sqlite_dialect;
     sqlite_dialect.name = DialectKind::Sqlite;
 
-    // SQLite permits an unterminated C-style comment at the end of input.
-    // Keep ANSI's nested-comment handling while accepting EOF as a terminator.
     sqlite_dialect.patch_lexer_matchers(vec![
+        Matcher::legacy(
+            "numeric_literal",
+            |s| {
+                s.as_bytes()
+                    .first()
+                    .is_some_and(|b| b.is_ascii_digit() || *b == b'.')
+            },
+            concat!(
+                r"(?>\d+(?:_\d+)*\.\d+(?:_\d+)*|\d+(?:_\d+)*\.(?![.\w])|",
+                r"\.\d+(?:_\d+)*|\d+(?:_\d+)*)(?:\.?[eE][+-]?\d+(?:_\d+)*)?((?<=\.)|(?=\b))",
+            ),
+            SyntaxKind::NumericLiteral,
+        ),
+        // SQLite permits an unterminated C-style comment at the end of input.
+        // Keep ANSI's nested-comment handling while accepting EOF as a terminator.
         Matcher::native(
             "block_comment",
             sqlite_block_comment,
@@ -69,9 +82,10 @@ pub fn raw_dialect() -> Dialect {
     // SQLite hexadecimal literals must be tokenized before ordinary numeric
     // literals, which would otherwise consume only the leading zero.
     sqlite_dialect.insert_lexer_matchers(
-        vec![Matcher::regex(
+        vec![Matcher::legacy(
             "hexadecimal_literal",
-            r"0[xX][\da-fA-F]+",
+            |s| s.starts_with("0x") || s.starts_with("0X"),
+            r"0[xX][\da-fA-F]+(?:_[\da-fA-F]+)*(?![.\w])",
             SyntaxKind::NumericLiteral,
         )],
         "numeric_literal",

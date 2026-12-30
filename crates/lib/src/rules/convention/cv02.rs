@@ -17,10 +17,10 @@ use crate::core::rules::{Erased, ErasedRule, LintResult, Rule, RuleGroups};
 /// However, they have compatibility issues across different database systems.
 ///
 /// ```sql
-/// SELECT ifnull(foo, 0) AS bar,
+/// SELECT ifnull(foo, 0) AS bar
 /// FROM baz;
 ///
-/// SELECT nvl(foo, 0) AS bar,
+/// SELECT nvl(foo, 0) AS bar
 /// FROM baz;
 /// ```
 ///
@@ -33,7 +33,7 @@ use crate::core::rules::{Erased, ErasedRule, LintResult, Rule, RuleGroups};
 /// robustness.
 ///
 /// ```sql
-/// SELECT coalesce(foo, 0) AS bar,
+/// SELECT coalesce(foo, 0) AS bar
 /// FROM baz;
 /// ```
 #[derive(Debug, Default, Clone)]
@@ -59,10 +59,10 @@ impl Rule for RuleCV02 {
 `IFNULL` or `NVL` are used to fill `NULL` values.
 
 ```sql
-SELECT ifnull(foo, 0) AS bar,
+SELECT ifnull(foo, 0) AS bar
 FROM baz;
 
-SELECT nvl(foo, 0) AS bar,
+SELECT nvl(foo, 0) AS bar
 FROM baz;
 ```
 
@@ -71,7 +71,7 @@ FROM baz;
 Use COALESCE instead. COALESCE is universally supported, whereas Redshift doesn’t support IFNULL and BigQuery doesn’t support NVL. Additionally, COALESCE is more flexible and accepts an arbitrary number of arguments.
 
 ```sql
-SELECT coalesce(foo, 0) AS bar,
+SELECT coalesce(foo, 0) AS bar
 FROM baz;
 ```
 "#

@@ -264,7 +264,7 @@ JOIN customers on orders.id = customers.user_id
 
 SELECT
     table1.a,
-    table_alias.b,
+    table_alias.b
 FROM
     table1
     LEFT JOIN table1 AS table_alias ON

@@ -288,7 +288,7 @@ In this example, alias `o` is used for the orders table.
 
 ```sql
 SELECT
-    SUM(o.amount) as order_amount,
+    SUM(o.amount) as order_amount
 FROM orders as o
 ```
 
@@ -300,7 +300,7 @@ See also: [AL07](#aliasingforbid).
 
 ```sql
 SELECT
-    SUM(orders.amount) as order_amount,
+    SUM(orders.amount) as order_amount
 FROM orders
 
 SELECT
@@ -355,7 +355,7 @@ JOIN customers on orders.id = customers.user_id
 
 SELECT
     table1.a,
-    table_alias.b,
+    table_alias.b
 FROM
     table1
     LEFT JOIN table1 AS table_alias ON
@@ -1083,10 +1083,10 @@ Use 'COALESCE' instead of 'IFNULL' or 'NVL'.
 `IFNULL` or `NVL` are used to fill `NULL` values.
 
 ```sql
-SELECT ifnull(foo, 0) AS bar,
+SELECT ifnull(foo, 0) AS bar
 FROM baz;
 
-SELECT nvl(foo, 0) AS bar,
+SELECT nvl(foo, 0) AS bar
 FROM baz;
 ```
 
@@ -1095,7 +1095,7 @@ FROM baz;
 Use COALESCE instead. COALESCE is universally supported, whereas Redshift doesn’t support IFNULL and BigQuery doesn’t support NVL. Additionally, COALESCE is more flexible and accepts an arbitrary number of arguments.
 
 ```sql
-SELECT coalesce(foo, 0) AS bar,
+SELECT coalesce(foo, 0) AS bar
 FROM baz;
 ```
 

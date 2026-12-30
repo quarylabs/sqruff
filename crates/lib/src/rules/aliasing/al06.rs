@@ -111,7 +111,7 @@ In this example, alias `o` is used for the orders table.
 
 ```sql
 SELECT
-    SUM(o.amount) as order_amount,
+    SUM(o.amount) as order_amount
 FROM orders as o
 ```
 
@@ -123,7 +123,7 @@ See also: [AL07](#aliasingforbid).
 
 ```sql
 SELECT
-    SUM(orders.amount) as order_amount,
+    SUM(orders.amount) as order_amount
 FROM orders
 
 SELECT

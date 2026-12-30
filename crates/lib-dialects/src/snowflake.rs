@@ -27,6 +27,14 @@ use sqruff_lib_core::value::Value;
 
 sqruff_lib_core::dialect_config!(SnowflakeDialectConfig {});
 
+fn date_part_function_names(names: &[&str]) -> Matchable {
+    MultiStringParser::new(
+        names.iter().map(|name| (*name).to_string()).collect(),
+        SyntaxKind::FunctionNameIdentifier,
+    )
+    .to_matchable()
+}
+
 /// Keep branch terminators out of nested expressions such as CASE ... ELSE ... END.
 fn scripting_if_branch_body(terminators: Vec<Matchable>) -> Matchable {
     AnyNumberOf::new(vec![
@@ -2240,7 +2248,6 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         (
             "FunctionContentsExpressionGrammar".into(),
             one_of(vec![
-                Ref::new("DatetimeUnitSegment").to_matchable(),
                 Ref::new("NamedParameterExpressionSegment").to_matchable(),
                 Ref::new("ReferencedVariableNameSegment").to_matchable(),
                 Ref::new("LambdaExpressionSegment").to_matchable(),
@@ -2675,6 +2682,117 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         "TIMEZONE_MINUTE",
         "TZM",
     ]);
+
+    // Only unqualified built-ins give bare date parts special meaning. A
+    // column named year in a UDF, or in the other arguments, stays a column.
+    snowflake_dialect.add([
+        (
+            "DatePartArgumentGrammar".into(),
+            one_of(vec![
+                Ref::new("DatetimeUnitSegment").to_matchable(),
+                Ref::new("FunctionContentsExpressionGrammar").to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "FirstDatePartFunctionNameSegment".into(),
+            NodeMatcher::new(SyntaxKind::FunctionName, |_| {
+                date_part_function_names(&[
+                    "DATEADD",
+                    "TIMEADD",
+                    "TIMESTAMPADD",
+                    "DATEDIFF",
+                    "TIMEDIFF",
+                    "TIMESTAMPDIFF",
+                    "DATE_TRUNC",
+                    "DATE_PART",
+                    "EXTRACT",
+                ])
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "FirstDatePartFunctionContentsSegment".into(),
+            NodeMatcher::new(SyntaxKind::FunctionContents, |_| {
+                Bracketed::new(vec![
+                    Ref::new("DatePartArgumentGrammar").to_matchable(),
+                    one_of(vec![
+                        Sequence::new(vec![
+                            Ref::new("CommaSegment").to_matchable(),
+                            Ref::new("FunctionContentsGrammar").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("FROM").to_matchable(),
+                            Ref::new("ExpressionSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "SecondDatePartFunctionNameSegment".into(),
+            NodeMatcher::new(SyntaxKind::FunctionName, |_| {
+                date_part_function_names(&["LAST_DAY", "TRUNC", "TRUNCATE"])
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "SecondDatePartFunctionContentsSegment".into(),
+            NodeMatcher::new(SyntaxKind::FunctionContents, |_| {
+                // TRUNC also accepts an expression for the numeric scale.
+                Bracketed::new(vec![
+                    Ref::new("FunctionContentsExpressionGrammar").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::new("CommaSegment").to_matchable(),
+                        Ref::new("DatePartArgumentGrammar").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+    ]);
+    let function = snowflake_dialect
+        .grammar("FunctionSegment")
+        .as_node_matcher_ref()
+        .unwrap()
+        .match_grammar(&snowflake_dialect);
+    let date_parts = [
+        (
+            "FirstDatePartFunctionNameSegment",
+            "FirstDatePartFunctionContentsSegment",
+        ),
+        (
+            "SecondDatePartFunctionNameSegment",
+            "SecondDatePartFunctionContentsSegment",
+        ),
+    ]
+    .into_iter()
+    .map(|(name, contents)| {
+        Sequence::new(vec![
+            Ref::new(name).to_matchable(),
+            Ref::new(contents).to_matchable(),
+            Ref::new("PostFunctionGrammar").optional().to_matchable(),
+        ])
+        .to_matchable()
+    })
+    .collect_vec();
+    snowflake_dialect.replace_grammar(
+        "FunctionSegment",
+        function.copy(Some(date_parts), Some(0), None, None, vec![], false),
+    );
 
     snowflake_dialect.replace_grammar(
         "FunctionNameSegment",

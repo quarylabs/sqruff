@@ -536,6 +536,7 @@ pub(crate) fn tsql_unreserved_keywords() -> HashSet<&'static str> {
         "BLOCKSIZE",
         "BULK_LOGGED",
         "BUFFERCOUNT",
+        "BUCKET_COUNT",
         "CACHE",
         "CALLER",
         "CATALOG_COLLATION",

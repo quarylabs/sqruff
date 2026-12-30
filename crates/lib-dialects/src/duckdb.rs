@@ -65,6 +65,7 @@ pub fn raw_dialect() -> Dialect {
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "ASOF");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "COMPRESSION");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "COMPRESSION_LEVEL");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "DATABASES");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "DATEFORMAT");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "DELIM");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "DRIVER");
@@ -92,6 +93,7 @@ pub fn raw_dialect() -> Dialect {
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "STRUCT");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "SUFFIX");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "TIMESTAMPFORMAT");
+    duckdb_dialect.add_keyword_to_set("unreserved_keywords", "VARIABLES");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "VIRTUAL");
     duckdb_dialect.add_keyword_to_set("unreserved_keywords", "WRITE_PARTITION_COLUMNS");
 
@@ -360,15 +362,67 @@ pub fn raw_dialect() -> Dialect {
             .into(),
         ),
         (
-            "DescribeStatementSegment".into(),
-            Sequence::new(vec![
-                Ref::keyword("DESCRIBE").to_matchable(),
-                one_of(vec![
-                    Ref::new("SingleIdentifierGrammar").to_matchable(),
-                    Ref::new("SelectStatementSegment").to_matchable(),
+            // What follows `DESCRIBE`, `DESC` or `SHOW`, which DuckDB treats as
+            // the same statement. `TABLES`, `DATABASES`, `SCHEMAS` and
+            // `VARIABLES` list catalog objects; any other name is a table to
+            // describe.
+            // https://duckdb.org/docs/stable/guides/meta/describe
+            // https://duckdb.org/docs/stable/guides/meta/list_tables
+            "DescribeTargetGrammar".into(),
+            one_of(vec![
+                Sequence::new(vec![
+                    Ref::keyword("ALL").to_matchable(),
+                    Ref::keyword("TABLES").optional().to_matchable(),
+                ])
+                .to_matchable(),
+                Sequence::new(vec![
+                    Ref::keyword("TABLES").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("FROM").to_matchable(),
+                        Ref::new("SchemaReferenceSegment").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable(),
+                Ref::keyword("DATABASES").to_matchable(),
+                Ref::keyword("SCHEMAS").to_matchable(),
+                Ref::keyword("VARIABLES").to_matchable(),
+                Ref::new("SelectableGrammar").to_matchable(),
+                Sequence::new(vec![
+                    Ref::keyword("TABLE").optional().to_matchable(),
+                    Ref::new("TableReferenceSegment").to_matchable(),
                 ])
                 .to_matchable(),
             ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DescribeStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::DescribeStatement, |_| {
+                Sequence::new(vec![
+                    one_of(vec![
+                        Ref::keyword("DESCRIBE").to_matchable(),
+                        Ref::keyword("DESC").to_matchable(),
+                    ])
+                    .to_matchable(),
+                    Ref::new("DescribeTargetGrammar").optional().to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ShowStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ShowStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("SHOW").to_matchable(),
+                    Ref::new("DescribeTargetGrammar").optional().to_matchable(),
+                ])
+                .to_matchable()
+            })
             .to_matchable()
             .into(),
         ),

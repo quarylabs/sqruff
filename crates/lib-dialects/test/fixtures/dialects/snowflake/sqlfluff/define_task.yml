@@ -37,3 +37,83 @@ file:
               - numeric_literal: '1'
             - end_bracket: )
 - statement_terminator: ;
+- statement:
+  - create_task_statement:
+    - keyword: DEFINE
+    - keyword: TASK
+    - object_reference:
+      - naked_identifier: my_db
+      - dot: .
+      - naked_identifier: public
+      - dot: .
+      - naked_identifier: my_task
+    - parameter: WAREHOUSE
+    - comparison_operator:
+      - raw_comparison_operator: =
+    - quoted_literal: '''MY_WH'''
+    - keyword: SCHEDULE
+    - comparison_operator:
+      - raw_comparison_operator: =
+    - quoted_literal: '''USING CRON 0 5 * * * UTC'''
+    - keyword: STARTED
+    - keyword: AS
+    - statement:
+      - select_statement:
+        - select_clause:
+          - keyword: SELECT
+          - select_clause_element:
+            - numeric_literal: '1'
+- statement_terminator: ;
+- statement:
+  - create_task_statement:
+    - keyword: DEFINE
+    - keyword: TASK
+    - object_reference:
+      - quoted_identifier: '"suspended task"'
+    - keyword: USER_TASK_MANAGED_INITIAL_WAREHOUSE_SIZE
+    - comparison_operator:
+      - raw_comparison_operator: =
+    - warehouse_size: '''XSMALL'''
+    - keyword: SUSPENDED
+    - keyword: AS
+    - statement:
+      - select_statement:
+        - select_clause:
+          - keyword: SELECT
+          - select_clause_element:
+            - numeric_literal: '1'
+- statement_terminator: ;
+- statement:
+  - create_task_statement:
+    - keyword: DEFINE
+    - keyword: TASK
+    - object_reference:
+      - naked_identifier: child_task
+    - keyword: AFTER
+    - object_reference:
+      - naked_identifier: parent_task
+    - keyword: WHEN
+    - snowflake_task_expression_segment:
+      - expression:
+        - function:
+          - function_name:
+            - system_function_name: SYSTEM$STREAM_HAS_DATA
+          - function_contents:
+            - bracketed:
+              - start_bracket: (
+              - expression:
+                - quoted_literal: '''my_stream'''
+              - end_bracket: )
+    - keyword: STARTED
+    - keyword: AS
+    - statement:
+      - call_segment:
+        - keyword: CALL
+        - function:
+          - function_name:
+            - function_name_identifier: my_proc
+          - function_contents:
+            - bracketed:
+              - start_bracket: (
+              - end_bracket: )
+- statement_terminator: ;

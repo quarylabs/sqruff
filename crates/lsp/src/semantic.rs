@@ -470,6 +470,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | DropPolicyStatement
         | LoadStatement
         | ResetStatement
+        | LinenoStatement
         | ListenStatement
         | NotifyStatement
         | UnlistenStatement

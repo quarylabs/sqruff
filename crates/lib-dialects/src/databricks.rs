@@ -298,23 +298,14 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                 Sequence::new(vec![
                     Ref::new("NotebookStart").optional().to_matchable(),
                     one_of(vec![
-                        Sequence::new(vec![
-                            // A directive may carry content on its opening line and
-                            // still be followed by additional magic body lines.
-                            one_of(vec![
-                                Ref::new("MagicStartGrammar").to_matchable(),
-                                Ref::new("MagicSingleLineGrammar").to_matchable(),
-                            ])
-                            .config(|config| {
-                                config.optional();
-                            })
-                            .to_matchable(),
-                            AnyNumberOf::new(vec![Ref::new("MagicLineGrammar").to_matchable()])
-                                .config(|config| {
-                                    config.optional();
-                                })
-                                .to_matchable(),
+                        // A line quoting another directive (e.g. %pip in a
+                        // %md cell) still belongs to this cell.
+                        AnyNumberOf::new(vec![
+                            Ref::new("MagicLineGrammar").to_matchable(),
+                            Ref::new("MagicSingleLineGrammar").to_matchable(),
+                            Ref::new("MagicStartGrammar").to_matchable(),
                         ])
+                        .config(|config| config.min_times(1))
                         .to_matchable(),
                         AnyNumberOf::new(vec![Ref::new("BareMagicCellGrammar").to_matchable()])
                             .to_matchable(),

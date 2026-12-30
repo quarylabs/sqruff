@@ -65,9 +65,8 @@ file:
               - comma: ','
               - expression:
                 - numeric_literal: '1'
-              - expression:
-                - column_reference:
-                  - naked_identifier: AS
+              - index_column_definition:
+                - naked_identifier: AS
               - expression:
                 - column_reference:
                   - naked_identifier: c

@@ -1677,7 +1677,7 @@ Apache Doris SQL dialect, based on MySQL.
 ```
 
 <details>
-<summary>Segment types (280)</summary>
+<summary>Segment types (286)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -1721,6 +1721,8 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>characteristic_statement</code></li>
 <li><code>check_table_statement</code></li>
 <li><code>checksum_table_statement</code></li>
+<li><code>client_command_ignored</code></li>
+<li><code>client_short_command</code></li>
 <li><code>collation_reference</code></li>
 <li><code>colon</code></li>
 <li><code>column_constraint_segment</code></li>
@@ -1763,6 +1765,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>definer_segment</code></li>
 <li><code>delete_statement</code></li>
 <li><code>delete_target_table</code></li>
+<li><code>delimiter_argument</code></li>
 <li><code>delimiter_statement</code></li>
 <li><code>describe_statement</code></li>
 <li><code>distribution_segment</code></li>
@@ -1916,6 +1919,8 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>single_quote</code></li>
 <li><code>single_quote_with_n</code></li>
 <li><code>slice</code></li>
+<li><code>source_file_name</code></li>
+<li><code>source_statement</code></li>
 <li><code>star</code></li>
 <li><code>start_bracket</code></li>
 <li><code>start_curly_bracket</code></li>
@@ -1932,6 +1937,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>table_reference</code></li>
 <li><code>template_loop</code></li>
 <li><code>temporal_query</code></li>
+<li><code>tilde</code></li>
 <li><code>time_zone_grammar</code></li>
 <li><code>transaction_statement</code></li>
 <li><code>trigger_reference</code></li>
@@ -3753,7 +3759,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 ```
 
 <details>
-<summary>Segment types (281)</summary>
+<summary>Segment types (286)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -3798,6 +3804,8 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>characteristic_statement</code></li>
 <li><code>check_table_statement</code></li>
 <li><code>checksum_table_statement</code></li>
+<li><code>client_command_ignored</code></li>
+<li><code>client_short_command</code></li>
 <li><code>collation_reference</code></li>
 <li><code>colon</code></li>
 <li><code>column_constraint_segment</code></li>
@@ -3839,11 +3847,11 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>definer_segment</code></li>
 <li><code>delete_statement</code></li>
 <li><code>delete_target_table</code></li>
+<li><code>delimiter_argument</code></li>
 <li><code>delimiter_statement</code></li>
 <li><code>describe_statement</code></li>
 <li><code>divide</code></li>
 <li><code>do_statement</code></li>
-<li><code>dollar_quote</code></li>
 <li><code>dot</code></li>
 <li><code>double_ampersand</code></li>
 <li><code>double_quote</code></li>
@@ -3989,6 +3997,8 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>single_quote</code></li>
 <li><code>single_quote_with_n</code></li>
 <li><code>slice</code></li>
+<li><code>source_file_name</code></li>
+<li><code>source_statement</code></li>
 <li><code>star</code></li>
 <li><code>start_bracket</code></li>
 <li><code>start_curly_bracket</code></li>
@@ -4007,6 +4017,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>table_reference</code></li>
 <li><code>template_loop</code></li>
 <li><code>temporal_query</code></li>
+<li><code>tilde</code></li>
 <li><code>time_zone_grammar</code></li>
 <li><code>transaction_statement</code></li>
 <li><code>trigger_reference</code></li>
@@ -4363,7 +4374,7 @@ MySQL SQL dialect for the popular open-source database.
 ```
 
 <details>
-<summary>Segment types (273)</summary>
+<summary>Segment types (279)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -4407,6 +4418,8 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>characteristic_statement</code></li>
 <li><code>check_table_statement</code></li>
 <li><code>checksum_table_statement</code></li>
+<li><code>client_command_ignored</code></li>
+<li><code>client_short_command</code></li>
 <li><code>collation_reference</code></li>
 <li><code>colon</code></li>
 <li><code>column_constraint_segment</code></li>
@@ -4449,6 +4462,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>definer_segment</code></li>
 <li><code>delete_statement</code></li>
 <li><code>delete_target_table</code></li>
+<li><code>delimiter_argument</code></li>
 <li><code>delimiter_statement</code></li>
 <li><code>describe_statement</code></li>
 <li><code>divide</code></li>
@@ -4594,6 +4608,8 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>single_quote</code></li>
 <li><code>single_quote_with_n</code></li>
 <li><code>slice</code></li>
+<li><code>source_file_name</code></li>
+<li><code>source_statement</code></li>
 <li><code>star</code></li>
 <li><code>start_bracket</code></li>
 <li><code>start_curly_bracket</code></li>
@@ -4611,6 +4627,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>table_reference</code></li>
 <li><code>template_loop</code></li>
 <li><code>temporal_query</code></li>
+<li><code>tilde</code></li>
 <li><code>time_zone_grammar</code></li>
 <li><code>transaction_statement</code></li>
 <li><code>trigger_reference</code></li>
@@ -6712,7 +6729,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 ```
 
 <details>
-<summary>Segment types (289)</summary>
+<summary>Segment types (295)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -6756,6 +6773,8 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>characteristic_statement</code></li>
 <li><code>check_table_statement</code></li>
 <li><code>checksum_table_statement</code></li>
+<li><code>client_command_ignored</code></li>
+<li><code>client_short_command</code></li>
 <li><code>collation_reference</code></li>
 <li><code>colon</code></li>
 <li><code>column_constraint_segment</code></li>
@@ -6799,6 +6818,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>definer_segment</code></li>
 <li><code>delete_statement</code></li>
 <li><code>delete_target_table</code></li>
+<li><code>delimiter_argument</code></li>
 <li><code>delimiter_statement</code></li>
 <li><code>describe_statement</code></li>
 <li><code>distribution_segment</code></li>
@@ -6958,6 +6978,8 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>single_quote</code></li>
 <li><code>single_quote_with_n</code></li>
 <li><code>slice</code></li>
+<li><code>source_file_name</code></li>
+<li><code>source_statement</code></li>
 <li><code>star</code></li>
 <li><code>start_angle_bracket</code></li>
 <li><code>start_bracket</code></li>
@@ -6976,6 +6998,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>table_reference</code></li>
 <li><code>template_loop</code></li>
 <li><code>temporal_query</code></li>
+<li><code>tilde</code></li>
 <li><code>time_zone_grammar</code></li>
 <li><code>transaction_statement</code></li>
 <li><code>trigger_reference</code></li>

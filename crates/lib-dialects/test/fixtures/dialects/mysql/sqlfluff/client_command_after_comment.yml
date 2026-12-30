@@ -1,0 +1,17 @@
+file:
+- source_statement:
+  - keyword: SOURCE
+  - source_file_name: after_comment.sql
+- delimiter_statement:
+  - keyword: DELIMITER
+  - delimiter_argument: $$
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - numeric_literal: '1'
+- statement_terminator: $$
+- delimiter_statement:
+  - keyword: DELIMITER
+  - delimiter_argument: ;

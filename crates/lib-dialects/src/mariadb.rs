@@ -441,6 +441,14 @@ fn union_table_option() -> Matchable {
 pub fn raw_dialect() -> Dialect {
     let mut mariadb = mysql::raw_dialect();
     mariadb.name = DialectKind::Mariadb;
+    // MariaDB allows dollar signs in identifiers but has no dollar quotes.
+    let matchers = mariadb
+        .lexer_matchers()
+        .iter()
+        .filter(|m| !matches!(m.name(), "dollar_quote" | "dollar_quote_opener"))
+        .cloned()
+        .collect();
+    mariadb.set_lexer_matchers(matchers);
 
     mariadb.sets_mut("character_set_names").remove("GB18030");
 

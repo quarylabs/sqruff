@@ -1,8 +1,7 @@
 file:
-- statement:
-  - delimiter_statement:
-    - keyword: DELIMITER
-- statement_terminator: '~'
+- delimiter_statement:
+  - keyword: DELIMITER
+  - delimiter_argument: '~'
 - statement:
   - select_statement:
     - select_clause:
@@ -10,7 +9,6 @@ file:
       - select_clause_element:
         - numeric_literal: '1'
 - statement_terminator: '~'
-- statement:
-  - delimiter_statement:
-    - keyword: DELIMITER
-- statement_terminator: ;
+- delimiter_statement:
+  - keyword: DELIMITER
+  - delimiter_argument: ;

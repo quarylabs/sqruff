@@ -600,6 +600,7 @@ fn mysql_rejects_mariadb_alter_table_conditions() {
         "ALTER TABLE t DROP INDEX IF EXISTS idx;",
         "ALTER TABLE t ADD INDEX IF NOT EXISTS idx (a);",
         "ALTER TABLE t ALTER KEY IF EXISTS idx NOT IGNORED;",
+        "ALTER TABLE t RENAME COLUMN IF EXISTS a TO b;",
     ] {
         let (tokens, lex_errors) = lexer.lex(&tables, sql);
         assert!(lex_errors.is_empty(), "{sql}");

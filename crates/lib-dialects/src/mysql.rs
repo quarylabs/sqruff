@@ -3341,10 +3341,9 @@ pub fn raw_dialect() -> Dialect {
                             // Rename column
                             Sequence::new(vec![
                                 Ref::keyword("COLUMN").to_matchable(),
-                                // MariaDB accepts an optional `IF EXISTS` here.
-                                // MySQL shares this grammar, so the clause is
-                                // parsed permissively for both dialects.
-                                Ref::new("IfExistsGrammar").optional().to_matchable(),
+                                Ref::new("AlterTableIfExistsGrammar")
+                                    .optional()
+                                    .to_matchable(),
                                 Ref::new("ColumnReferenceSegment").to_matchable(),
                                 Ref::keyword("TO").to_matchable(),
                                 Ref::new("ColumnReferenceSegment").to_matchable(),

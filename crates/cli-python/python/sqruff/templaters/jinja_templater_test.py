@@ -182,6 +182,47 @@ def test_jinja_fully_covered_template_constructs_render_func_once(monkeypatch):
     assert calls == 1
 
 
+@pytest.mark.parametrize("macro_source", ["path", "inline"])
+@pytest.mark.parametrize(
+    "return_tag", ["{{ return(value) }}", "{% do return(value) %}"]
+)
+def test_jinja_nested_macro_return(tmp_path, macro_source, return_tag):
+    """Returning from a same-file macro must not return from its caller (#8729)."""
+    macros = (
+        "{% macro inner(value, context, obj) %}"
+        + return_tag
+        + "unreachable{% endmacro %}"
+        "{% macro middle(value) %}"
+        "{% do return(inner(value, context='context', obj='obj')) %}"
+        "unreachable{% endmacro %}"
+        "{% macro outer() %}"
+        "{% set values = middle({'a': 'x', 'b': 'y'}) %}"
+        "CASE input_col"
+        "{% for key, value in values.items() %}"
+        " WHEN '{{ key }}' THEN '{{ value }}'"
+        "{% endfor %} END AS output_col"
+        "{% endmacro %}"
+    )
+    paths = []
+    query = "SELECT {{ outer() }} FROM my_table\n"
+    if macro_source == "path":
+        macro_file = tmp_path / "macros.sql"
+        macro_file.write_text(macros, encoding="utf-8")
+        paths.append(str(macro_file))
+    else:
+        query = macros + query
+
+    config = _jinja_config(macro_paths=paths, apply_dbt_builtins=True)
+    rendered, violations = JinjaTemplater().process(
+        in_str=query, fname="test.sql", config=config
+    )
+    assert not violations
+    assert rendered.templated_str == (
+        "SELECT CASE input_col WHEN 'a' THEN 'x' WHEN 'b' THEN 'y'"
+        " END AS output_col FROM my_table\n"
+    )
+
+
 def test_jinja_macro_compiled_once(tmp_path, monkeypatch):
     """A macro file is compiled once, then reused for every rendered file."""
     macro_file = tmp_path / "macros.sql"

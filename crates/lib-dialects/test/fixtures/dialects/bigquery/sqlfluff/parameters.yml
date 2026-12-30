@@ -90,7 +90,9 @@ file:
               - expression:
                 - quoted_literal: '"%Y%m"'
               - comma: ','
-              - date_part: year
+              - expression:
+                - column_reference:
+                  - naked_identifier: year
               - end_bracket: )
 - statement_terminator: ;
 - statement:

@@ -44,7 +44,9 @@ file:
           - function_contents:
             - bracketed:
               - start_bracket: (
-              - date_part: DAY
+              - expression:
+                - column_reference:
+                  - naked_identifier: DAY
               - comma: ','
               - expression:
                 - numeric_literal:

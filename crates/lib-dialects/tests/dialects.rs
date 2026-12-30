@@ -479,6 +479,20 @@ fn clickhouse_regexp_rejects_not_and_escape() {
 }
 
 #[test]
+fn clickhouse_index_granularity_rejects_non_integers() {
+    let dialect = kind_to_dialect(&DialectKind::Clickhouse, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    let sql = "ALTER TABLE t ADD INDEX idx_a a TYPE minmax GRANULARITY 1.5;";
+    let (tokens, lex_errors) = lexer.lex(&tables, sql);
+    assert!(lex_errors.is_empty(), "{sql}");
+    let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+    assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+}
+
+#[test]
 fn databricks_replace_using_requires_sequence_by() {
     let dialect = kind_to_dialect(&DialectKind::Databricks, None).unwrap();
     let tables = Tables::default();

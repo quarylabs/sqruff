@@ -3666,7 +3666,8 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                     .to_matchable(),
                     Sequence::new(vec![
                         Ref::keyword("GRANULARITY").to_matchable(),
-                        Ref::new("NumericLiteralSegment").to_matchable(),
+                        // ClickHouse reads it with `ParserUnsignedInteger`: no decimals or exponents.
+                        RegexParser::new(r"[0-9]+", SyntaxKind::NumericLiteral).to_matchable(),
                     ])
                     .config(|this| this.optional())
                     .to_matchable(),

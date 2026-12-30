@@ -7802,6 +7802,23 @@ pub fn raw_dialect() -> Dialect {
         .to_matchable(),
     );
 
+    // ---- TemporalQuerySegment: flashback query `AS OF TIMESTAMP|SCN <expr>` ----
+    // https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/SELECT.html
+    oracle.replace_grammar(
+        "TemporalQuerySegment",
+        Sequence::new(vec![
+            Ref::keyword("AS").to_matchable(),
+            Ref::keyword("OF").to_matchable(),
+            one_of(vec![
+                Ref::keyword("SCN").to_matchable(),
+                Ref::keyword("TIMESTAMP").to_matchable(),
+            ])
+            .to_matchable(),
+            Ref::new("ExpressionSegment").to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
     // ---- Oracle physical attributes ----
     oracle.add([
         (

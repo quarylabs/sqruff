@@ -7444,7 +7444,7 @@ T-SQL dialect for Microsoft SQL Server and Azure SQL.
 ```
 
 <details>
-<summary>Segment types (334)</summary>
+<summary>Segment types (337)</summary>
 <ul>
 <li><code>action_parameter</code></li>
 <li><code>aggregate_order_by_clause</code></li>
@@ -7541,6 +7541,7 @@ T-SQL dialect for Microsoft SQL Server and Azure SQL.
 <li><code>create_view_statement</code></li>
 <li><code>create_xml_schema_collection_statement</code></li>
 <li><code>cte_column_list</code></li>
+<li><code>cube_rollup_clause</code></li>
 <li><code>cursor_definition</code></li>
 <li><code>data_type</code></li>
 <li><code>data_type_identifier</code></li>
@@ -7628,6 +7629,8 @@ T-SQL dialect for Microsoft SQL Server and Azure SQL.
 <li><code>grant_statement</code></li>
 <li><code>graph_table_constraint</code></li>
 <li><code>groupby_clause</code></li>
+<li><code>grouping_expression_list</code></li>
+<li><code>grouping_sets_clause</code></li>
 <li><code>hash_identifier</code></li>
 <li><code>having_clause</code></li>
 <li><code>identifier_list</code></li>

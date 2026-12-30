@@ -1286,3 +1286,26 @@ fn bracketed_matching_modes() {
         }
     }
 }
+
+#[test]
+fn postgres_rejects_duplicate_limit_and_offset() {
+    let dialect = kind_to_dialect(&DialectKind::Postgres, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    // PostgreSQL allows one OFFSET and one LIMIT or FETCH clause, in either order.
+    for sql in [
+        "SELECT a FROM t OFFSET 2 LIMIT 3 OFFSET 4;",
+        "SELECT a FROM t OFFSET 2 LIMIT 3 FETCH FIRST 1 ROW ONLY;",
+        "SELECT a FROM t OFFSET 2 FETCH FIRST 1 ROW ONLY OFFSET 4;",
+        "SELECT a FROM t LIMIT 3 LIMIT 4;",
+        "SELECT a FROM t LIMIT 3 FETCH FIRST 1 ROW ONLY;",
+        "SELECT a FROM t FETCH FIRST 1 ROW ONLY FETCH NEXT 2 ROWS ONLY;",
+    ] {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+    }
+}

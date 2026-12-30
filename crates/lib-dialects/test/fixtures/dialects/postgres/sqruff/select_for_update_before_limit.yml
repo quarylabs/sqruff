@@ -48,6 +48,7 @@ file:
     - limit_clause:
       - keyword: LIMIT
       - numeric_literal: '1'
+    - offset_clause:
       - keyword: OFFSET
       - numeric_literal: '2'
 - statement_terminator: ;

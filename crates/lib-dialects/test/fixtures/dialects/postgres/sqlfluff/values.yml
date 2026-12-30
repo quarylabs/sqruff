@@ -163,6 +163,7 @@ file:
     - limit_clause:
       - keyword: limit
       - numeric_literal: '1'
+    - offset_clause:
       - keyword: offset
       - numeric_literal: '1'
 - statement_terminator: ;

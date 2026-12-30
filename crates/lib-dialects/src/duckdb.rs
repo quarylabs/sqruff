@@ -41,6 +41,12 @@ pub fn raw_dialect() -> Dialect {
     let postgres_expression_c = postgres_dialect.grammar("Expression_C_Grammar");
     let mut duckdb_dialect = postgres_dialect;
     duckdb_dialect.name = DialectKind::Duckdb;
+    // DuckDB lists OFFSET, FETCH and LIMIT as separate clauses, so keep the
+    // ANSI LIMIT ... OFFSET segment shape for it.
+    duckdb_dialect.add([(
+        "LimitClauseSegment".into(),
+        ansi_dialect.grammar("LimitClauseSegment").into(),
+    )]);
 
     duckdb_dialect.sets_mut("datetime_units").extend([
         "DAYS",

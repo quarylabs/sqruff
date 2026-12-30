@@ -2695,6 +2695,28 @@ pub fn raw_dialect() -> Dialect {
             .into(),
         ),
         (
+            "LimitClauseSegment".into(),
+            NodeMatcher::new(SyntaxKind::LimitClause, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("LIMIT").to_matchable(),
+                    MetaSegment::indent().to_matchable(),
+                    optionally_bracketed(vec![
+                        one_of(vec![
+                            Ref::new("NumericLiteralSegment").to_matchable(),
+                            Ref::new("ExpressionSegment").to_matchable(),
+                            Ref::keyword("ALL").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                    MetaSegment::dedent().to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
             "OffsetClauseSegment".into(),
             NodeMatcher::new(SyntaxKind::OffsetClause, |_| {
                 Sequence::new(vec![
@@ -2754,7 +2776,7 @@ pub fn raw_dialect() -> Dialect {
                     Ref::new("NamedWindowSegment").optional().to_matchable(),
                     Ref::new("OrderByClauseSegment").optional().to_matchable(),
                     Ref::new("ForClauseSegment").optional().to_matchable(),
-                    // PostgreSQL accepts LIMIT and OFFSET in either order.
+                    // PostgreSQL accepts one OFFSET and one of LIMIT or FETCH in either order.
                     one_of(vec![
                         Sequence::new(vec![
                             Ref::new("LimitClauseSegment").to_matchable(),
@@ -2766,10 +2788,19 @@ pub fn raw_dialect() -> Dialect {
                             Ref::new("LimitClauseSegment").optional().to_matchable(),
                         ])
                         .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::new("FetchClauseSegment").to_matchable(),
+                            Ref::new("OffsetClauseSegment").optional().to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::new("OffsetClauseSegment").to_matchable(),
+                            Ref::new("FetchClauseSegment").optional().to_matchable(),
+                        ])
+                        .to_matchable(),
                     ])
                     .config(|this| this.optional())
                     .to_matchable(),
-                    Ref::new("FetchClauseSegment").optional().to_matchable(),
                     Ref::new("ForClauseSegment").optional().to_matchable(),
                 ]),
                 None,
@@ -9225,7 +9256,30 @@ pub fn raw_dialect() -> Dialect {
             .to_matchable(),
             Ref::new("AliasExpressionSegment").optional().to_matchable(),
             Ref::new("OrderByClauseSegment").optional().to_matchable(),
-            Ref::new("LimitClauseSegment").optional().to_matchable(),
+            one_of(vec![
+                Sequence::new(vec![
+                    Ref::new("LimitClauseSegment").to_matchable(),
+                    Ref::new("OffsetClauseSegment").optional().to_matchable(),
+                ])
+                .to_matchable(),
+                Sequence::new(vec![
+                    Ref::new("OffsetClauseSegment").to_matchable(),
+                    Ref::new("LimitClauseSegment").optional().to_matchable(),
+                ])
+                .to_matchable(),
+                Sequence::new(vec![
+                    Ref::new("FetchClauseSegment").to_matchable(),
+                    Ref::new("OffsetClauseSegment").optional().to_matchable(),
+                ])
+                .to_matchable(),
+                Sequence::new(vec![
+                    Ref::new("OffsetClauseSegment").to_matchable(),
+                    Ref::new("FetchClauseSegment").optional().to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .config(|this| this.optional())
+            .to_matchable(),
         ])
         .to_matchable(),
     );

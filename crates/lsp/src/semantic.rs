@@ -1445,6 +1445,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | AlterConnectionRotateKeys
         | AlterOwnerStatement
         | AlterRenameStatement
+        | AlterGitRepositoryStatement
         | AlterSecretStatement
         | AlterSetClusterStatement
         | AlterSourceSinkSizeStatement
@@ -1454,6 +1455,7 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | CreateClusterStatement
         | CreateClusterReplicaStatement
         | CreateConnectionStatement
+        | CreateGitRepositoryStatement
         | CreateSecretStatement
         | CreateSinkKafkaStatement
         | CreateSourceKafkaStatement

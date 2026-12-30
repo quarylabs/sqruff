@@ -279,6 +279,25 @@ impl RuleCV06 {
             return None;
         }
 
+        // Moving the semicolon must not leave the next statement inside
+        // the preceding line comment. The preceding segments are in reverse order.
+        let mut deletions = info.whitespace_deletions;
+        if info
+            .before_segment
+            .base
+            .get(deletions.len())
+            .is_some_and(|s| s.is_type(SyntaxKind::InlineComment))
+            && let Some(newline) = deletions
+                .base
+                .iter()
+                .rposition(|s| s.is_type(SyntaxKind::Newline))
+            && Segments::from_vec(parent_segment.get_raw_segments(), None)
+                .iter_after_while(&target_segment, |s| !s.is_type(SyntaxKind::Newline))
+                .any(|s| s.is_code())
+        {
+            deletions.base.remove(newline);
+        }
+
         // If preceding segments are found then delete the old
         // semicolon and its preceding whitespace and then insert
         // the semicolon in the correct location.
@@ -286,7 +305,7 @@ impl RuleCV06 {
             target_segment,
             parent_segment,
             info.anchor_segment.clone(),
-            info.whitespace_deletions,
+            deletions,
             vec![
                 SegmentBuilder::token(tables.next_id(), ";", SyntaxKind::StatementTerminator)
                     .finish(),

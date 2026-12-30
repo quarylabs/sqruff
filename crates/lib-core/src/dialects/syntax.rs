@@ -673,6 +673,7 @@ pub enum SyntaxKind {
     FilegroupClause,
     FilegroupName,
     FilestreamOnOptionStatement,
+    FlowClause,
     FlowReference,
     FlushStatement,
     FlushStatisticsStatement,

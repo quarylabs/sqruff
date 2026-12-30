@@ -19,6 +19,14 @@ pub(crate) const RESERVED_KEYWORDS: &[&str] = &[
 ];
 
 pub(crate) const UNRESERVED_KEYWORDS: &[&str] = &[
+    "CONDITION_IDENTIFIER",
+    "DIVIDE_BY_ZERO",
+    "JAVA",
+    "LINE_NUMBER",
+    "MESSAGE_ARGUMENTS",
+    "SCALA",
+    "SERVICES",
+    "USER_RAISED_EXCEPTION",
     "AUTO",
     "CATALOG",
     "CDC",

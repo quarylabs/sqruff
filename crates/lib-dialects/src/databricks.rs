@@ -10,7 +10,7 @@ use sqruff_lib_core::parser::grammar::delimited::Delimited;
 use sqruff_lib_core::parser::grammar::sequence::Bracketed;
 use sqruff_lib_core::parser::lexer::{Matcher, Pattern};
 use sqruff_lib_core::parser::lookahead::LookaheadExclude;
-use sqruff_lib_core::parser::matchable::MatchableTrait;
+use sqruff_lib_core::parser::matchable::{Matchable, MatchableTrait};
 use sqruff_lib_core::parser::node_matcher::NodeMatcher;
 use sqruff_lib_core::parser::parsers::{RegexParser, StringParser, TypedParser};
 use sqruff_lib_core::parser::segments::meta::MetaSegment;
@@ -1104,7 +1104,8 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                 Ref::keyword("DECLARE").to_matchable(),
                 Ref::new("OrReplaceGrammar").optional().to_matchable(),
                 Ref::keyword("VARIABLE").optional().to_matchable(),
-                Ref::new("SingleIdentifierGrammar").to_matchable(),
+                Delimited::new(vec![Ref::new("SingleIdentifierGrammar").to_matchable()])
+                    .to_matchable(),
                 Ref::new("DatatypeSegment").optional().to_matchable(),
                 Sequence::new(vec![
                     one_of(vec![
@@ -3521,6 +3522,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
     ]);
 
     // Override statement segment
+    add_scripting_grammars(&mut databricks);
     databricks.replace_grammar(
         "StatementSegment",
         raw_sparksql
@@ -3529,6 +3531,22 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             .unwrap()
             .copy(
                 Some(vec![
+                    Ref::new("ScriptingBlockStatementSegment").to_matchable(),
+                    Ref::new("ScriptingDeclareStatementSegment").to_matchable(),
+                    Ref::new("ScriptingIfStatementSegment").to_matchable(),
+                    Ref::new("ScriptingCaseStatementSegment").to_matchable(),
+                    Ref::new("ScriptingWhileStatementSegment").to_matchable(),
+                    Ref::new("ScriptingLoopStatementSegment").to_matchable(),
+                    Ref::new("ScriptingRepeatStatementSegment").to_matchable(),
+                    Ref::new("ScriptingForStatementSegment").to_matchable(),
+                    Ref::new("ScriptingLeaveStatementSegment").to_matchable(),
+                    Ref::new("ScriptingIterateStatementSegment").to_matchable(),
+                    Ref::new("ScriptingResignalStatementSegment").to_matchable(),
+                    Ref::new("ScriptingSignalStatementSegment").to_matchable(),
+                    Ref::new("ScriptingGetDiagnosticsStatementSegment").to_matchable(),
+                    Ref::new("CreateProcedureStatementSegment").to_matchable(),
+                    Ref::new("DropProcedureStatementSegment").to_matchable(),
+                    Ref::new("CallStatementSegment").to_matchable(),
                     Ref::new("CreateDatabricksFunctionStatementSegment").to_matchable(),
                     Ref::new("CreateTableCloneStatementSegment").to_matchable(),
                     Ref::new("AlterCatalogStatementSegment").to_matchable(),
@@ -3577,4 +3595,500 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
 
     databricks.expand();
     databricks
+}
+
+/// Alternative to a condition name in handler declarations and SIGNAL.
+fn sql_state() -> Matchable {
+    Sequence::new(vec![
+        Ref::keyword("SQLSTATE").to_matchable(),
+        Ref::keyword("VALUE").optional().to_matchable(),
+        Ref::new("QuotedLiteralSegment").to_matchable(),
+    ])
+    .to_matchable()
+}
+
+fn script_branch(keyword: &'static str) -> Matchable {
+    Sequence::new(vec![
+        Ref::keyword(keyword).to_matchable(),
+        Ref::new("ExpressionSegment").to_matchable(),
+        Ref::keyword("THEN").to_matchable(),
+        Ref::new("ScriptingBodyGrammar").to_matchable(),
+    ])
+    .to_matchable()
+}
+
+fn script_else() -> Matchable {
+    Sequence::new(vec![
+        Ref::keyword("ELSE").to_matchable(),
+        Ref::new("ScriptingBodyGrammar").to_matchable(),
+    ])
+    .config(|this| this.optional())
+    .to_matchable()
+}
+
+fn script_loop(keyword: &'static str) -> Matchable {
+    let mut parts = vec![
+        Ref::new("ScriptingLabelGrammar").optional().to_matchable(),
+        Ref::keyword(keyword).to_matchable(),
+    ];
+    match keyword {
+        "WHILE" => parts.extend([
+            Ref::new("ExpressionSegment").to_matchable(),
+            Ref::keyword("DO").to_matchable(),
+        ]),
+        "FOR" => parts.extend([
+            Sequence::new(vec![
+                Ref::new("SingleIdentifierGrammar").to_matchable(),
+                Ref::keyword("AS").to_matchable(),
+            ])
+            .config(|this| this.optional())
+            .to_matchable(),
+            Ref::new("SelectableGrammar")
+                .terminators(vec![Ref::keyword("DO").to_matchable()])
+                .to_matchable(),
+            Ref::keyword("DO").to_matchable(),
+        ]),
+        _ => {}
+    }
+    parts.push(Ref::new("ScriptingBodyGrammar").to_matchable());
+    if keyword == "REPEAT" {
+        parts.extend([
+            Ref::keyword("UNTIL").to_matchable(),
+            Ref::new("ExpressionSegment").to_matchable(),
+        ]);
+    }
+    parts.extend([
+        Ref::keyword("END").to_matchable(),
+        Ref::keyword(keyword).to_matchable(),
+        Ref::new("SingleIdentifierGrammar")
+            .optional()
+            .to_matchable(),
+    ]);
+    Sequence::new(parts).to_matchable()
+}
+
+fn add_scripting_grammars(databricks: &mut Dialect) {
+    databricks.add([
+        (
+            "ScriptingLabelGrammar".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingLabel, |_| {
+                Sequence::new(vec![
+                    Ref::new("SingleIdentifierGrammar").to_matchable(),
+                    Ref::new("ColonSegment").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingBodyGrammar".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingBody, |_| {
+                // Do not treat END as a standalone transaction statement in a nested body.
+                AnyNumberOf::new(vec![
+                    Sequence::new(vec![
+                        Ref::new("StatementSegment")
+                            .exclude(one_of(vec![
+                                Ref::keyword("ELSEIF").to_matchable(),
+                                Ref::keyword("ELSE").to_matchable(),
+                                Ref::keyword("END").to_matchable(),
+                                Ref::keyword("UNTIL").to_matchable(),
+                                Ref::keyword("WHEN").to_matchable(),
+                            ]))
+                            .to_matchable(),
+                        Ref::new("DelimiterGrammar").to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .config(|this| this.min_times = 1)
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingConditionValuesGrammar".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingConditionValues, |_| {
+                Delimited::new(vec![
+                    one_of(vec![
+                        Ref::keyword("SQLEXCEPTION").to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("NOT").to_matchable(),
+                            Ref::keyword("FOUND").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        sql_state(),
+                        Ref::new("SingleIdentifierGrammar").to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingBlockStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingBlockStatement, |_| {
+                Sequence::new(vec![
+                    Ref::new("ScriptingLabelGrammar").optional().to_matchable(),
+                    Ref::keyword("BEGIN").to_matchable(),
+                    Ref::keyword("ATOMIC").optional().to_matchable(),
+                    Ref::new("ScriptingBodyGrammar").optional().to_matchable(),
+                    Ref::keyword("END").to_matchable(),
+                    Ref::new("SingleIdentifierGrammar")
+                        .optional()
+                        .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingDeclareStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingDeclareStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("DECLARE").to_matchable(),
+                    one_of(vec![
+                        Sequence::new(vec![
+                            one_of(vec![
+                                Ref::keyword("EXIT").to_matchable(),
+                                Ref::keyword("CONTINUE").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Ref::keyword("HANDLER").to_matchable(),
+                            Ref::keyword("FOR").to_matchable(),
+                            Ref::new("ScriptingConditionValuesGrammar").to_matchable(),
+                            Ref::new("StatementSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::new("SingleIdentifierGrammar").to_matchable(),
+                            Ref::keyword("CONDITION").to_matchable(),
+                            Sequence::new(vec![Ref::keyword("FOR").to_matchable(), sql_state()])
+                                .config(|this| this.optional())
+                                .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::new("SingleIdentifierGrammar").to_matchable(),
+                            one_of(vec![
+                                Ref::keyword("ASENSITIVE").to_matchable(),
+                                Ref::keyword("INSENSITIVE").to_matchable(),
+                            ])
+                            .config(|this| this.optional())
+                            .to_matchable(),
+                            Ref::keyword("CURSOR").to_matchable(),
+                            Ref::keyword("FOR").to_matchable(),
+                            Ref::new("SelectableGrammar").to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("FOR").to_matchable(),
+                                Ref::keyword("READ").to_matchable(),
+                                Ref::keyword("ONLY").to_matchable(),
+                            ])
+                            .config(|this| this.optional())
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingIfStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingIfStatement, |_| {
+                Sequence::new(vec![
+                    script_branch("IF"),
+                    AnyNumberOf::new(vec![script_branch("ELSEIF")]).to_matchable(),
+                    script_else(),
+                    Ref::keyword("END").to_matchable(),
+                    Ref::keyword("IF").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingCaseStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingCaseStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("CASE").to_matchable(),
+                    Ref::new("ExpressionSegment")
+                        .exclude(Ref::keyword("WHEN"))
+                        .optional()
+                        .to_matchable(),
+                    AnyNumberOf::new(vec![script_branch("WHEN")])
+                        .config(|this| this.min_times = 1)
+                        .to_matchable(),
+                    script_else(),
+                    Ref::keyword("END").to_matchable(),
+                    Ref::keyword("CASE").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingWhileStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingWhileStatement, |_| {
+                script_loop("WHILE")
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingLoopStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingLoopStatement, |_| script_loop("LOOP"))
+                .to_matchable()
+                .into(),
+        ),
+        (
+            "ScriptingRepeatStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingRepeatStatement, |_| {
+                script_loop("REPEAT")
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingForStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingForStatement, |_| script_loop("FOR"))
+                .to_matchable()
+                .into(),
+        ),
+        (
+            "ScriptingLeaveStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingLeaveStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("LEAVE").to_matchable(),
+                    Ref::new("SingleIdentifierGrammar").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingIterateStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingIterateStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("ITERATE").to_matchable(),
+                    Ref::new("SingleIdentifierGrammar").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingResignalStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingResignalStatement, |_| {
+                Ref::keyword("RESIGNAL").to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingSignalStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingSignalStatement, |_| {
+                let message = || {
+                    Sequence::new(vec![
+                        Ref::keyword("MESSAGE_TEXT").to_matchable(),
+                        Ref::new("EqualsSegment").to_matchable(),
+                        Ref::new("ExpressionSegment").to_matchable(),
+                    ])
+                    .to_matchable()
+                };
+                Sequence::new(vec![
+                    Ref::keyword("SIGNAL").to_matchable(),
+                    one_of(vec![
+                        Sequence::new(vec![
+                            sql_state(),
+                            Sequence::new(vec![Ref::keyword("SET").to_matchable(), message()])
+                                .config(|this| this.optional())
+                                .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::new("SingleIdentifierGrammar").to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("SET").to_matchable(),
+                                one_of(vec![
+                                    message(),
+                                    Sequence::new(vec![
+                                        Ref::keyword("MESSAGE_ARGUMENTS").to_matchable(),
+                                        Ref::new("EqualsSegment").to_matchable(),
+                                        Ref::new("ExpressionSegment").to_matchable(),
+                                    ])
+                                    .to_matchable(),
+                                ])
+                                .to_matchable(),
+                            ])
+                            .config(|this| this.optional())
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ScriptingGetDiagnosticsStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ScriptingGetDiagnosticsStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("GET").to_matchable(),
+                    Ref::keyword("DIAGNOSTICS").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("CONDITION").to_matchable(),
+                        Ref::new("NumericLiteralSegment").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                    Delimited::new(vec![
+                        Sequence::new(vec![
+                            Ref::new("SingleIdentifierGrammar").to_matchable(),
+                            Ref::new("EqualsSegment").to_matchable(),
+                            one_of(vec![
+                                Ref::keyword("MESSAGE_TEXT").to_matchable(),
+                                Ref::keyword("RETURNED_SQLSTATE").to_matchable(),
+                                Ref::keyword("MESSAGE_ARGUMENTS").to_matchable(),
+                                Ref::keyword("CONDITION_IDENTIFIER").to_matchable(),
+                                Ref::keyword("LINE_NUMBER").to_matchable(),
+                                Ref::keyword("TRANSACTION_ACTIVE").to_matchable(),
+                                Ref::keyword("ROW_COUNT").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "ProcedureParameterGrammar".into(),
+            NodeMatcher::new(SyntaxKind::ProcedureParameter, |_| {
+                Sequence::new(vec![
+                    one_of(vec![
+                        Ref::keyword("IN").to_matchable(),
+                        Ref::keyword("OUT").to_matchable(),
+                        Ref::keyword("INOUT").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                    Ref::new("SingleIdentifierGrammar").to_matchable(),
+                    Ref::new("DatatypeSegment").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("DEFAULT").to_matchable(),
+                        Ref::new("ExpressionSegment").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                    Ref::new("CommentGrammar").optional().to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "CreateProcedureStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::CreateProcedureStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("CREATE").to_matchable(),
+                    Ref::new("OrReplaceGrammar").optional().to_matchable(),
+                    Ref::keyword("PROCEDURE").to_matchable(),
+                    Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    Bracketed::new(vec![
+                        Delimited::new(vec![Ref::new("ProcedureParameterGrammar").to_matchable()])
+                            .to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                    AnyNumberOf::new(vec![
+                        Sequence::new(vec![
+                            Ref::keyword("LANGUAGE").to_matchable(),
+                            Ref::keyword("SQL").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("SQL").to_matchable(),
+                            Ref::keyword("SECURITY").to_matchable(),
+                            one_of(vec![
+                                Ref::keyword("INVOKER").to_matchable(),
+                                Ref::keyword("DEFINER").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("NOT").to_matchable(),
+                            Ref::keyword("DETERMINISTIC").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Ref::new("CommentGrammar").to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("DEFAULT").to_matchable(),
+                            Ref::keyword("COLLATION").to_matchable(),
+                            Ref::new("SingleIdentifierGrammar").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("MODIFIES").to_matchable(),
+                            Ref::keyword("SQL").to_matchable(),
+                            Ref::keyword("DATA").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                    Ref::keyword("AS").to_matchable(),
+                    Ref::new("StatementSegment").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DropProcedureStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::DropProcedureStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("DROP").to_matchable(),
+                    Ref::keyword("PROCEDURE").to_matchable(),
+                    Ref::new("IfExistsGrammar").optional().to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "CallStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::CallStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("CALL").to_matchable(),
+                    Ref::new("FunctionSegment").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+    ]);
 }

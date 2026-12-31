@@ -1,0 +1,28 @@
+file:
+- statement:
+  - truncate_statement:
+    - keyword: TRUNCATE
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: t
+- statement_terminator: ;
+- statement:
+  - truncate_statement:
+    - keyword: TRUNCATE
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: public
+      - dot: .
+      - naked_identifier: t
+- statement_terminator: ;
+- statement:
+  - truncate_statement:
+    - keyword: TRUNCATE
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: catalog
+      - dot: .
+      - naked_identifier: schema
+      - dot: .
+      - naked_identifier: t
+- statement_terminator: ;

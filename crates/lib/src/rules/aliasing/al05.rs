@@ -175,8 +175,31 @@ FROM foo
                 .or_default() += 1;
         }
 
+        // ClickHouse requires table function aliases in joins and comma lists
+        // by default. Each nested SELECT owns a separate set of sources.
+        let mut joined_sources = HashSet::new();
+        if context.dialect.name == DialectKind::Clickhouse
+            && let Some(from) = context
+                .segment
+                .child(const { &SyntaxSet::single(SyntaxKind::FromClause) })
+        {
+            let sources = from.recursive_crawl(
+                const { &SyntaxSet::single(SyntaxKind::FromExpressionElement) },
+                true,
+                const { &SyntaxSet::single(SyntaxKind::SelectStatement) },
+                false,
+            );
+            if sources.len() > 1 {
+                joined_sources.extend(sources.iter().map(|source| source.id()));
+            }
+        }
+
         for alias in &payload.aliases {
-            if Self::is_alias_required(&alias.from_expression_element, context.dialect.name) {
+            if Self::is_alias_required(
+                &alias.from_expression_element,
+                context.dialect.name,
+                joined_sources.contains(&alias.from_expression_element.id()),
+            ) {
                 continue;
             }
 
@@ -323,11 +346,20 @@ impl RuleAL05 {
     fn is_alias_required(
         from_expression_element: &ErasedSegment,
         dialect_name: DialectKind,
+        in_multi_source_from: bool,
     ) -> bool {
         for segment in from_expression_element
             .iter_segments(const { &SyntaxSet::new(&[SyntaxKind::Bracketed]) }, false)
         {
             if segment.is_type(SyntaxKind::TableExpression) {
+                if in_multi_source_from
+                    && segment
+                        .child(const { &SyntaxSet::single(SyntaxKind::Function) })
+                        .is_some()
+                {
+                    return true;
+                }
+
                 if dialect_name == DialectKind::Tsql
                     && segment
                         .child(const { &SyntaxSet::single(SyntaxKind::OpenrowsetSegment) })

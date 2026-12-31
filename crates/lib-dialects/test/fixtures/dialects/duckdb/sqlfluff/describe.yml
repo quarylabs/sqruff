@@ -79,9 +79,18 @@ file:
     - keyword: DESCRIBE
     - keyword: TABLES
     - keyword: FROM
-    - table_reference:
-      - object_reference:
-        - naked_identifier: x
+    - schema_reference:
+      - naked_identifier: x
+- statement_terminator: ;
+- statement:
+  - describe_statement:
+    - keyword: DESCRIBE
+    - keyword: TABLES
+    - keyword: FROM
+    - schema_reference:
+      - naked_identifier: memory
+      - dot: .
+      - naked_identifier: main
 - statement_terminator: ;
 - statement:
   - describe_statement:
@@ -111,20 +120,18 @@ file:
     - keyword: SHOW
     - keyword: TABLES
     - keyword: FROM
-    - table_reference:
-      - object_reference:
-        - naked_identifier: memory
+    - schema_reference:
+      - naked_identifier: memory
 - statement_terminator: ;
 - statement:
   - show_statement:
     - keyword: SHOW
     - keyword: TABLES
     - keyword: FROM
-    - table_reference:
-      - object_reference:
-        - naked_identifier: memory
-        - dot: .
-        - naked_identifier: main
+    - schema_reference:
+      - naked_identifier: memory
+      - dot: .
+      - naked_identifier: main
 - statement_terminator: ;
 - statement:
   - show_statement:

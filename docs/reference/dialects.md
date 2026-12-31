@@ -1975,7 +1975,7 @@ DuckDB SQL dialect for in-process analytical database.
 ```
 
 <details>
-<summary>Segment types (372)</summary>
+<summary>Segment types (373)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -2271,6 +2271,7 @@ DuckDB SQL dialect for in-process analytical database.
 <li><code>right_arrow</code></li>
 <li><code>role_reference</code></li>
 <li><code>sample_expression</code></li>
+<li><code>schema_reference</code></li>
 <li><code>security_label_statement</code></li>
 <li><code>select_clause</code></li>
 <li><code>select_clause_element</code></li>

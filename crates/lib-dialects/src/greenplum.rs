@@ -52,6 +52,10 @@ pub fn raw_dialect() -> Dialect {
     let mut greenplum = super::postgres::raw_dialect();
     greenplum.name = DialectKind::Greenplum;
 
+    greenplum
+        .sets_mut("cannot_be_type_keywords")
+        .extend(["CUBE", "GROUP_ID", "GROUPING", "MEDIAN", "ROLLUP", "SETS"]);
+
     // Greenplum-specific keywords from the Greenplum keyword table.
     greenplum
         .sets_mut("reserved_keywords")

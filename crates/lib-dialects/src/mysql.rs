@@ -2172,10 +2172,9 @@ pub fn raw_dialect() -> Dialect {
 
     // StatementListSegment - the statements in a block, loop or IF branch.
     //
-    // One or more statements, each followed by its delimiter. A block ends where
-    // the next word cannot start a statement (`END`, `UNTIL`, `ELSEIF`, `ELSE`);
-    // sqruff's `TransactionStatementSegment` can match a bare `END`, so these
-    // terminators are excluded explicitly.
+    // One or more statements, each followed by its delimiter.
+    // Exclude block terminators explicitly: TransactionStatementSegment can
+    // match a bare END. UNTIL is unreserved and can also introduce a label.
     mysql.add([(
         "StatementListSegment".into(),
         NodeMatcher::new(SyntaxKind::StatementList, |_| {
@@ -2185,7 +2184,12 @@ pub fn raw_dialect() -> Dialect {
                         .exclude(one_of(vec![
                             Ref::keyword("ELSEIF").to_matchable(),
                             Ref::keyword("ELSE").to_matchable(),
-                            Ref::keyword("UNTIL").to_matchable(),
+                            Ref::keyword("UNTIL")
+                                .exclude(Sequence::new(vec![
+                                    Ref::keyword("UNTIL").to_matchable(),
+                                    Ref::new("ColonSegment").to_matchable(),
+                                ]))
+                                .to_matchable(),
                             Ref::keyword("END").to_matchable(),
                         ]))
                         .to_matchable(),

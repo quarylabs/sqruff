@@ -1260,6 +1260,7 @@ pub enum SyntaxKind {
     StartSquareBracket,
     StartwithClause,
     Statement,
+    #[strum(to_string = "statement_list", serialize = "if_statement_list")]
     StatementList,
     StatementTerminator,
     StatisticsReference,

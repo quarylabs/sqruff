@@ -1068,6 +1068,27 @@ fn ansi_and_hive_reject_trailing_comma_after_final_cte() {
 }
 
 #[test]
+fn mysql_family_distinguishes_until_label_from_repeat_terminator() {
+    let sql = "CREATE PROCEDURE p() BEGIN REPEAT
+               until: BEGIN SELECT 1; END until;
+               UNTIL TRUE END REPEAT; END";
+    for dialect_kind in [DialectKind::Mysql, DialectKind::Mariadb] {
+        let dialect = kind_to_dialect(&dialect_kind, None).unwrap();
+        let tables = Tables::default();
+        let (tokens, lex_errors) = Lexer::from(&dialect).lex(&tables, sql);
+        assert!(lex_errors.is_empty());
+        let tree = Parser::from(&dialect)
+            .parse(&tables, &tokens)
+            .unwrap()
+            .unwrap();
+        assert!(
+            check_no_unparsable_segments(&tree).is_empty(),
+            "{dialect_kind:?}"
+        );
+    }
+}
+
+#[test]
 fn mysql_family_rejects_schema_qualified_dual() {
     for dialect_kind in [DialectKind::Mysql, DialectKind::Mariadb] {
         let dialect = kind_to_dialect(&dialect_kind, None).unwrap();

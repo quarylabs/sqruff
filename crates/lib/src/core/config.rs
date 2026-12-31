@@ -825,8 +825,18 @@ impl ConfigLoader {
         Ok(elems)
     }
 
-    fn incorporate_vals(ctx: &mut HashMap<String, Value>, values: Vec<(Vec<String>, Value)>) {
-        for (path, value) in values {
+    fn incorporate_vals(ctx: &mut HashMap<String, Value>, mut values: Vec<(Vec<String>, Value)>) {
+        // Apply legacy keys first within each source, before layering project or inline overrides.
+        let legacy = |path: &[String]| {
+            path.len() == 4 && path[..3] == ["layout", "type", "if_statement_list"]
+        };
+        if values.iter().any(|(path, _)| legacy(path)) {
+            values.sort_by_key(|(path, _)| !legacy(path));
+        }
+        for (mut path, value) in values {
+            if legacy(&path) {
+                path[2] = SyntaxKind::StatementList.as_str().into();
+            }
             let mut current_map = &mut *ctx;
             for key in path.iter().take(path.len() - 1) {
                 match current_map

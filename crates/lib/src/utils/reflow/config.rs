@@ -419,8 +419,15 @@ impl ReflowConfig {
     }
 }
 
-fn convert_to_config_dict(input: HashMap<String, Value>) -> ConfigDictType {
+fn convert_to_config_dict(mut input: HashMap<String, Value>) -> ConfigDictType {
     // ConfigLoader validates section names. Raw maps can also be built directly.
+    if let Some(Value::Map(mut legacy)) = input.remove("if_statement_list") {
+        let name = SyntaxKind::StatementList.as_str();
+        if let Some(Value::Map(current)) = input.remove(name) {
+            legacy.extend(current);
+        }
+        input.insert(name.into(), Value::Map(legacy));
+    }
     input
         .into_iter()
         .filter_map(|(key, value)| {
@@ -560,6 +567,66 @@ mod tests {
                 coordinate_space: Some(AlignmentCoordinateSpace::Templated),
             })
         );
+    }
+
+    #[test]
+    fn legacy_if_statement_list_settings_target_statement_list() {
+        let config = FluffConfig::from_source(
+            "[sqruff:indentation]\nskip_indentation_in = if_statement_list\n\
+             [sqruff:layout:type:if_statement_list]\nspacing_before = single\n",
+            None,
+        );
+        let kind = SyntaxKind::StatementList;
+        assert_eq!(kind.as_str(), "statement_list");
+        assert_eq!(config.reflow().skip_indentation_in, SyntaxSet::new(&[kind]));
+        assert_eq!(
+            config.reflow().configs[&kind].spacing_before,
+            Some(Spacing::Single)
+        );
+    }
+
+    #[test]
+    fn statement_list_layout_merges_aliases_before_applying_overrides() {
+        let mut config = FluffConfig::from_source(
+            "[sqruff:layout:type:statement_list]\nspacing_after = touch\n\
+             [sqruff:layout:type:if_statement_list]\nspacing_before = single\nspacing_after = any\n",
+            None,
+        );
+        let kind = SyntaxKind::StatementList;
+        let layout = &config.reflow().configs[&kind];
+        assert_eq!(layout.spacing_before, Some(Spacing::Single));
+        assert_eq!(layout.spacing_after, Some(Spacing::Touch));
+
+        config
+            .process_inline_config("-- sqruff:layout:type:if_statement_list:spacing_after:single")
+            .unwrap();
+        assert_eq!(
+            config.reflow().configs[&kind].spacing_after,
+            Some(Spacing::Single)
+        );
+    }
+
+    #[test]
+    fn raw_statement_list_layout_keeps_settings_from_both_names() {
+        let layouts = convert_to_config_dict(HashMap::from([
+            (
+                "if_statement_list".into(),
+                Value::Map(HashMap::from([
+                    ("spacing_before".into(), Value::String("single".into())),
+                    ("spacing_after".into(), Value::String("any".into())),
+                ])),
+            ),
+            (
+                "statement_list".into(),
+                Value::Map(HashMap::from([(
+                    "spacing_after".into(),
+                    Value::String("touch".into()),
+                )])),
+            ),
+        ]));
+        let layout = &layouts[&SyntaxKind::StatementList];
+        assert_eq!(layout.spacing_before, Some(Spacing::Single));
+        assert_eq!(layout.spacing_after, Some(Spacing::Touch));
     }
 
     #[test]

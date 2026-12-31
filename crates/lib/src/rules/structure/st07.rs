@@ -147,6 +147,23 @@ INNER JOIN table_b
             return vec![unfixable_result];
         }
 
+        // Once this join becomes ON, its keys are no longer merged into one
+        // column, so a later join that needs a single copy of them becomes
+        // ambiguous: a USING on the same key, or a NATURAL join, whose keys are
+        // not known here.
+        if tables_in_join[2..]
+            .iter()
+            .any(|join| needs_merged_column(join, &using_col_segments))
+        {
+            return vec![unfixable_result];
+        }
+
+        // An unqualified `*` expands to one merged copy of each USING column,
+        // but to a copy per table with ON, which changes the result.
+        if has_unqualified_wildcard(parent_select, &using_col_segments) {
+            return vec![unfixable_result];
+        }
+
         let (to_delete, insert_after_anchor) = extract_deletion_sequence_and_anchor(&segment);
 
         // The first two SELECT aliases might not be the tables joined here,
@@ -201,6 +218,80 @@ INNER JOIN table_b
     fn crawl_behaviour(&self) -> Crawler {
         SegmentSeekerCrawler::new(const { SyntaxSet::new(&[SyntaxKind::JoinClause]) }).into()
     }
+}
+
+fn contains_identifier(identifiers: &[ErasedSegment], identifier: &ErasedSegment) -> bool {
+    let normalized = identifier.raw_normalized();
+    identifiers
+        .iter()
+        .any(|it| it.raw_normalized().eq_ignore_ascii_case(&normalized))
+}
+
+/// Whether `join` needs a single copy of one of `using_cols` in the tables before it.
+fn needs_merged_column(join: &ErasedSegment, using_cols: &[ErasedSegment]) -> bool {
+    if !join.is_type(SyntaxKind::JoinClause) {
+        return false;
+    }
+    let join = Segments::new(join.clone(), None);
+    if join
+        .children_where(|it: &ErasedSegment| it.is_keyword("natural"))
+        .first()
+        .is_some()
+    {
+        return true;
+    }
+    let usings = join.children_where(|it: &ErasedSegment| it.is_keyword("using"));
+    usings.first().is_some_and(|using| {
+        extract_cols_from_using(join.clone(), using)
+            .iter()
+            .any(|col| contains_identifier(using_cols, col))
+    })
+}
+
+/// Whether the select clause exposes one of `using_cols` through a bare `*`.
+fn has_unqualified_wildcard(select: &ErasedSegment, using_cols: &[ErasedSegment]) -> bool {
+    let Some(select_clause) = select.child(const { &SyntaxSet::single(SyntaxKind::SelectClause) })
+    else {
+        return false;
+    };
+
+    // A wildcard in a subquery belongs to that query.
+    let wildcards = select_clause.recursive_crawl(
+        const { &SyntaxSet::single(SyntaxKind::WildcardExpression) },
+        false,
+        const { &SyntaxSet::single(SyntaxKind::SelectStatement) },
+        false,
+    );
+    wildcards.iter().any(|wildcard| {
+        // `table.*` expands to the columns of one table, which USING does not change.
+        let is_qualified = wildcard
+            .child(const { &SyntaxSet::single(SyntaxKind::WildcardIdentifier) })
+            .is_some_and(|identifier| identifier.segments().len() > 1);
+        if is_qualified {
+            return false;
+        }
+
+        // `* EXCEPT (id)` does not expose `id`.
+        let excluded = wildcard
+            .child(const { &SyntaxSet::single(SyntaxKind::SelectExceptClause) })
+            .map(|clause| {
+                clause.recursive_crawl(
+                    const {
+                        &SyntaxSet::new(&[
+                            SyntaxKind::NakedIdentifier,
+                            SyntaxKind::QuotedIdentifier,
+                        ])
+                    },
+                    false,
+                    &SyntaxSet::EMPTY,
+                    false,
+                )
+            })
+            .unwrap_or_default();
+        !using_cols
+            .iter()
+            .all(|col| contains_identifier(&excluded, col))
+    })
 }
 
 fn extract_cols_from_using(

@@ -1023,6 +1023,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             Ref::new("SetSchemaStatementSegment").to_matchable(),
             Ref::new("ShowStatementSegment").to_matchable(),
             Ref::new("TransactionStatementSegment").to_matchable(),
+            Ref::new("TruncateStatementSegment").to_matchable(),
             Ref::new("UpdateStatementSegment").to_matchable(),
             Ref::new("UseStatementSegment").to_matchable(),
             Ref::new("SetSessionStatementSegment").to_matchable(),

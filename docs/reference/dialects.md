@@ -7317,7 +7317,7 @@ Trino (formerly PrestoSQL) dialect for distributed SQL queries.
 ```
 
 <details>
-<summary>Segment types (188)</summary>
+<summary>Segment types (189)</summary>
 <ul>
 <li><code>alias_expression</code></li>
 <li><code>alias_operator</code></li>
@@ -7489,6 +7489,7 @@ Trino (formerly PrestoSQL) dialect for distributed SQL queries.
 <li><code>tilde</code></li>
 <li><code>time_zone_grammar</code></li>
 <li><code>transaction_statement</code></li>
+<li><code>truncate_statement</code></li>
 <li><code>typed_array_literal</code></li>
 <li><code>typed_struct_literal</code></li>
 <li><code>unlexable</code></li>

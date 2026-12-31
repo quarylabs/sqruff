@@ -874,6 +874,49 @@ fn mariadb_sequence_value_for_requires_for_and_sequence_name() {
 }
 
 #[test]
+fn duckdb_create_macro_rejects_combined_modifiers() {
+    let dialect = kind_to_dialect(&DialectKind::Duckdb, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    let statements = [
+        "CREATE OR REPLACE MACRO IF NOT EXISTS m(a) AS a;",
+        "CREATE OR REPLACE FUNCTION IF NOT EXISTS m(a) AS a;",
+    ];
+    let parses = statements.map(|sql| {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        check_no_unparsable_segments(&tree).is_empty()
+    });
+
+    assert_eq!(parses, [false, false], "{statements:?}");
+}
+
+#[test]
+fn duckdb_create_macro_accepts_each_modifier() {
+    let dialect = kind_to_dialect(&DialectKind::Duckdb, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    for sql in [
+        "CREATE MACRO m(a) AS a;",
+        "CREATE FUNCTION m(a) AS a;",
+        "CREATE OR REPLACE MACRO main.m(a) AS a;",
+        "CREATE OR REPLACE TEMP FUNCTION m(a) AS TABLE SELECT a;",
+        "CREATE TEMPORARY MACRO IF NOT EXISTS m(a) AS TABLE SELECT a;",
+        "CREATE FUNCTION IF NOT EXISTS main.m(a) AS a;",
+    ] {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert!(check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+    }
+}
+
+#[test]
 fn snowflake_materialized_view_rejects_invalid_cluster_and_unset_tag() {
     let dialect = kind_to_dialect(&DialectKind::Snowflake, None).unwrap();
     let tables = Tables::default();

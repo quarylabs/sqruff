@@ -2761,6 +2761,72 @@ pub fn raw_dialect() -> Dialect {
             .into(),
         ),
         (
+            // SQLFluff names this `ShowStatementSegment`, but Redshift inherits
+            // Postgres's `ShowStatementSegment` and removes it from the
+            // statement list. A distinct key lets this generic SHOW segment be
+            // appended after the dedicated ShowModel/ShowDatashares segments
+            // without colliding with that removal.
+            "RedshiftShowStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::ShowStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("SHOW").to_matchable(),
+                    one_of(vec![
+                        Ref::keyword("ALL").to_matchable(),
+                        Sequence::new(vec![Ref::keyword("DATABASES").to_matchable()])
+                            .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("SCHEMAS").to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("FROM").to_matchable(),
+                                Ref::keyword("DATABASE").to_matchable(),
+                                Ref::new("DatabaseReferenceSegment").to_matchable(),
+                            ])
+                            .config(|this| {
+                                this.optional();
+                            })
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("TABLES").to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("FROM").to_matchable(),
+                                Ref::keyword("SCHEMA").to_matchable(),
+                                Ref::new("SchemaReferenceSegment").to_matchable(),
+                            ])
+                            .config(|this| {
+                                this.optional();
+                            })
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("TABLE").to_matchable(),
+                            Ref::new("TableReferenceSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("COLUMNS").to_matchable(),
+                            Ref::keyword("FROM").to_matchable(),
+                            Sequence::new(vec![Ref::keyword("TABLE").to_matchable()])
+                                .config(|this| {
+                                    this.optional();
+                                })
+                                .to_matchable(),
+                            Ref::new("TableReferenceSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Ref::keyword("PRIVILEGES").to_matchable(),
+                        Ref::new("ParameterNameSegment").to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
             "GrantUsageDatashareStatementSegment".into(),
             NodeMatcher::new(SyntaxKind::GrantDatashareStatement, |_| {
                 Sequence::new(vec![
@@ -3162,6 +3228,10 @@ pub fn raw_dialect() -> Dialect {
                     Ref::new("DescDatashareStatementSegment").to_matchable(),
                     Ref::new("DropDatashareStatementSegment").to_matchable(),
                     Ref::new("ShowDatasharesStatementSegment").to_matchable(),
+                    // The generic SHOW segment is listed after the dedicated
+                    // ShowModel and ShowDatashares segments so those still match
+                    // first.
+                    Ref::new("RedshiftShowStatementSegment").to_matchable(),
                     Ref::new("AltereDatashareStatementSegment").to_matchable(),
                     Ref::new("DeclareStatementSegment").to_matchable(),
                     Ref::new("FetchStatementSegment").to_matchable(),

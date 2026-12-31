@@ -3,34 +3,39 @@ file:
   - kill_statement:
     - keyword: KILL
     - keyword: CONNECTION
-    - numeric_literal: '5'
+    - expression:
+      - numeric_literal: '5'
 - statement_terminator: ;
 - statement:
   - kill_statement:
     - keyword: KILL
     - keyword: HARD
-    - numeric_literal: '5'
+    - expression:
+      - numeric_literal: '5'
 - statement_terminator: ;
 - statement:
   - kill_statement:
     - keyword: KILL
     - keyword: SOFT
     - keyword: CONNECTION
-    - numeric_literal: '5'
+    - expression:
+      - numeric_literal: '5'
 - statement_terminator: ;
 - statement:
   - kill_statement:
     - keyword: KILL
     - keyword: HARD
     - keyword: QUERY
-    - numeric_literal: '5'
+    - expression:
+      - numeric_literal: '5'
 - statement_terminator: ;
 - statement:
   - kill_statement:
     - keyword: KILL
     - keyword: QUERY
     - keyword: ID
-    - numeric_literal: '5'
+    - expression:
+      - numeric_literal: '5'
 - statement_terminator: ;
 - statement:
   - kill_statement:
@@ -38,7 +43,8 @@ file:
     - keyword: SOFT
     - keyword: QUERY
     - keyword: ID
-    - variable: '@query_id'
+    - expression:
+      - variable: '@query_id'
 - statement_terminator: ;
 - statement:
   - kill_statement:

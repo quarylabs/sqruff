@@ -123,6 +123,16 @@ pub fn raw_dialect() -> Dialect {
         ),
     ]);
 
+    // A national string is one token only when N touches the opening quote.
+    mysql.insert_lexer_matchers(
+        vec![Matcher::regex(
+            "single_quote_with_n",
+            r"[nN]'([^'\\]|\\.|'')*'",
+            SyntaxKind::SingleQuoteWithN,
+        )],
+        "word",
+    );
+
     // Hexadecimal and bit value literals before numeric_literal.
     mysql.insert_lexer_matchers(
         vec![
@@ -319,6 +329,56 @@ pub fn raw_dialect() -> Dialect {
         .into(),
     )]);
 
+    // Only known character sets introduce a literal. Other _words can be
+    // ordinary columns followed by a quoted alias.
+    mysql.sets_mut("character_set_names").extend([
+        "ARMSCII8", "ASCII", "BIG5", "BINARY", "CP1250", "CP1251", "CP1256", "CP1257", "CP850",
+        "CP852", "CP866", "CP932", "DEC8", "EUCJPMS", "EUCKR", "GB18030", "GB2312", "GBK",
+        "GEOSTD8", "GREEK", "HEBREW", "HP8", "KEYBCS2", "KOI8R", "KOI8U", "LATIN1", "LATIN2",
+        "LATIN5", "LATIN7", "MACCE", "MACROMAN", "SJIS", "SWE7", "TIS620", "UCS2", "UJIS", "UTF16",
+        "UTF16LE", "UTF32", "UTF8MB3", "UTF8MB4", "UTF8",
+    ]);
+    mysql.add([
+        (
+            "CharacterSetIntroducerSegment".into(),
+            SegmentGenerator::new(|dialect| {
+                let names = dialect
+                    .sets("character_set_names")
+                    .into_iter()
+                    .sorted()
+                    .join("|");
+                RegexParser::new(
+                    &format!("_(?:{names})$"),
+                    SyntaxKind::CharacterSetIntroducer,
+                )
+                .to_matchable()
+            })
+            .into(),
+        ),
+        (
+            "IntroducedLiteralSegment".into(),
+            NodeMatcher::new(SyntaxKind::IntroducedLiteral, |_| {
+                Sequence::new(vec![
+                    Ref::new("CharacterSetIntroducerSegment").to_matchable(),
+                    one_of(vec![
+                        Ref::new("QuotedLiteralSegment").to_matchable(),
+                        Ref::new("NumericLiteralSegment").to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "QuotedLiteralSegmentWithN".into(),
+            TypedParser::new(SyntaxKind::SingleQuoteWithN, SyntaxKind::QuotedLiteral)
+                .to_matchable()
+                .into(),
+        ),
+    ]);
+
     // Charset names are not identifiers: in particular, RF04 must not flag
     // unreserved keywords such as ASCII when used as charset names.
     mysql.add([(
@@ -480,20 +540,6 @@ pub fn raw_dialect() -> Dialect {
             .into(),
     )]);
 
-    // Connection/query IDs can be functions, variables, numbers or bracketed expressions.
-    mysql.add([(
-        "KillIdGrammar".into(),
-        one_of(vec![
-            Ref::new("FunctionSegment").to_matchable(),
-            Ref::new("NumericLiteralSegment").to_matchable(),
-            Ref::new("SessionVariableNameSegment").to_matchable(),
-            Ref::new("LocalVariableNameSegment").to_matchable(),
-            Bracketed::new(vec![Ref::new("ExpressionSegment").to_matchable()]).to_matchable(),
-        ])
-        .to_matchable()
-        .into(),
-    )]);
-
     // WalrusOperatorSegment - :=.
     mysql.add([(
         "WalrusOperatorSegment".into(),
@@ -634,6 +680,8 @@ pub fn raw_dialect() -> Dialect {
             Some(vec![
                 Ref::new("DoubleQuotedLiteralSegment").to_matchable(),
                 Ref::new("SystemVariableSegment").to_matchable(),
+                Ref::new("IntroducedLiteralSegment").to_matchable(),
+                Ref::new("QuotedLiteralSegmentWithN").to_matchable(),
             ]),
             None,
             None,
@@ -700,6 +748,21 @@ pub fn raw_dialect() -> Dialect {
     );
 
     // BaseExpressionElementGrammar - add session and local variables.
+    // MySQL has no general type followed by a literal. Keep the explicit
+    // date/time constructors and treat BINARY as a unary cast.
+    mysql.replace_grammar("TypedLiteralGrammar", Nothing::new().to_matchable());
+    let unary = mysql.grammar("Expression_A_Unary_Operator_Grammar");
+    mysql.replace_grammar(
+        "Expression_A_Unary_Operator_Grammar",
+        unary.copy(
+            Some(vec![Ref::keyword("BINARY").to_matchable()]),
+            None,
+            None,
+            None,
+            vec![],
+            false,
+        ),
+    );
     let base_expr = mysql.grammar("BaseExpressionElementGrammar");
     mysql.replace_grammar(
         "BaseExpressionElementGrammar",
@@ -711,7 +774,13 @@ pub fn raw_dialect() -> Dialect {
             ]),
             None,
             None,
-            None,
+            Some(vec![
+                Sequence::new(vec![
+                    Ref::new("DatatypeSegment").to_matchable(),
+                    Ref::new("LiteralGrammar").to_matchable(),
+                ])
+                .to_matchable(),
+            ]),
             vec![],
             false,
         ),
@@ -1249,6 +1318,17 @@ pub fn raw_dialect() -> Dialect {
         ),
     ]);
 
+    mysql.add([(
+        "AggregateLimitClauseGrammar".into(),
+        Nothing::new().to_matchable().into(),
+    )]);
+    let group_concat = aggregate_function(
+        &mut mysql,
+        "GroupConcatFunctionNameSegment",
+        |_| StringParser::new("GROUP_CONCAT", SyntaxKind::FunctionNameIdentifier).to_matchable(),
+        |_| aggregate_contents(true),
+    );
+
     let function_grammar = mysql
         .grammar("FunctionSegment")
         .as_node_matcher_ref()
@@ -1272,6 +1352,7 @@ pub fn raw_dialect() -> Dialect {
                 Ref::new("ConvertFunctionContentsSegment").to_matchable(),
             ])
             .to_matchable(),
+            group_concat,
             function_grammar,
         ])
         .to_matchable(),
@@ -3808,7 +3889,7 @@ pub fn raw_dialect() -> Dialect {
                 ])
                 .config(|this| this.optional())
                 .to_matchable(),
-                Ref::new("KillIdGrammar").to_matchable(),
+                Ref::new("ExpressionSegment").to_matchable(),
             ])
             .to_matchable()
         })
@@ -4873,6 +4954,83 @@ pub fn raw_dialect() -> Dialect {
     );
 
     mysql
+}
+
+/// GROUP_CONCAT accepts a list of expressions and a separator. MariaDB's
+/// JSON_ARRAYAGG takes one expression. Both share ORDER BY and optional LIMIT.
+pub(crate) fn aggregate_function(
+    dialect: &mut Dialect,
+    name_segment: &'static str,
+    name: fn(&Dialect) -> Matchable,
+    contents: fn(&Dialect) -> Matchable,
+) -> Matchable {
+    dialect.add([(
+        name_segment.into(),
+        NodeMatcher::new(SyntaxKind::FunctionName, name)
+            .to_matchable()
+            .into(),
+    )]);
+
+    // Exclude the name from the generic function path, which would otherwise
+    // also accept malformed clauses such as SEPARATOR before ORDER BY.
+    let excluded = dialect.grammar("FunctionNameExclusionGrammar");
+    dialect.replace_grammar(
+        "FunctionNameExclusionGrammar",
+        excluded.copy(
+            Some(vec![Ref::new(name_segment).to_matchable()]),
+            None,
+            None,
+            None,
+            vec![],
+            false,
+        ),
+    );
+
+    Sequence::new(vec![
+        Ref::new(name_segment).to_matchable(),
+        NodeMatcher::new(SyntaxKind::FunctionContents, contents).to_matchable(),
+        Ref::new("OverClauseSegment").optional().to_matchable(),
+    ])
+    .to_matchable()
+}
+
+pub(crate) fn aggregate_contents(group_concat: bool) -> Matchable {
+    let expr = Ref::new("ExpressionSegment").to_matchable();
+    let mut args = vec![
+        Ref::keyword("DISTINCT").optional().to_matchable(),
+        if group_concat {
+            Delimited::new(vec![expr]).to_matchable()
+        } else {
+            expr
+        },
+        Ref::new("AggregateOrderByClause").optional().to_matchable(),
+    ];
+    if group_concat {
+        args.push(
+            Sequence::new(vec![
+                Ref::keyword("SEPARATOR").to_matchable(),
+                one_of(vec![
+                    TypedParser::new(SyntaxKind::SingleQuote, SyntaxKind::QuotedLiteral)
+                        .to_matchable(),
+                    Ref::new("DoubleQuotedLiteralSegment").to_matchable(),
+                    RegexParser::new(
+                        r"[xX]'[0-9a-fA-F]*'|0x[0-9a-fA-F]+|[bB]'[01]*'|0b[01]+",
+                        SyntaxKind::NumericLiteral,
+                    )
+                    .to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .config(|this| this.optional())
+            .to_matchable(),
+        );
+    }
+    args.push(
+        Ref::new("AggregateLimitClauseGrammar")
+            .optional()
+            .to_matchable(),
+    );
+    Bracketed::new(args).to_matchable()
 }
 
 /// A single MySQL/MariaDB table option, e.g. `ENGINE = InnoDB` or

@@ -1676,7 +1676,7 @@ Apache Doris SQL dialect, based on MySQL.
 ```
 
 <details>
-<summary>Segment types (277)</summary>
+<summary>Segment types (280)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -1716,6 +1716,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
+<li><code>character_set_introducer</code></li>
 <li><code>characteristic_statement</code></li>
 <li><code>check_table_statement</code></li>
 <li><code>checksum_table_statement</code></li>
@@ -1829,6 +1830,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>insert_statement</code></li>
 <li><code>interval_expression</code></li>
 <li><code>into_clause</code></li>
+<li><code>introduced_literal</code></li>
 <li><code>iterate_statement</code></li>
 <li><code>join_clause</code></li>
 <li><code>join_on_condition</code></li>
@@ -1911,6 +1913,7 @@ Apache Doris SQL dialect, based on MySQL.
 <li><code>set_transaction_statement</code></li>
 <li><code>sign_indicator</code></li>
 <li><code>single_quote</code></li>
+<li><code>single_quote_with_n</code></li>
 <li><code>slice</code></li>
 <li><code>star</code></li>
 <li><code>start_bracket</code></li>
@@ -3749,7 +3752,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 ```
 
 <details>
-<summary>Segment types (278)</summary>
+<summary>Segment types (281)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -3790,6 +3793,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
+<li><code>character_set_introducer</code></li>
 <li><code>characteristic_statement</code></li>
 <li><code>check_table_statement</code></li>
 <li><code>checksum_table_statement</code></li>
@@ -3900,6 +3904,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>insert_statement</code></li>
 <li><code>interval_expression</code></li>
 <li><code>into_clause</code></li>
+<li><code>introduced_literal</code></li>
 <li><code>iterate_statement</code></li>
 <li><code>join_clause</code></li>
 <li><code>join_on_condition</code></li>
@@ -3981,6 +3986,7 @@ MariaDB SQL dialect, a community-developed fork of MySQL.
 <li><code>set_transaction_statement</code></li>
 <li><code>sign_indicator</code></li>
 <li><code>single_quote</code></li>
+<li><code>single_quote_with_n</code></li>
 <li><code>slice</code></li>
 <li><code>star</code></li>
 <li><code>start_bracket</code></li>
@@ -4356,7 +4362,7 @@ MySQL SQL dialect for the popular open-source database.
 ```
 
 <details>
-<summary>Segment types (270)</summary>
+<summary>Segment types (273)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -4396,6 +4402,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
+<li><code>character_set_introducer</code></li>
 <li><code>characteristic_statement</code></li>
 <li><code>check_table_statement</code></li>
 <li><code>checksum_table_statement</code></li>
@@ -4506,6 +4513,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>insert_statement</code></li>
 <li><code>interval_expression</code></li>
 <li><code>into_clause</code></li>
+<li><code>introduced_literal</code></li>
 <li><code>iterate_statement</code></li>
 <li><code>join_clause</code></li>
 <li><code>join_on_condition</code></li>
@@ -4583,6 +4591,7 @@ MySQL SQL dialect for the popular open-source database.
 <li><code>set_transaction_statement</code></li>
 <li><code>sign_indicator</code></li>
 <li><code>single_quote</code></li>
+<li><code>single_quote_with_n</code></li>
 <li><code>slice</code></li>
 <li><code>star</code></li>
 <li><code>start_bracket</code></li>
@@ -6693,7 +6702,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 ```
 
 <details>
-<summary>Segment types (286)</summary>
+<summary>Segment types (289)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -6733,6 +6742,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>cast_expression</code></li>
 <li><code>casting_operator</code></li>
 <li><code>character_set</code></li>
+<li><code>character_set_introducer</code></li>
 <li><code>characteristic_statement</code></li>
 <li><code>check_table_statement</code></li>
 <li><code>checksum_table_statement</code></li>
@@ -6849,6 +6859,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>insert_statement</code></li>
 <li><code>interval_expression</code></li>
 <li><code>into_clause</code></li>
+<li><code>introduced_literal</code></li>
 <li><code>iterate_statement</code></li>
 <li><code>join_clause</code></li>
 <li><code>join_on_condition</code></li>
@@ -6935,6 +6946,7 @@ StarRocks SQL dialect for real-time analytical workloads.
 <li><code>set_transaction_statement</code></li>
 <li><code>sign_indicator</code></li>
 <li><code>single_quote</code></li>
+<li><code>single_quote_with_n</code></li>
 <li><code>slice</code></li>
 <li><code>star</code></li>
 <li><code>start_angle_bracket</code></li>

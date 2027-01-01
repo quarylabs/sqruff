@@ -63,6 +63,59 @@ test_duckdb_struct_fields:
     core:
       dialect: duckdb
 
+test_duckdb_struct_fields_mixed_case_qualifier:
+  pass_str: |
+    SELECT 1 FROM Foo
+    WHERE EXISTS (
+        SELECT 1 FROM b, c WHERE foo.s.f = b.k
+    );
+  configs:
+    core:
+      dialect: duckdb
+
+test_duckdb_unknown_qualifier_in_mixed_case_query:
+  fail_str: |
+    SELECT 1 FROM Foo
+    WHERE EXISTS (
+        SELECT 1 FROM b, c WHERE missing.s.f = b.k
+    );
+  line_numbers: [3]
+  configs:
+    core:
+      dialect: duckdb
+
+test_duckdb_struct_fields_in_second_union_branch:
+  pass_str: |
+    SELECT * FROM (
+        SELECT id FROM t1 AS a
+        UNION ALL
+        SELECT payload.field FROM t2 AS b
+    ) AS u;
+  configs:
+    core:
+      dialect: duckdb
+
+test_duckdb_struct_fields_in_first_union_branch:
+  pass_str: |
+    SELECT * FROM (
+        SELECT payload.field FROM t2 AS b
+        UNION ALL
+        SELECT id FROM t1 AS a
+    ) AS u;
+  configs:
+    core:
+      dialect: duckdb
+
+test_fail_alias_from_sibling_union_branch:
+  # Each SELECT in a set operation only sees its own FROM clause.
+  fail_str: |
+    SELECT * FROM (
+        SELECT a.id FROM t1 AS a
+        UNION ALL
+        SELECT a.id FROM t2 AS b
+    ) AS u;
+  line_numbers: [4]
+
 test_duckdb_struct_fields_force_enable:
   fail_str: |
     SELECT a.metadata.value FROM source_table AS a;

@@ -169,16 +169,15 @@ impl RuleRF01 {
         if allow_struct_access {
             // Struct access starts with a visible table/alias, then a column and
             // its fields. Match only the prefix, never an alias in a field suffix.
+            // Every dialect with struct access ignores case in names by default.
             let reference = r.iter_raw_references();
             for end in 1..reference.len().saturating_sub(1) {
                 if targets.iter().any(|target| {
                     target.len() >= end
                         && reference[..end]
                             .iter()
-                            .map(|part| part.part.as_str())
-                            .eq(target[target.len() - end..]
-                                .iter()
-                                .map(|part| part.as_str()))
+                            .zip(&target[target.len() - end..])
+                            .all(|(part, name)| part.part.eq_ignore_ascii_case(name))
                 }) {
                     return None;
                 }
@@ -252,7 +251,7 @@ impl RuleRF01 {
         implicit_targets: &[Vec<SmolStr>],
         violations: &mut Vec<LintResult>,
     ) {
-        payloads.entry(query.id()).or_default();
+        let mut all_branches = RF01QueryData::default();
         let selectables = std::mem::take(&mut RefCell::borrow_mut(&query.inner).selectables);
 
         for selectable in &selectables {
@@ -261,11 +260,19 @@ impl RuleRF01 {
                 let standalone_aliases = select_info.standalone_aliases;
                 let reference_buffer = select_info.reference_buffer;
 
-                {
-                    let payload = payloads.entry(query.id()).or_default();
-                    payload.aliases.extend(table_aliases);
-                    payload.standalone_aliases.extend(standalone_aliases);
-                }
+                all_branches.aliases.extend_from_slice(&table_aliases);
+                all_branches
+                    .standalone_aliases
+                    .extend_from_slice(&standalone_aliases);
+
+                // A SELECT in a set operation can't see its siblings' tables.
+                payloads.insert(
+                    query.id(),
+                    RF01QueryData {
+                        aliases: table_aliases,
+                        standalone_aliases,
+                    },
+                );
 
                 for r in reference_buffer {
                     if !self.should_ignore_reference(&r, selectable) {
@@ -284,6 +291,8 @@ impl RuleRF01 {
             }
         }
 
+        // Subqueries aren't tied to one SELECT, so they look up all of them.
+        payloads.insert(query.id(), all_branches);
         RefCell::borrow_mut(&query.inner).selectables = selectables;
 
         for child in query.children() {

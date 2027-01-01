@@ -3760,6 +3760,7 @@ pub fn raw_dialect() -> Dialect {
             Ref::new("DropSequenceStatementSegment").to_matchable(),
             Ref::new("CreateTriggerStatementSegment").to_matchable(),
             Ref::new("DropTriggerStatementSegment").to_matchable(),
+            Ref::new("EnableTriggerStatementSegment").to_matchable(),
             Ref::new("CreateDatabaseScopedCredentialStatementSegment").to_matchable(),
             Ref::new("CreateCredentialStatementSegment").to_matchable(),
             Ref::new("AlterCredentialStatementSegment").to_matchable(),
@@ -3876,6 +3877,42 @@ pub fn raw_dialect() -> Dialect {
         })
         .to_matchable(),
     );
+
+    // ENABLE TRIGGER statement.
+    // https://learn.microsoft.com/en-us/sql/t-sql/statements/enable-trigger-transact-sql
+    dialect.add([(
+        "EnableTriggerStatementSegment".into(),
+        NodeMatcher::new(SyntaxKind::EnableTrigger, |_| {
+            Sequence::new(vec![
+                Ref::keyword("ENABLE").to_matchable(),
+                Ref::keyword("TRIGGER").to_matchable(),
+                one_of(vec![
+                    Delimited::new(vec![Ref::new("TriggerReferenceSegment").to_matchable()])
+                        .to_matchable(),
+                    Ref::keyword("ALL").to_matchable(),
+                ])
+                .to_matchable(),
+                Sequence::new(vec![
+                    Ref::keyword("ON").to_matchable(),
+                    one_of(vec![
+                        Ref::new("ObjectReferenceSegment").to_matchable(),
+                        Ref::keyword("DATABASE").to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("ALL").to_matchable(),
+                            Ref::keyword("SERVER").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .config(|this| this.optional())
+                .to_matchable(),
+            ])
+            .to_matchable()
+        })
+        .to_matchable()
+        .into(),
+    )]);
 
     // IDENTITY = '...' [, SECRET = '...'] used by credential-related statements.
     dialect.add([(

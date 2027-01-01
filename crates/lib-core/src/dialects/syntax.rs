@@ -593,6 +593,7 @@ pub enum SyntaxKind {
     EmitsSegment,
     EmptyStructLiteral,
     EmptyStructLiteralBrackets,
+    EnableTrigger,
     EncodingType,
     EncryptedWithGrammar,
     EndAngleBracket,

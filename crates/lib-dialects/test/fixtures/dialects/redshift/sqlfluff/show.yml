@@ -1,0 +1,104 @@
+file:
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: ALL
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: DATABASES
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: SCHEMAS
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: SCHEMAS
+    - keyword: FROM
+    - keyword: DATABASE
+    - database_reference:
+      - naked_identifier: dev
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: TABLES
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: TABLES
+    - keyword: FROM
+    - keyword: SCHEMA
+    - table_reference:
+      - object_reference:
+        - naked_identifier: public
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: sales
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: public
+      - dot: .
+      - naked_identifier: sales
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: COLUMNS
+    - keyword: FROM
+    - table_reference:
+      - naked_identifier: sales
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: COLUMNS
+    - keyword: FROM
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: sales
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: COLUMNS
+    - keyword: FROM
+    - keyword: TABLE
+    - table_reference:
+      - naked_identifier: public
+      - dot: .
+      - naked_identifier: sales
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - keyword: PRIVILEGES
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - parameter: search_path
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - parameter: datestyle
+- statement_terminator: ;
+- statement:
+  - show_statement:
+    - keyword: SHOW
+    - parameter: timezone
+- statement_terminator: ;

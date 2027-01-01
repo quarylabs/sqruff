@@ -5407,7 +5407,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 ```
 
 <details>
-<summary>Segment types (388)</summary>
+<summary>Segment types (389)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -5746,6 +5746,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 <li><code>set_statement</code></li>
 <li><code>show_datashares_statement</code></li>
 <li><code>show_model_statement</code></li>
+<li><code>show_statement</code></li>
 <li><code>sign_indicator</code></li>
 <li><code>single_quote</code></li>
 <li><code>star</code></li>

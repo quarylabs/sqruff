@@ -21,6 +21,7 @@ file:
         - numeric_literal: '5'
         - binary_operator: '*'
         - numeric_literal: '10'
+    - offset_clause:
       - keyword: OFFSET
       - expression:
         - bracketed:
@@ -54,6 +55,7 @@ file:
           - binary_operator: /
           - numeric_literal: '10'
         - end_bracket: )
+    - offset_clause:
       - keyword: OFFSET
       - expression:
         - numeric_literal: '10'

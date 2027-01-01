@@ -36,6 +36,7 @@ file:
     - limit_clause:
       - keyword: LIMIT
       - numeric_literal: '20'
+    - offset_clause:
       - keyword: OFFSET
       - numeric_literal: '10'
 - statement_terminator: ;

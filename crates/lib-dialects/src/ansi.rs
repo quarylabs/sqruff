@@ -4620,10 +4620,7 @@ pub fn raw_dialect() -> Dialect {
                         .to_matchable(),
                     ])
                     .config(|this| {
-                        this.terminators = vec![
-                            Ref::new("LimitClauseSegment").to_matchable(),
-                            Ref::new("FrameClauseUnitGrammar").to_matchable(),
-                        ]
+                        this.terminators = vec![Ref::new("LimitClauseSegment").to_matchable()]
                     })
                     .to_matchable(),
                     MetaSegment::dedent().to_matchable(),

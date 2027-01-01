@@ -935,6 +935,8 @@ Inconsistent capitalisation of function names.
 
 **Fixable:** Yes
 
+This rule is disabled for ClickHouse because its function names are case-sensitive.
+
 **Anti-pattern**
 
 In this example, the two `SUM` functions don’t have the same capitalisation.

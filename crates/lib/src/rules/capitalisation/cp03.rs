@@ -1,5 +1,6 @@
 use hashbrown::HashMap;
 use regex::Regex;
+use sqruff_lib_core::dialects::init::DialectKind;
 use sqruff_lib_core::dialects::syntax::{SyntaxKind, SyntaxSet};
 
 use super::cp01::RuleCP01;
@@ -69,6 +70,8 @@ impl Rule for RuleCP03 {
 
     fn long_description(&self) -> &'static str {
         r#"
+This rule is disabled for ClickHouse because its function names are case-sensitive.
+
 **Anti-pattern**
 
 In this example, the two `SUM` functions don’t have the same capitalisation.
@@ -103,6 +106,10 @@ FROM foo
     }
 
     fn eval(&self, context: &RuleContext) -> Vec<LintResult> {
+        if context.dialect.name == DialectKind::Clickhouse {
+            return Vec::new();
+        }
+
         self.base.eval(context)
     }
 

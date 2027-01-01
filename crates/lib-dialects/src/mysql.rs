@@ -371,11 +371,17 @@ pub fn raw_dialect() -> Dialect {
             .to_matchable()
             .into(),
         ),
+        // Only the first string carries the N. Any strings after it are
+        // concatenated.
         (
             "QuotedLiteralSegmentWithN".into(),
-            TypedParser::new(SyntaxKind::SingleQuoteWithN, SyntaxKind::QuotedLiteral)
-                .to_matchable()
-                .into(),
+            Sequence::new(vec![
+                TypedParser::new(SyntaxKind::SingleQuoteWithN, SyntaxKind::QuotedLiteral)
+                    .to_matchable(),
+                Ref::new("QuotedLiteralSegment").optional().to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
         ),
     ]);
 
@@ -751,18 +757,24 @@ pub fn raw_dialect() -> Dialect {
     // MySQL has no general type followed by a literal. Keep the explicit
     // date/time constructors and treat BINARY as a unary cast.
     mysql.replace_grammar("TypedLiteralGrammar", Nothing::new().to_matchable());
-    let unary = mysql.grammar("Expression_A_Unary_Operator_Grammar");
-    mysql.replace_grammar(
+    // Expression B covers the lower bound of BETWEEN.
+    for name in [
         "Expression_A_Unary_Operator_Grammar",
-        unary.copy(
-            Some(vec![Ref::keyword("BINARY").to_matchable()]),
-            None,
-            None,
-            None,
-            vec![],
-            false,
-        ),
-    );
+        "Expression_B_Unary_Operator_Grammar",
+    ] {
+        let unary = mysql.grammar(name);
+        mysql.replace_grammar(
+            name,
+            unary.copy(
+                Some(vec![Ref::keyword("BINARY").to_matchable()]),
+                None,
+                None,
+                None,
+                vec![],
+                false,
+            ),
+        );
+    }
     let base_expr = mysql.grammar("BaseExpressionElementGrammar");
     mysql.replace_grammar(
         "BaseExpressionElementGrammar",
@@ -804,6 +816,19 @@ pub fn raw_dialect() -> Dialect {
         ),
     );
 
+    // A date/time constructor takes single- or double-quoted strings.
+    mysql.add([(
+        "DateConstructorLiteralSegment".into(),
+        one_of(vec![
+            TypedParser::new(SyntaxKind::SingleQuote, SyntaxKind::DateConstructorLiteral)
+                .to_matchable(),
+            TypedParser::new(SyntaxKind::DoubleQuote, SyntaxKind::DateConstructorLiteral)
+                .to_matchable(),
+        ])
+        .to_matchable()
+        .into(),
+    )]);
+
     // DateTimeLiteralGrammar - MySQL allows optional keyword.
     mysql.replace_grammar(
         "DateTimeLiteralGrammar",
@@ -816,11 +841,36 @@ pub fn raw_dialect() -> Dialect {
             .config(|this| this.optional())
             .to_matchable(),
             one_of(vec![
-                TypedParser::new(SyntaxKind::SingleQuote, SyntaxKind::DateConstructorLiteral)
-                    .to_matchable(),
+                AnyNumberOf::new(vec![
+                    Ref::new("DateConstructorLiteralSegment").to_matchable(),
+                ])
+                .config(|this| this.min_times = 1)
+                .to_matchable(),
                 Ref::new("NumericLiteralSegment").to_matchable(),
             ])
             .to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
+    // In a select list, one string after a date/time constructor is an alias:
+    // SELECT DATE '2020-01-01' 'x'. This comes first to win over concatenation
+    // when both match the same length.
+    mysql.replace_grammar(
+        "SelectClauseElementSegment",
+        one_of(vec![
+            Sequence::new(vec![
+                one_of(vec![
+                    Ref::keyword("DATE").to_matchable(),
+                    Ref::keyword("TIME").to_matchable(),
+                    Ref::keyword("TIMESTAMP").to_matchable(),
+                ])
+                .to_matchable(),
+                Ref::new("DateConstructorLiteralSegment").to_matchable(),
+                Ref::new("AliasExpressionSegment").to_matchable(),
+            ])
+            .to_matchable(),
+            ansi::select_clause_element(),
         ])
         .to_matchable(),
     );

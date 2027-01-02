@@ -2,6 +2,7 @@ use crate::commands::FixArgs;
 use crate::commands::Format;
 use crate::linter;
 use sqruff_lib::core::config::FluffConfig;
+use sqruff_lib_core::value::Value;
 use std::io::{self, Write};
 use std::path::Path;
 
@@ -17,7 +18,16 @@ pub(crate) fn run_fix(
         quiet,
         verbose: _,
         disregard_sqruffignores,
+        fixed_suffix,
     } = args;
+    let suffix = fixed_suffix.unwrap_or_else(|| match config.get("fixed_suffix", "core") {
+        Value::String(value) => value.to_string(),
+        Value::Int(value) => value.to_string(),
+        Value::Float(value) => value.to_string(),
+        Value::Bool(true) => "True".to_owned(),
+        Value::Bool(false) => "False".to_owned(),
+        _ => String::new(),
+    });
     let fix_even_unparsable = config
         .get("fix_even_unparsable", "core")
         .as_bool()
@@ -61,20 +71,30 @@ pub(crate) fn run_fix(
     } else {
         let any_unfixable_errors = result.has_unfixable_violations();
         let files = result.len();
+        let mut write_failed = false;
 
         for mut file in result {
             if !file.has_fixes() || (file.has_parse_or_templating_errors() && !fix_even_unparsable)
             {
                 continue;
             }
-            let path = std::mem::take(&mut file.path);
+            let mut path = std::mem::take(&mut file.path);
+            if !suffix.is_empty() {
+                let index = Path::new(&path)
+                    .extension()
+                    .map_or(path.len(), |ext| path.len() - ext.len() - 1);
+                path.insert_str(index, &suffix);
+            }
             let fixed = file.fix_string();
-            std::fs::write(path, fixed).unwrap();
+            if let Err(error) = std::fs::write(&path, fixed) {
+                eprintln!("Failed to write {path}: {error}");
+                write_failed = true;
+            }
         }
 
         linter.formatter_mut().unwrap().completion_message(files);
 
-        (any_unfixable_errors || skipped_files_should_fail) as i32
+        (any_unfixable_errors || skipped_files_should_fail || write_failed) as i32
     }
 }
 
@@ -166,6 +186,7 @@ mod tests {
             quiet: false,
             verbose: 0,
             disregard_sqruffignores: false,
+            fixed_suffix: None,
         };
         let config = FluffConfig::default();
         assert_eq!(run_fix(args, config, ignore_none, true), 1);
@@ -186,6 +207,7 @@ mod tests {
             quiet: false,
             verbose: 0,
             disregard_sqruffignores: false,
+            fixed_suffix: None,
         };
         let config = FluffConfig::from_source(
             "[sqruff]\ndialect = ansi\nrules = LT02\nwarnings = LT02\n",
@@ -208,6 +230,7 @@ mod tests {
             quiet: false,
             verbose: 0,
             disregard_sqruffignores: false,
+            fixed_suffix: None,
         };
         let config = FluffConfig::from_source(
             "[sqruff]\ndialect = ansi\nrules = LT02,CP01\nwarnings = LT02\n",
@@ -234,6 +257,7 @@ mod tests {
             quiet: false,
             verbose: 0,
             disregard_sqruffignores: false,
+            fixed_suffix: None,
         };
         let config = FluffConfig::from_source("[sqruff]\ndialect = ansi\nrules = CP01\n", None);
 

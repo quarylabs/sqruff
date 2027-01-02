@@ -1,8 +1,7 @@
 file:
 - statement:
   - magic_cell_segment:
-    - magic_start: |
-        -- MAGIC %md
+    - magic_start: -- MAGIC %md
     - magic_line: '-- MAGIC # Dummy Notebook'
 - command_cell: -- COMMAND ----------
 - statement:

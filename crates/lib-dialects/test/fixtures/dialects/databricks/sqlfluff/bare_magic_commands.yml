@@ -1,0 +1,43 @@
+file:
+- statement:
+  - magic_cell_segment:
+    - bare_magic_cell: '%tensorboard --logdir logs'
+- command_cell: -- COMMAND ----------
+- statement:
+  - magic_cell_segment:
+    - bare_magic_cell: '%%profile'
+- command_cell: -- COMMAND ----------
+- statement:
+  - magic_cell_segment:
+    - bare_magic_cell: '%uv pip install pandas'
+- command_cell: -- COMMAND ----------
+- statement:
+  - magic_cell_segment:
+    - bare_magic_cell: '%%oprofile'
+- command_cell: -- COMMAND ----------
+- statement:
+  - magic_cell_segment:
+    - bare_magic_cell: '%skip'
+- command_cell: -- COMMAND ----------
+- statement:
+  - magic_cell_segment:
+    - bare_magic_cell: '%set_cell_max_output_size_in_mb 2'
+- command_cell: -- COMMAND ----------
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - numeric_literal: '1'
+- command_cell: -- COMMAND ----------
+- statement:
+  - magic_cell_segment:
+    - bare_magic_cell: '%tensorboard --logdir logs'
+- command_cell: -- COMMAND ----------
+- statement:
+  - magic_cell_segment:
+    - bare_magic_cell: '%%profile'
+- command_cell: -- COMMAND ----------
+- statement:
+  - magic_cell_segment:
+    - bare_magic_cell: '%uv pip install pandas'

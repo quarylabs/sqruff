@@ -239,7 +239,9 @@ The jinja templater will expand this to valid SQL before linting.
 
 ## dbt Builtins
 
-When `apply_dbt_builtins` is enabled (the default), common dbt functions like `ref()`, `source()`, and `config()` are available as dummy implementations. This allows linting dbt-style SQL without a full dbt project setup. For full dbt support, use the `dbt` templater instead.
+When `apply_dbt_builtins` is enabled (the default), common dbt functions like `ref()`, `source()`, and `config()` are available as dummy implementations. This allows linting dbt-style SQL without a full dbt project setup. The same setting enables dbt's `test` and `materialization` blocks. A block such as `{% materialization my_view, adapter='snowflake' %}` defines a macro named `materialization_my_view_snowflake`. The adapter defaults to `default` and the supported languages default to `['sql']`.
+
+For full dbt support, use the `dbt` templater instead.
 
 ## Library Filters
 

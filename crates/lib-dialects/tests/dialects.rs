@@ -634,6 +634,225 @@ fn teradata_rejects_duplicate_data_type_attributes() {
 }
 
 #[test]
+fn mysql_client_keeps_command_arguments_out_of_sql() {
+    let dialect = kind_to_dialect(&DialectKind::Mysql, None).unwrap();
+    let lexer = Lexer::from(&dialect);
+    for (input, expected) in [
+        (
+            "DELIMITER go\nSELECT good go",
+            vec![
+                (SyntaxKind::DelimiterArgument, "go"),
+                (SyntaxKind::ClientDelimiter, "go"),
+                (SyntaxKind::ClientDelimiter, "go"),
+            ],
+        ),
+        (
+            "DELIMITER ÉÉÉÉÉÉÉÉ\nSELECT 1 ÉÉÉÉÉÉÉ",
+            vec![
+                (SyntaxKind::DelimiterArgument, "ÉÉÉÉÉÉÉÉ"),
+                (SyntaxKind::ClientDelimiter, "ÉÉÉÉÉÉÉ"),
+            ],
+        ),
+        (
+            "DELIMITER 'a b'\nSELECT 1;",
+            vec![
+                (SyntaxKind::ClientCommandRejected, "'a b'"),
+                (SyntaxKind::Semicolon, ";"),
+            ],
+        ),
+        (
+            "DELIMITER // \\g\nSOURCE a.sql \\G\n",
+            vec![
+                (SyntaxKind::ClientCommandMisread, "//"),
+                (SyntaxKind::ClientShortCommand, "\\g"),
+                (SyntaxKind::SourceFileName, "a.sql \\G"),
+            ],
+        ),
+        (
+            "SOURCE\tfile.sql\n",
+            vec![(SyntaxKind::ClientCommandRejected, "file.sql")],
+        ),
+        (
+            "DELIMITER //\r\nSELECT 1 --//\r\n",
+            vec![
+                (SyntaxKind::DelimiterArgument, "//"),
+                (SyntaxKind::InlineComment, "--"),
+                (SyntaxKind::ClientDelimiter, "//"),
+            ],
+        ),
+        (
+            r"DELIMITER \$\$
+SELECT 'a$$b' $$",
+            vec![
+                (SyntaxKind::DelimiterArgument, r"\$\$"),
+                (SyntaxKind::ClientDelimiter, "$$"),
+            ],
+        ),
+    ] {
+        let (segments, errors) = lexer.lex(&Tables::default(), input);
+        assert!(errors.is_empty(), "{input}: {errors:?}");
+        assert_eq!(segments.iter().map(|s| s.raw().as_str()).join(""), input);
+        let actual = segments
+            .iter()
+            .filter(|s| {
+                s.get_type().is_client_text()
+                    || matches!(
+                        s.get_type(),
+                        SyntaxKind::ClientShortCommand
+                            | SyntaxKind::InlineComment
+                            | SyntaxKind::Semicolon
+                    )
+            })
+            .map(|s| (s.get_type(), s.raw().as_str()))
+            .collect_vec();
+        assert_eq!(actual, expected, "{input}");
+    }
+
+    // The delimiter belongs to a single lexing pass.
+    let (segments, errors) = lexer.lex(&Tables::default(), "SELECT 1 \u{1};");
+    assert_eq!(errors.len(), 1);
+    assert!(segments.iter().any(|s| s.is_type(SyntaxKind::Semicolon)));
+}
+
+#[test]
+fn mysql_and_mariadb_handle_dollar_quotes_differently() {
+    for (kind, count) in [(DialectKind::Mysql, 1), (DialectKind::Mariadb, 2)] {
+        let dialect = kind_to_dialect(&kind, None).unwrap();
+        let (tokens, errors) = Lexer::from(&dialect).lex(
+            &Tables::default(),
+            "DELIMITER ;;\nSELECT $js$ a ;; b $js$;;\n",
+        );
+        assert!(errors.is_empty());
+        assert_eq!(
+            tokens
+                .iter()
+                .filter(|s| s.is_type(SyntaxKind::ClientDelimiter))
+                .count(),
+            count
+        );
+    }
+}
+
+#[test]
+fn mysql_delimiter_is_only_matched_by_type() {
+    use sqruff_lib_core::parser::matchable::MatchableTrait;
+    use sqruff_lib_core::parser::parsers::{MultiStringParser, RegexParser, TypedParser};
+
+    let dialect = kind_to_dialect(&DialectKind::Mysql, None).unwrap();
+    let (tokens, errors) =
+        Lexer::from(&dialect).lex(&Tables::default(), "go; DELIMITER go ;\nSELECT 1 go");
+    assert!(errors.is_empty());
+    let mut context = ParseContext::new(&dialect, Default::default());
+    let delimiter = tokens
+        .iter()
+        .position(|s| s.is_type(SyntaxKind::ClientDelimiter))
+        .unwrap() as u32;
+
+    for text in [
+        StringParser::new("GO", SyntaxKind::Keyword).to_matchable(),
+        MultiStringParser::new(vec!["GO".to_string()], SyntaxKind::Keyword).to_matchable(),
+        RegexParser::new("GO", SyntaxKind::Keyword).to_matchable(),
+    ] {
+        assert!(
+            text.match_segments(&tokens, 0, &mut context)
+                .unwrap()
+                .has_match()
+        );
+        assert!(
+            !text
+                .match_segments(&tokens, delimiter, &mut context)
+                .unwrap()
+                .has_match()
+        );
+    }
+    let typed = TypedParser::new(SyntaxKind::ClientDelimiter, SyntaxKind::StatementTerminator);
+    assert!(
+        typed
+            .match_segments(&tokens, delimiter, &mut context)
+            .unwrap()
+            .has_match()
+    );
+}
+
+#[test]
+fn mysql_client_rejects_malformed_commands_and_unclosed_quotes() {
+    let dialect = kind_to_dialect(&DialectKind::Mysql, None).unwrap();
+    let lexer = Lexer::from(&dialect);
+    for sql in [
+        "DELIMITER\nSELECT 1;\n",
+        "DELIMITER ''\nSELECT 1;\n",
+        "DELIMITER \\\\\nSELECT 1;\n",
+        "SELECT 1; DELIMITER $$\nSELECT 2 $$\n",
+        "SELECT 1\nDELIMITER $$\nSELECT 2 $$\n",
+        "DELIMITER ;;\nSELECT 1;\nDELIMITER ;\nSELECT 2;\n",
+        "DELIMITER go\nSELECT 1 AS good go\n",
+        "DELIMITER abcdefghijklmnopqrstuvwxyz\nSELECT 1 abcdefghijklmnopqrstuvwxyz\n",
+        "\\d '$$' rest\nSELECT 1 $$\n",
+        "SOURCE\tt.sql\n",
+        "\\.a.sql\n",
+        "SOURCE C:\\db\\x.sql;\n",
+        "SOURCE C:\\games\\x.sql\n",
+        "SOURCE \\\\gitserver\\share\\x.sql\n",
+        "SOURCE \\g\n",
+        "SELECT 1 \\d  \\ \nSELECT 2;\n",
+        "DELIMITER a\\ b\nSELECT 1 a b\n",
+        "DELIMITER 'a b'\nSELECT 1 a b\n",
+        "DELIMITER ' x'\nSELECT 1 x\n",
+        "DELIMITER '$$ '\nSELECT 1 $$ \n",
+        "DELIMITER '$$\nSELECT 1 $$\n",
+        "\\d '$$\nSELECT 1 $$\n",
+        "DELIMITER // \\g\nSELECT 1 //\n",
+        "SELECT 1; SOURCE a.sql\nSELECT 2;\n",
+        "SELECT 1; DELIMITER //\nSELECT 2 //\n",
+        "SELECT 1; DELIMITER //\n",
+        "DELIMITER $$\nSELECT 1 $$ DELIMITER ;\nSELECT 2;\nSELECT 3;\n",
+        "SELECT 1; DELIMITER \\$\\$ ;\nSELECT 2 $$\n",
+        "SELECT 1; DELIMITER ;\nSELECT 2;\n",
+        "--Hello\nSELECT 1;\n",
+        "SELECT 1; --inline\n",
+    ] {
+        let tables = Tables::default();
+        let (tokens, _) = lexer.lex(&tables, sql);
+        let tree = Parser::from(&dialect)
+            .parse(&tables, &tokens)
+            .unwrap()
+            .unwrap();
+        assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+    }
+    let dialect = kind_to_dialect(&DialectKind::Mariadb, None).unwrap();
+    let lexer = Lexer::from(&dialect);
+    for sql in [
+        "/* comment */ DELIMITER $$\nSELECT 1 $$\n",
+        "/* comment */ SOURCE after_comment.sql\n",
+    ] {
+        let tables = Tables::default();
+        let (tokens, _) = lexer.lex(&tables, sql);
+        let tree = Parser::from(&dialect)
+            .parse(&tables, &tokens)
+            .unwrap()
+            .unwrap();
+        assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+    }
+}
+
+#[test]
+fn mysql_unclosed_dollar_quote_is_a_lex_error() {
+    let dialect = kind_to_dialect(&DialectKind::Mysql, None).unwrap();
+    let lexer = Lexer::from(&dialect);
+    for sql in [
+        "SELECT 1 AS $$;\n",
+        "SELECT 1 AS $a$;\n",
+        "SELECT 1 AS $1$;\n",
+        "SELECT 1 AS $$a;\n",
+        "SELECT 1 AS $a$b;\n",
+        "DELIMITER $$\nSELECT $a$$\n",
+    ] {
+        let (_, errors) = lexer.lex(&Tables::default(), sql);
+        assert!(!errors.is_empty(), "{sql}");
+    }
+}
+
+#[test]
 fn mysql_family_rejects_invalid_typed_literals_and_aggregate_clauses() {
     let mysql = [
         "SELECT HARD 5",

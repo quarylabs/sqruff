@@ -447,7 +447,7 @@ impl Dialect {
             }
         }
 
-        self.lexer = Lexer::new(self.lexer_matchers()).into();
+        self.lexer = Lexer::from(&*self).into();
     }
 
     pub fn lexer(&self) -> &Lexer {

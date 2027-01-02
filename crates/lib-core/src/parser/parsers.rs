@@ -209,7 +209,10 @@ impl MatchableTrait for StringParser {
     ) -> Result<MatchResult, SQLParseError> {
         let segment = &segments[idx as usize];
 
-        if segment.is_code() && self.template.eq_ignore_ascii_case(segment.raw()) {
+        if segment.is_code()
+            && !segment.get_type().is_client_text()
+            && self.template.eq_ignore_ascii_case(segment.raw())
+        {
             return Ok(MatchResult {
                 span: Span {
                     start: idx,
@@ -358,6 +361,9 @@ impl MatchableTrait for RegexParser {
         _parse_context: &mut ParseContext,
     ) -> Result<MatchResult, SQLParseError> {
         let segment = &segments[idx as usize];
+        if segment.get_type().is_client_text() {
+            return Ok(MatchResult::empty_at(idx));
+        }
         let segment_raw = if self.ignore_case {
             SmolStr::from_iter(segment.raw().chars().map(|ch| ch.to_ascii_uppercase()))
         } else {
@@ -445,7 +451,10 @@ impl MatchableTrait for MultiStringParser {
     ) -> Result<MatchResult, SQLParseError> {
         let segment = &segments[idx as usize];
 
-        if segment.is_code() && self.templates.contains(&segment.raw().to_ascii_uppercase()) {
+        if segment.is_code()
+            && !segment.get_type().is_client_text()
+            && self.templates.contains(&segment.raw().to_ascii_uppercase())
+        {
             return Ok(MatchResult {
                 span: Span {
                     start: idx,

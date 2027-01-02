@@ -1,4 +1,7 @@
 file:
+- delimiter_statement:
+  - keyword: DELIMITER
+  - delimiter_argument: '~'
 - statement:
   - create_procedure_statement:
     - keyword: CREATE
@@ -22,3 +25,6 @@ file:
         - keyword: BEGIN
         - keyword: END
 - statement_terminator: '~'
+- delimiter_statement:
+  - keyword: DELIMITER
+  - delimiter_argument: ;

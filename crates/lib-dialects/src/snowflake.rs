@@ -14329,6 +14329,13 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                     .to_matchable()
                 };
                 let quoted = || Ref::new("QuotedLiteralSegment").to_matchable();
+                let string_or_bind = || {
+                    one_of(vec![
+                        quoted(),
+                        Ref::new("BindVariableSegment").to_matchable(),
+                    ])
+                    .to_matchable()
+                };
                 any_set_of(vec![
                     assignment(
                         "API_AUTHENTICATION",
@@ -14343,12 +14350,12 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                         Bracketed::new(vec![Delimited::new(vec![quoted()]).to_matchable()])
                             .to_matchable(),
                     ),
-                    assignment("OAUTH_REFRESH_TOKEN", quoted()),
-                    assignment("OAUTH_REFRESH_TOKEN_EXPIRY_TIME", quoted()),
+                    assignment("OAUTH_REFRESH_TOKEN", string_or_bind()),
+                    assignment("OAUTH_REFRESH_TOKEN_EXPIRY_TIME", string_or_bind()),
                     assignment("ENABLED", Ref::new("BooleanLiteralGrammar").to_matchable()),
-                    assignment("USERNAME", quoted()),
-                    assignment("PASSWORD", quoted()),
-                    assignment("SECRET_STRING", quoted()),
+                    assignment("USERNAME", string_or_bind()),
+                    assignment("PASSWORD", string_or_bind()),
+                    assignment("SECRET_STRING", string_or_bind()),
                     assignment("ALGORITHM", Ref::keyword("GENERIC").to_matchable()),
                     Ref::new("CommentEqualsClauseSegment").to_matchable(),
                 ])

@@ -27,6 +27,8 @@ fn get_point_pos_at_idx(segments: &[ErasedSegment], idx: u32) -> PositionMarker 
 pub enum Matched {
     SyntaxKind(SyntaxKind),
     Newtype(SyntaxKind),
+    /// Code left over after matching a greedy sequence.
+    UnexpectedToken,
 }
 
 #[derive(Default, Debug, Clone)]
@@ -214,6 +216,17 @@ impl MatchResult {
                         .finish(),
                 ]
             }
+            Matched::UnexpectedToken => vec![
+                SegmentBuilder::node(
+                    tables.next_id(),
+                    SyntaxKind::Unparsable,
+                    dialect,
+                    result_segments,
+                )
+                .with_unexpected_token()
+                .position_from_segments()
+                .finish(),
+            ],
             Matched::Newtype(kind) => {
                 let old = result_segments.pop().unwrap();
 

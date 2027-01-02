@@ -9743,6 +9743,95 @@ pub fn raw_dialect() -> Dialect {
             .to_matchable()
             .into(),
         ),
+        (
+            "TablespaceOwnerGrammar".into(),
+            one_of(vec![
+                Ref::keyword("CURRENT_ROLE").to_matchable(),
+                Ref::keyword("CURRENT_USER").to_matchable(),
+                Ref::keyword("SESSION_USER").to_matchable(),
+                Ref::new("RoleReferenceSegment").to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "CreateTablespaceStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::CreateTablespaceStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("CREATE").to_matchable(),
+                    Ref::keyword("TABLESPACE").to_matchable(),
+                    Ref::new("TablespaceReferenceSegment").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("OWNER").to_matchable(),
+                        Ref::new("TablespaceOwnerGrammar").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                    Ref::keyword("LOCATION").to_matchable(),
+                    Ref::new("QuotedLiteralSegment").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("WITH").to_matchable(),
+                        Ref::new("RelationOptionsSegment").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "AlterTablespaceStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::AlterTablespaceStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("ALTER").to_matchable(),
+                    Ref::keyword("TABLESPACE").to_matchable(),
+                    Ref::new("TablespaceReferenceSegment").to_matchable(),
+                    one_of(vec![
+                        Sequence::new(vec![
+                            Ref::keyword("RENAME").to_matchable(),
+                            Ref::keyword("TO").to_matchable(),
+                            Ref::new("TablespaceReferenceSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("OWNER").to_matchable(),
+                            Ref::keyword("TO").to_matchable(),
+                            Ref::new("TablespaceOwnerGrammar").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            one_of(vec![
+                                Ref::keyword("SET").to_matchable(),
+                                Ref::keyword("RESET").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Ref::new("RelationOptionsSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DropTablespaceStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::DropTablespaceStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("DROP").to_matchable(),
+                    Ref::keyword("TABLESPACE").to_matchable(),
+                    Ref::new("IfExistsGrammar").optional().to_matchable(),
+                    Ref::new("TablespaceReferenceSegment").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
     ]);
 
     postgres.replace_grammar(
@@ -10871,6 +10960,9 @@ pub fn statement_segment() -> Matchable {
             Ref::new("ClusterStatementSegment").to_matchable(),
             Ref::new("CreateCollationStatementSegment").to_matchable(),
             Ref::new("DropCollationStatementSegment").to_matchable(),
+            Ref::new("CreateTablespaceStatementSegment").to_matchable(),
+            Ref::new("AlterTablespaceStatementSegment").to_matchable(),
+            Ref::new("DropTablespaceStatementSegment").to_matchable(),
             Ref::new("CallStoredProcedureSegment").to_matchable(),
             Ref::new("CreateServerStatementSegment").to_matchable(),
             Ref::new("CreateUserMappingStatementSegment").to_matchable(),

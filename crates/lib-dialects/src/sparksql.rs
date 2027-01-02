@@ -10,7 +10,7 @@ use sqruff_lib_core::parser::grammar::delimited::Delimited;
 use sqruff_lib_core::parser::grammar::sequence::{Bracketed, Sequence};
 use sqruff_lib_core::parser::grammar::{Anything, Ref};
 use sqruff_lib_core::parser::lexer::Matcher;
-use sqruff_lib_core::parser::matchable::MatchableTrait;
+use sqruff_lib_core::parser::matchable::{Matchable, MatchableTrait};
 use sqruff_lib_core::parser::node_matcher::NodeMatcher;
 use sqruff_lib_core::parser::parsers::{MultiStringParser, RegexParser, StringParser, TypedParser};
 use sqruff_lib_core::parser::segments::bracketed::BracketedSegmentMatcher;
@@ -19,6 +19,47 @@ use sqruff_lib_core::parser::types::ParseMode;
 
 use super::sparksql_keywords::{RESERVED_KEYWORDS, UNRESERVED_KEYWORDS};
 use crate::ansi;
+
+/// Spark SQL and Databricks share the signature, but allow different bodies.
+pub(crate) fn sql_function_statement(definition: Matchable) -> Matchable {
+    Sequence::new(vec![
+        Ref::keyword("CREATE").to_matchable(),
+        Ref::new("OrReplaceGrammar").optional().to_matchable(),
+        Ref::new("TemporaryGrammar").optional().to_matchable(),
+        Ref::keyword("FUNCTION").to_matchable(),
+        Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+        Ref::new("FunctionNameSegment").to_matchable(),
+        Ref::new("FunctionParameterListGrammarWithComments").to_matchable(),
+        Sequence::new(vec![
+            Ref::keyword("RETURNS").to_matchable(),
+            one_of(vec![
+                Ref::new("DatatypeSegment").to_matchable(),
+                Sequence::new(vec![
+                    Ref::keyword("TABLE").to_matchable(),
+                    Bracketed::new(vec![
+                        Delimited::new(vec![
+                            Sequence::new(vec![
+                                Ref::new("ColumnReferenceSegment").to_matchable(),
+                                Ref::new("DatatypeSegment").to_matchable(),
+                                Ref::new("CommentGrammar").optional().to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|config| config.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .to_matchable(),
+        ])
+        .config(|this| this.optional())
+        .to_matchable(),
+        definition,
+    ])
+    .to_matchable()
+}
 
 pub fn raw_dialect() -> Dialect {
     let ansi_dialect = ansi::raw_dialect();
@@ -2158,6 +2199,79 @@ pub fn raw_dialect() -> Dialect {
         .to_matchable(),
     );
 
+    sparksql_dialect.add([
+        (
+            "FunctionParameterListGrammarWithComments".into(),
+            NodeMatcher::new(SyntaxKind::FunctionParameterListWithComments, |_| {
+                Bracketed::new(vec![
+                    Delimited::new(vec![
+                        Sequence::new(vec![
+                            Ref::new("FunctionParameterGrammar").to_matchable(),
+                            AnyNumberOf::new(vec![
+                                Sequence::new(vec![
+                                    Ref::keyword("DEFAULT").to_matchable(),
+                                    Ref::new("ExpressionSegment").to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Ref::new("CommentClauseSegment").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "CreateSqlFunctionStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::CreateSqlFunctionStatement, |_| {
+                sql_function_statement(
+                    Sequence::new(vec![
+                        AnyNumberOf::new(vec![
+                            Sequence::new(vec![
+                                Ref::keyword("LANGUAGE").to_matchable(),
+                                Ref::keyword("SQL").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("NOT").optional().to_matchable(),
+                                Ref::keyword("DETERMINISTIC").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Ref::new("CommentClauseSegment").to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("CONTAINS").to_matchable(),
+                                Ref::keyword("SQL").to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Sequence::new(vec![
+                                Ref::keyword("READS").to_matchable(),
+                                Ref::keyword("SQL").to_matchable(),
+                                Ref::keyword("DATA").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Ref::keyword("RETURN").to_matchable(),
+                        one_of(vec![
+                            Ref::new("ExpressionSegment").to_matchable(),
+                            Ref::new("SelectableGrammar").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                )
+            })
+            .to_matchable()
+            .into(),
+        ),
+    ]);
+
     sparksql_dialect.replace_grammar(
         "CreateFunctionStatementSegment",
         Sequence::new(vec![
@@ -3811,6 +3925,7 @@ pub fn raw_dialect() -> Dialect {
                 Ref::new("AlterDatabaseStatementSegment").to_matchable(),
                 Ref::new("AlterTableStatementSegment").to_matchable(),
                 Ref::new("AlterViewStatementSegment").to_matchable(),
+                Ref::new("CreateSqlFunctionStatementSegment").to_matchable(),
                 Ref::new("CreateTableStatementSegment").to_matchable(),
                 Ref::new("MsckRepairTableStatementSegment").to_matchable(),
                 Ref::new("UseDatabaseStatementSegment").to_matchable(),

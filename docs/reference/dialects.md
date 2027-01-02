@@ -6201,7 +6201,7 @@ Apache Spark SQL dialect for big data processing.
 ```
 
 <details>
-<summary>Segment types (282)</summary>
+<summary>Segment types (284)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -6263,6 +6263,7 @@ Apache Spark SQL dialect for big data processing.
 <li><code>create_role_statement</code></li>
 <li><code>create_sequence_options_segment</code></li>
 <li><code>create_sequence_statement</code></li>
+<li><code>create_sql_function_statement</code></li>
 <li><code>create_table_statement</code></li>
 <li><code>create_trigger_statement</code></li>
 <li><code>create_user_statement</code></li>
@@ -6326,6 +6327,7 @@ Apache Spark SQL dialect for big data processing.
 <li><code>function_name</code></li>
 <li><code>function_name_identifier</code></li>
 <li><code>function_parameter_list</code></li>
+<li><code>function_parameter_list_with_comments</code></li>
 <li><code>generate_manifest_file_statement</code></li>
 <li><code>glob_operator</code></li>
 <li><code>grant_statement</code></li>

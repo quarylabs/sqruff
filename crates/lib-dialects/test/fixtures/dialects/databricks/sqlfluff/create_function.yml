@@ -320,7 +320,8 @@ file:
           - primitive_type:
             - keyword: INT
         - keyword: DEFAULT
-        - numeric_literal: '1'
+        - expression:
+          - numeric_literal: '1'
         - comment_clause:
           - keyword: COMMENT
           - quoted_literal: '''number of dice to roll (Default: 1)'''
@@ -330,7 +331,8 @@ file:
           - primitive_type:
             - keyword: INT
         - keyword: DEFAULT
-        - numeric_literal: '6'
+        - expression:
+          - numeric_literal: '6'
         - comment_clause:
           - keyword: COMMENT
           - quoted_literal: '''number of sides per die (Default: 6)'''
@@ -582,13 +584,14 @@ file:
           - primitive_type:
             - keyword: date
         - keyword: DEFAULT
-        - function:
-          - function_name:
-            - function_name_identifier: current_date
-          - function_contents:
-            - bracketed:
-              - start_bracket: (
-              - end_bracket: )
+        - expression:
+          - function:
+            - function_name:
+              - function_name_identifier: current_date
+            - function_contents:
+              - bracketed:
+                - start_bracket: (
+                - end_bracket: )
         - end_bracket: )
     - keyword: RETURNS
     - keyword: TABLE

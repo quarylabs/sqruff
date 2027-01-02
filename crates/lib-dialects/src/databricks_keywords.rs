@@ -33,6 +33,8 @@ pub(crate) const UNRESERVED_KEYWORDS: &[&str] = &[
     "FEATURE",
     "FILTER",
     "FLOW",
+    "GEOGRAPHY",
+    "GEOMETRY",
     "GOVERNED",
     "HOUR",
     "HOURS",

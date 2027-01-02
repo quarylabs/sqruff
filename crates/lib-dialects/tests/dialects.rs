@@ -1404,3 +1404,46 @@ fn bracketed_matching_modes() {
         }
     }
 }
+
+#[test]
+fn duckdb_show_and_describe_reject_write_statements() {
+    let dialect = kind_to_dialect(&DialectKind::Duckdb, None).unwrap();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+    for command in ["SHOW", "DESC", "DESCRIBE"] {
+        for (target, valid) in [
+            ("SELECT 1", true),
+            ("(SELECT 1)", true),
+            ("FROM tbl", true),
+            ("VALUES (1, 2)", true),
+            ("SELECT 1 UNION ALL SELECT 2", true),
+            ("WITH cte AS (SELECT 1) SELECT * FROM cte", true),
+            ("TABLES FROM x", true),
+            ("TABLES FROM memory.main", true),
+            ("DELETE FROM foo", false),
+            ("(DELETE FROM foo)", false),
+            ("INSERT INTO foo VALUES (42)", false),
+            ("UPDATE foo SET i = 3", false),
+            (
+                "MERGE INTO foo USING bar ON foo.id = bar.id WHEN MATCHED THEN DELETE",
+                false,
+            ),
+            ("WITH cte AS (SELECT 1) DELETE FROM foo", false),
+            (
+                "(WITH cte AS (SELECT 1) INSERT INTO foo SELECT * FROM cte)",
+                false,
+            ),
+        ] {
+            let sql = format!("{command} {target};");
+            let tables = Tables::default();
+            let (tokens, errors) = lexer.lex(&tables, sql.as_str());
+            assert!(errors.is_empty(), "{sql}");
+            let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+            assert_eq!(
+                check_no_unparsable_segments(&tree).is_empty(),
+                valid,
+                "{sql}",
+            );
+        }
+    }
+}

@@ -1556,7 +1556,9 @@ fn class_types(syntax_kind: SyntaxKind) -> SyntaxSet {
         SyntaxKind::WildcardIdentifier => {
             SyntaxSet::new(&[SyntaxKind::WildcardIdentifier, SyntaxKind::ObjectReference])
         }
-        SyntaxKind::TableReference => SyntaxSet::new(&[SyntaxKind::ObjectReference, syntax_kind]),
+        SyntaxKind::TableReference | SyntaxKind::SchemaReference => {
+            SyntaxSet::new(&[SyntaxKind::ObjectReference, syntax_kind])
+        }
         _ => SyntaxSet::single(syntax_kind),
     }
 }

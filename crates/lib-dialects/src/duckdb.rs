@@ -5,6 +5,7 @@ use sqruff_lib_core::helpers::{Config, ToMatchable};
 use sqruff_lib_core::parser::grammar::anyof::{
     AnyNumberOf, any_set_of, one_of, optionally_bracketed,
 };
+use sqruff_lib_core::parser::grammar::conditional::Conditional;
 use sqruff_lib_core::parser::grammar::delimited::Delimited;
 use sqruff_lib_core::parser::grammar::sequence::{Bracketed, Sequence};
 use sqruff_lib_core::parser::grammar::{Nothing, Ref};
@@ -388,7 +389,7 @@ pub fn raw_dialect() -> Dialect {
                 Ref::keyword("DATABASES").to_matchable(),
                 Ref::keyword("SCHEMAS").to_matchable(),
                 Ref::keyword("VARIABLES").to_matchable(),
-                Ref::new("SelectableGrammar").to_matchable(),
+                Ref::new("DescribeSelectableGrammar").to_matchable(),
                 Sequence::new(vec![
                     Ref::keyword("TABLE").optional().to_matchable(),
                     Ref::new("TableReferenceSegment").to_matchable(),
@@ -409,6 +410,7 @@ pub fn raw_dialect() -> Dialect {
                     .to_matchable(),
                     Ref::new("DescribeTargetGrammar").optional().to_matchable(),
                 ])
+                .config(|this| this.parse_mode(ParseMode::GreedyOnceStarted))
                 .to_matchable()
             })
             .to_matchable()
@@ -421,8 +423,123 @@ pub fn raw_dialect() -> Dialect {
                     Ref::keyword("SHOW").to_matchable(),
                     Ref::new("DescribeTargetGrammar").optional().to_matchable(),
                 ])
+                .config(|this| this.parse_mode(ParseMode::GreedyOnceStarted))
                 .to_matchable()
             })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "SchemaReferenceSegment".into(),
+            NodeMatcher::new(SyntaxKind::SchemaReference, |dialect| {
+                dialect
+                    .grammar("ObjectReferenceSegment")
+                    .match_grammar(dialect)
+                    .unwrap()
+                    .clone()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DescribeSelectableGrammar".into(),
+            one_of(vec![
+                optionally_bracketed(vec![
+                    Ref::new("DescribeWithCompoundStatementSegment").to_matchable(),
+                ])
+                .to_matchable(),
+                Ref::new("DescribeNonWithSelectableGrammar").to_matchable(),
+                Bracketed::new(vec![Ref::new("DescribeSelectableGrammar").to_matchable()])
+                    .to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DescribeWithCompoundStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::WithCompoundStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("WITH").to_matchable(),
+                    Ref::keyword("RECURSIVE").optional().to_matchable(),
+                    Conditional::new(MetaSegment::indent())
+                        .indented_ctes()
+                        .to_matchable(),
+                    Delimited::new(vec![Ref::new("CTEDefinitionSegment").to_matchable()])
+                        .config(|this| {
+                            this.terminators = vec![Ref::keyword("SELECT").to_matchable()];
+                        })
+                        .to_matchable(),
+                    Conditional::new(MetaSegment::dedent())
+                        .indented_ctes()
+                        .to_matchable(),
+                    Ref::new("DescribeNonWithSelectableGrammar").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DescribeNonWithSelectableGrammar".into(),
+            one_of(vec![
+                Ref::new("DescribeSetExpressionSegment").to_matchable(),
+                optionally_bracketed(vec![Ref::new("SelectStatementSegment").to_matchable()])
+                    .to_matchable(),
+                Ref::new("DescribeNonSetSelectableGrammar").to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DescribeSetExpressionSegment".into(),
+            NodeMatcher::new(SyntaxKind::SetExpression, |_| {
+                Sequence::new(vec![
+                    Ref::new("DescribeNonSetSelectableGrammar").to_matchable(),
+                    AnyNumberOf::new(vec![
+                        Sequence::new(vec![
+                            Ref::new("SetOperatorSegment").to_matchable(),
+                            Ref::new("DescribeNonSetSelectableGrammar").to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .config(|this| this.min_times(1))
+                    .to_matchable(),
+                    Ref::new("OrderByClauseSegment").optional().to_matchable(),
+                    Ref::new("LimitClauseSegment").optional().to_matchable(),
+                    Ref::new("NamedWindowSegment").optional().to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DescribeBracketedSetExpressionGrammar".into(),
+            Bracketed::new(vec![
+                Ref::new("DescribeSetExpressionSegment").to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DescribeNonSetSelectableGrammar".into(),
+            one_of(vec![
+                Ref::new("ValuesClauseSegment").to_matchable(),
+                Ref::new("UnorderedSelectStatementSegment").to_matchable(),
+                Bracketed::new(vec![Ref::new("SelectStatementSegment").to_matchable()])
+                    .to_matchable(),
+                Bracketed::new(vec![
+                    Ref::new("DescribeWithCompoundStatementSegment").to_matchable(),
+                ])
+                .to_matchable(),
+                Bracketed::new(vec![
+                    Ref::new("DescribeNonSetSelectableGrammar").to_matchable(),
+                ])
+                .to_matchable(),
+                Ref::new("DescribeBracketedSetExpressionGrammar").to_matchable(),
+                Ref::new("SimplifiedPivotExpressionSegment").to_matchable(),
+                Ref::new("SimplifiedUnpivotExpressionSegment").to_matchable(),
+            ])
             .to_matchable()
             .into(),
         ),

@@ -734,18 +734,33 @@ pub fn raw_dialect() -> Dialect {
         .to_matchable(),
     );
 
+    let macro_kind = Sequence::new(vec![
+        Ref::new("TemporaryGrammar").optional().to_matchable(),
+        one_of(vec![
+            Ref::keyword("MACRO").to_matchable(),
+            Ref::keyword("FUNCTION").to_matchable(),
+        ])
+        .to_matchable(),
+    ])
+    .to_matchable();
+
     duckdb_dialect.replace_grammar(
         "CreateFunctionStatementSegment",
         Sequence::new(vec![
             Ref::keyword("CREATE").to_matchable(),
-            Ref::new("OrReplaceGrammar").optional().to_matchable(),
-            Ref::new("TemporaryGrammar").optional().to_matchable(),
             one_of(vec![
-                Ref::keyword("MACRO").to_matchable(),
-                Ref::keyword("FUNCTION").to_matchable(),
+                Sequence::new(vec![
+                    Ref::new("OrReplaceGrammar").to_matchable(),
+                    macro_kind.clone(),
+                ])
+                .to_matchable(),
+                Sequence::new(vec![
+                    macro_kind,
+                    Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                ])
+                .to_matchable(),
             ])
             .to_matchable(),
-            Ref::new("IfNotExistsGrammar").optional().to_matchable(),
             Ref::new("FunctionNameSegment").to_matchable(),
             Ref::new("FunctionParameterListGrammar").to_matchable(),
             Ref::keyword("AS").to_matchable(),

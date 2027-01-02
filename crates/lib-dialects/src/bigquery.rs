@@ -8,7 +8,7 @@ use sqruff_lib_core::parser::grammar::delimited::Delimited;
 use sqruff_lib_core::parser::grammar::sequence::{Bracketed, Sequence};
 use sqruff_lib_core::parser::grammar::{Anything, Nothing, Ref};
 use sqruff_lib_core::parser::lexer::{Cursor, Matcher};
-use sqruff_lib_core::parser::matchable::MatchableTrait;
+use sqruff_lib_core::parser::matchable::{Matchable, MatchableTrait};
 use sqruff_lib_core::parser::node_matcher::NodeMatcher;
 use sqruff_lib_core::parser::parsers::{
     CaseFold, MultiStringParser, RegexParser, StringParser, TypedParser,
@@ -346,8 +346,6 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         (
             "FunctionContentsExpressionGrammar".into(),
             one_of(vec![
-                Ref::new("DatetimeUnitSegment").to_matchable(),
-                Ref::new("DatePartWeekSegment").to_matchable(),
                 Sequence::new(vec![
                     Ref::new("ExpressionSegment").to_matchable(),
                     Sequence::new(vec![
@@ -1345,18 +1343,35 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
 
     dialect.add([
         (
-            "DateTimeFunctionContentsSegment".into(),
-            NodeMatcher::new(SyntaxKind::FunctionContents, |_| {
-                Bracketed::new(vec![
-                    Delimited::new(vec![
-                        Ref::new("DatetimeUnitSegment").to_matchable(),
-                        Ref::new("DatePartWeekSegment").to_matchable(),
-                        Ref::new("FunctionContentsGrammar").to_matchable(),
-                    ])
-                    .to_matchable(),
+            "DatePartGrammar".into(),
+            one_of(vec![
+                Ref::new("DatetimeUnitSegment").to_matchable(),
+                Ref::new("DatePartWeekSegment").to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DateTimeDiffArgsGrammar".into(),
+            Sequence::new(vec![
+                Ref::new("ExpressionSegment").to_matchable(),
+                Ref::new("CommaSegment").to_matchable(),
+                Ref::new("DatePartGrammar").to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DateTimeTruncArgsGrammar".into(),
+            Sequence::new(vec![
+                Ref::new("DatePartGrammar").to_matchable(),
+                Sequence::new(vec![
+                    Ref::new("CommaSegment").to_matchable(),
+                    Ref::new("ExpressionSegment").to_matchable(),
                 ])
-                .to_matchable()
-            })
+                .config(|this| this.optional())
+                .to_matchable(),
+            ])
             .to_matchable()
             .into(),
         ),
@@ -1642,6 +1657,34 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         .to_matchable(),
     );
 
+    for (name, functions) in [
+        (
+            "DateTimeDiffIdentifier",
+            &["DATE_DIFF", "DATETIME_DIFF", "TIME_DIFF", "TIMESTAMP_DIFF"][..],
+        ),
+        (
+            "DateTimeTruncIdentifier",
+            &["DATE_TRUNC", "DATETIME_TRUNC", "TIMESTAMP_TRUNC"][..],
+        ),
+        ("TimeTruncIdentifier", &["TIME_TRUNC"][..]),
+        ("LastDayIdentifier", &["LAST_DAY"][..]),
+    ] {
+        dialect.add([(
+            name.into(),
+            MultiStringParser::new(
+                functions.iter().copied().map_into().collect(),
+                SyntaxKind::FunctionNameIdentifier,
+            )
+            .to_matchable()
+            .into(),
+        )]);
+    }
+
+    dialect.replace_grammar(
+        "DatePartFunctionNameSegment",
+        date_part_name("DatePartFunctionName"),
+    );
+
     dialect.replace_grammar(
         "FunctionSegment",
         Sequence::new(vec![
@@ -1676,19 +1719,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                     Ref::new("NormalizeFunctionContentsSegment").to_matchable(),
                 ])
                 .to_matchable(),
-                Sequence::new(vec![
-                    // Treat functions which take date parts separately
-                    Ref::new("DatePartFunctionNameSegment")
-                        .exclude(one_of(vec![
-                            Ref::new("ExtractFunctionNameSegment").to_matchable(),
-                            Ref::new("ArrayAggFunctionNameSegment").to_matchable(),
-                            Ref::new("ArrayConcatAggFunctionNameSegment").to_matchable(),
-                            Ref::new("StringAggFunctionNameSegment").to_matchable(),
-                        ]))
-                        .to_matchable(),
-                    Ref::new("DateTimeFunctionContentsSegment").to_matchable(),
-                ])
-                .to_matchable(),
+                date_part_calls(false),
                 Sequence::new(vec![
                     Sequence::new(vec![
                         Ref::new("FunctionNameSegment")
@@ -2104,11 +2135,20 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
         NodeMatcher::new(SyntaxKind::ChainedFunctionCall, |_| {
             Sequence::new(vec![
                 Ref::new("DotSegment").to_matchable(),
-                Ref::new("FunctionNameIdentifierSegment").to_matchable(),
-                Bracketed::new(vec![
-                    Ref::new("FunctionContentsGrammar")
-                        .optional()
+                one_of(vec![
+                    date_part_calls(true),
+                    Sequence::new(vec![
+                        Ref::new("FunctionNameIdentifierSegment")
+                            .exclude(Ref::new("DatePartFunctionName"))
+                            .to_matchable(),
+                        Bracketed::new(vec![
+                            Ref::new("FunctionContentsGrammar")
+                                .optional()
+                                .to_matchable(),
+                        ])
                         .to_matchable(),
+                    ])
+                    .to_matchable(),
                 ])
                 .to_matchable(),
             ])
@@ -4573,4 +4613,115 @@ fn bigquery_numeric_literal(cursor: &mut Cursor) -> bool {
 
     let next_char = cursor.peek();
     !(next_char.is_ascii_alphanumeric() || next_char == '_')
+}
+
+fn date_part_name(identifier: &'static str) -> Matchable {
+    Sequence::new(vec![
+        Sequence::new(vec![
+            Ref::keyword("SAFE").to_matchable(),
+            Ref::new("DotSegment").to_matchable(),
+        ])
+        .config(|this| this.optional())
+        .to_matchable(),
+        Ref::new(identifier).to_matchable(),
+    ])
+    .to_matchable()
+}
+
+fn date_part_args(tail: &'static str) -> Matchable {
+    Bracketed::new(vec![
+        Ref::new("ExpressionSegment").to_matchable(),
+        Ref::new("CommaSegment").to_matchable(),
+        Ref::new(tail).to_matchable(),
+    ])
+    .to_matchable()
+}
+
+// A chained call takes its first expression from the receiver. Only the
+// remaining arguments are inside its parentheses, without extra wrapper nodes.
+fn date_part_calls(chained: bool) -> Matchable {
+    if chained {
+        return one_of(vec![
+            Sequence::new(vec![
+                Ref::new("DateTimeDiffIdentifier").to_matchable(),
+                Bracketed::new(vec![Ref::new("DateTimeDiffArgsGrammar").to_matchable()])
+                    .to_matchable(),
+            ])
+            .to_matchable(),
+            Sequence::new(vec![
+                Ref::new("DateTimeTruncIdentifier").to_matchable(),
+                Bracketed::new(vec![Ref::new("DateTimeTruncArgsGrammar").to_matchable()])
+                    .to_matchable(),
+            ])
+            .to_matchable(),
+            Sequence::new(vec![
+                Ref::new("TimeTruncIdentifier").to_matchable(),
+                Bracketed::new(vec![Ref::new("DatePartGrammar").to_matchable()]).to_matchable(),
+            ])
+            .to_matchable(),
+            Sequence::new(vec![
+                Ref::new("LastDayIdentifier").to_matchable(),
+                Bracketed::new(vec![Ref::new("DatePartGrammar").optional().to_matchable()])
+                    .to_matchable(),
+            ])
+            .to_matchable(),
+        ])
+        .to_matchable();
+    }
+    one_of(vec![
+        Sequence::new(vec![
+            NodeMatcher::new(SyntaxKind::FunctionName, |_| {
+                date_part_name("DateTimeDiffIdentifier")
+            })
+            .to_matchable(),
+            NodeMatcher::new(SyntaxKind::FunctionContents, |_| {
+                date_part_args("DateTimeDiffArgsGrammar")
+            })
+            .to_matchable(),
+        ])
+        .to_matchable(),
+        Sequence::new(vec![
+            NodeMatcher::new(SyntaxKind::FunctionName, |_| {
+                date_part_name("DateTimeTruncIdentifier")
+            })
+            .to_matchable(),
+            NodeMatcher::new(SyntaxKind::FunctionContents, |_| {
+                date_part_args("DateTimeTruncArgsGrammar")
+            })
+            .to_matchable(),
+        ])
+        .to_matchable(),
+        Sequence::new(vec![
+            NodeMatcher::new(SyntaxKind::FunctionName, |_| {
+                date_part_name("TimeTruncIdentifier")
+            })
+            .to_matchable(),
+            NodeMatcher::new(SyntaxKind::FunctionContents, |_| {
+                date_part_args("DatePartGrammar")
+            })
+            .to_matchable(),
+        ])
+        .to_matchable(),
+        Sequence::new(vec![
+            NodeMatcher::new(SyntaxKind::FunctionName, |_| {
+                date_part_name("LastDayIdentifier")
+            })
+            .to_matchable(),
+            NodeMatcher::new(SyntaxKind::FunctionContents, |_| {
+                Bracketed::new(vec![
+                    Ref::new("ExpressionSegment").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::new("CommaSegment").to_matchable(),
+                        Ref::new("DatePartGrammar").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable(),
+        ])
+        .to_matchable(),
+    ])
+    .to_matchable()
 }

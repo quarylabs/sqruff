@@ -1357,7 +1357,16 @@ pub fn position_segments(
                     });
                 match end {
                     Some(end) if idx > 0 && flags[idx - 1] => end,
-                    Some(end) if start != end => PositionMarker::from_points(&start, &end),
+                    // Moved segments keep their old positions, so the next one
+                    // can sit before the previous one. Spanning the two would
+                    // give an inverted slice, which panics when read.
+                    Some(end)
+                        if start != end
+                            && start.source_slice.start <= end.source_slice.end
+                            && start.templated_slice.start <= end.templated_slice.end =>
+                    {
+                        PositionMarker::from_points(&start, &end)
+                    }
                     _ => start,
                 }
             }

@@ -1,0 +1,18 @@
+rule: LT05,ST02
+
+test_fix_long_line_after_coalesce_reorders_case_expressions:
+  # ST02 moves the ELSE expression in front of the THEN expression. LT05 used to
+  # panic on the positions that left behind and stop fixing the file.
+  fail_str: |
+    select
+        case when d is null then 0 else d end as x
+    from t
+    where first_name = 'aaaaaaaaaaaaaaaaaaaa' and last_name = 'bbbbbbbbbbbbbbbbbbbb' and c = 1
+  fix_str: |
+    select
+        coalesce(d, 0) as x
+    from t
+    where
+        first_name = 'aaaaaaaaaaaaaaaaaaaa'
+        and last_name = 'bbbbbbbbbbbbbbbbbbbb'
+        and c = 1

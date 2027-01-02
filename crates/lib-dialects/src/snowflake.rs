@@ -7108,6 +7108,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                     optionally_bracketed(vec![Ref::new("ExpressionSegment").to_matchable()])
                         .config(|this| this.optional())
                         .to_matchable(),
+                    MetaSegment::indent().to_matchable(),
                     AnyNumberOf::new(vec![
                         Sequence::new(vec![
                             Ref::keyword("WHEN").to_matchable(),
@@ -7179,6 +7180,7 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
                     ])
                     .config(|this| this.optional())
                     .to_matchable(),
+                    MetaSegment::dedent().to_matchable(),
                     Ref::keyword("END").to_matchable(),
                     Ref::keyword("CASE").optional().to_matchable(),
                 ])

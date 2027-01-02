@@ -171,7 +171,7 @@ FROM foo
     }
 
     fn eval(&self, context: &RuleContext) -> Vec<LintResult> {
-        let results = ReflowSequence::from_root(&context.segment, context.config)
+        let results = ReflowSequence::from_root_context(context)
             .reindent(context.tables)
             .results();
 

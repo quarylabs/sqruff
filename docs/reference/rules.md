@@ -2365,8 +2365,8 @@ References cannot reference objects not present in 'FROM' clause.
 
 **Fixable:** No
 
-For Athena, Databricks, DuckDB, Hive, Impala, Redshift and Trino, dotted
-references can access ROW or struct fields. RF01 exempts single-source SELECTs
+For Athena, ClickHouse, Databricks, DuckDB, Hive, Impala, Redshift and Trino,
+dotted references can access ROW or struct fields. RF01 exempts single-source SELECTs
 by default. In multi-source SELECTs, the qualifier must resolve to a visible
 table or alias. Set `force_enable = True` for strict checking of field access.
 

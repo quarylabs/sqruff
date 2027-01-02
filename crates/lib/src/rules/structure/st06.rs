@@ -96,9 +96,14 @@ from x
                 SyntaxKind::InsertStatement
                     | SyntaxKind::SetExpression
                     | SyntaxKind::CreateTableStatement
+                    | SyntaxKind::CreateTableAsStatement
                     | SyntaxKind::MergeStatement
             )
         }) {
+            return Vec::new();
+        }
+
+        if select_has_positional_consumer(context) {
             return Vec::new();
         }
 
@@ -425,6 +430,74 @@ fn is_simple_expression(segment: &ErasedSegment, child_type: SyntaxKind) -> bool
             .segments()
             .first()
             .is_some_and(is_simple_expression_segment)
+}
+
+/// Explicit column aliases and row predicates interpret a subquery's outputs
+/// by position, not by their original names.
+fn select_has_positional_consumer(context: &RuleContext) -> bool {
+    let mut parents = context.parent_stack.iter().rev().skip(1).peekable();
+    // WITH changes the source of the rows, not the order of its output columns.
+    parents.next_if(|parent| parent.is_type(SyntaxKind::WithCompoundStatement));
+    let Some(mut bracketed) = parents.next_if(|parent| parent.is_type(SyntaxKind::Bracketed))
+    else {
+        return false;
+    };
+    while let Some(parent) = parents.next_if(|parent| parent.is_type(SyntaxKind::Bracketed)) {
+        bracketed = parent;
+    }
+    let Some(consumer) = parents.next() else {
+        return false;
+    };
+    match consumer.get_type() {
+        SyntaxKind::CommonTableExpression => consumer
+            .child(const { &SyntaxSet::new(&[SyntaxKind::CTEColumnList]) })
+            .is_some(),
+        SyntaxKind::TableExpression => parents
+            .next()
+            .filter(|parent| parent.is_type(SyntaxKind::FromExpressionElement))
+            .and_then(|parent| {
+                parent.child(const { &SyntaxSet::new(&[SyntaxKind::AliasExpression]) })
+            })
+            .is_some_and(|alias| {
+                alias
+                    .descendant_type_set()
+                    .contains(SyntaxKind::IdentifierList)
+            }),
+        SyntaxKind::Expression => {
+            let siblings = consumer.segments();
+            let Some(index) = siblings.iter().position(|segment| segment.is(bracketed)) else {
+                return false;
+            };
+            let mut before = siblings[..index]
+                .iter()
+                .rev()
+                .filter(|segment| segment.is_code());
+            let previous = before.next();
+            if previous.is_some_and(|segment| {
+                segment.is_type(SyntaxKind::Keyword) && segment.raw().eq_ignore_ascii_case("EXISTS")
+            }) {
+                return false;
+            }
+            let left_comparison = previous.is_some_and(|segment| {
+                segment.is_type(SyntaxKind::ComparisonOperator)
+                    || (segment.is_type(SyntaxKind::Keyword)
+                        && segment.raw().eq_ignore_ascii_case("IN"))
+                    || (segment.is_type(SyntaxKind::Keyword)
+                        && ["ANY", "ALL", "SOME"]
+                            .iter()
+                            .any(|keyword| segment.raw().eq_ignore_ascii_case(keyword))
+                        && before
+                            .next()
+                            .is_some_and(|op| op.is_type(SyntaxKind::ComparisonOperator)))
+            });
+            left_comparison
+                || siblings[index + 1..]
+                    .iter()
+                    .find(|segment| segment.is_code())
+                    .is_some_and(|op| op.is_type(SyntaxKind::ComparisonOperator))
+        }
+        _ => false,
+    }
 }
 
 fn is_view_with_explicit_columns(context: &RuleContext) -> bool {

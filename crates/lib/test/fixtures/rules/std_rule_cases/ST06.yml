@@ -724,3 +724,108 @@ test_fail_fix_standalone_comment_between_unchanged_targets:
 test_fail_fix_at_end_of_file:
   fail_str: SELECT (a - b) AS calc, name
   fix_str: SELECT name, (a - b) AS calc
+
+test_pass_postgres_cte_with_column_aliases:
+  configs:
+    core:
+      dialect: postgres
+  pass_str: |
+    WITH c (a, b) AS (
+      SELECT ABS(t.lo), t.hi FROM numbers AS t
+    )
+    SELECT c.a, c.b FROM c;
+
+test_pass_postgres_derived_table_with_column_aliases:
+  configs:
+    core:
+      dialect: postgres
+  pass_str: |
+    SELECT s.a, s.b
+    FROM (SELECT ABS(t.lo), t.hi FROM numbers AS t) AS s (a, b);
+
+test_pass_postgres_lateral_with_column_aliases:
+  configs:
+    core:
+      dialect: postgres
+  pass_str: |
+    SELECT s.a, s.b
+    FROM numbers AS t CROSS JOIN LATERAL (SELECT ABS(t.lo), t.hi) AS s (a, b);
+
+test_pass_postgres_create_table_as_select:
+  configs:
+    core:
+      dialect: postgres
+  pass_str: |
+    CREATE TABLE copied (a, b) AS SELECT ABS(t.lo), t.hi FROM numbers AS t;
+
+test_pass_postgres_create_table_as_select_without_column_aliases:
+  configs:
+    core:
+      dialect: postgres
+  pass_str: |
+    CREATE TABLE copied AS SELECT ABS(t.lo) AS lo, t.hi FROM numbers AS t;
+
+test_pass_postgres_row_in_subquery:
+  configs:
+    core:
+      dialect: postgres
+  pass_str: |
+    SELECT t.lo FROM numbers AS t
+    WHERE (t.lo, t.hi) IN (SELECT ABS(u.lo), u.hi FROM other_numbers AS u);
+
+test_pass_postgres_row_constructor_with_not_in_subquery:
+  configs:
+    core:
+      dialect: postgres
+  pass_str: |
+    SELECT t.lo FROM numbers AS t
+    WHERE ROW(t.lo, t.hi) NOT IN (SELECT ABS(u.lo), u.hi FROM other_numbers AS u);
+
+test_pass_postgres_row_equality_with_subquery:
+  configs:
+    core:
+      dialect: postgres
+  pass_str: |
+    SELECT t.lo FROM numbers AS t
+    WHERE (t.lo, t.hi) = (SELECT ABS(u.lo), u.hi FROM other_numbers AS u LIMIT 1);
+
+test_pass_postgres_row_comparison_with_any_subquery:
+  configs:
+    core:
+      dialect: postgres
+  pass_str: |
+    SELECT t.lo FROM numbers AS t
+    WHERE (t.lo, t.hi) = ANY (SELECT ABS(u.lo), u.hi FROM other_numbers AS u);
+
+test_fail_fix_postgres_exists_subquery:
+  configs:
+    core:
+      dialect: postgres
+  fail_str: |
+    SELECT t.lo FROM numbers AS t
+    WHERE t.lo = 1 AND EXISTS (SELECT ABS(u.lo), u.hi FROM other_numbers AS u);
+  fix_str: |
+    SELECT t.lo FROM numbers AS t
+    WHERE t.lo = 1 AND EXISTS (SELECT u.hi, ABS(u.lo) FROM other_numbers AS u);
+
+test_pass_postgres_nested_with_result_with_column_aliases:
+  configs:
+    core:
+      dialect: postgres
+  pass_str: |
+    WITH named (a, b) AS (
+      WITH input AS (SELECT lo, hi FROM numbers)
+      SELECT ABS(input.lo), input.hi FROM input
+    )
+    SELECT a, b FROM named;
+
+test_fail_fix_postgres_exists_with_boolean_comparison:
+  configs:
+    core:
+      dialect: postgres
+  fail_str: |
+    SELECT t.lo FROM numbers AS t
+    WHERE EXISTS (SELECT ABS(u.lo), u.hi FROM other_numbers AS u) = TRUE;
+  fix_str: |
+    SELECT t.lo FROM numbers AS t
+    WHERE EXISTS (SELECT u.hi, ABS(u.lo) FROM other_numbers AS u) = TRUE;

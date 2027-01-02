@@ -6658,13 +6658,31 @@ pub fn raw_dialect() -> Dialect {
         .to_matchable(),
     );
 
+    // MERGE OUTPUT permits $action both as a select target and as an
+    // operand inside a function or CASE expression.
+    let base_expression = dialect.grammar("BaseExpressionElementGrammar");
+    dialect.replace_grammar(
+        "BaseExpressionElementGrammar",
+        base_expression.copy(
+            Some(vec![Ref::new("ActionParameterSegment").to_matchable()]),
+            None,
+            None,
+            None,
+            vec![],
+            false,
+        ),
+    );
+
     // T-SQL permits DEFAULT as a function argument expression.
     let expression_d_without_brackets =
         dialect.grammar("Expression_D_Potential_Select_Statement_Without_Brackets");
     dialect.replace_grammar(
         "Expression_D_Potential_Select_Statement_Without_Brackets",
         expression_d_without_brackets.copy(
-            Some(vec![Ref::keyword("DEFAULT").to_matchable()]),
+            Some(vec![
+                Ref::keyword("DEFAULT").to_matchable(),
+                Ref::new("ActionParameterSegment").to_matchable(),
+            ]),
             Some(0),
             None,
             None,

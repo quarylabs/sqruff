@@ -814,16 +814,24 @@ fn postgres_family_checks_column_type_keywords() {
             "a nchar varying(5), b national character varying(5), c national char varying(5)",
             "x my_custom_type",
             r#"x "between""#,
+            r#"x public.between, y public."between", z public.values(3)"#,
             "a bigint, b boolean, c json",
         ] {
             assert!(valid_type(columns), "{kind:?}: {columns}");
         }
-        for columns in ["type between NOT NULL", "a values", "a setof", "a row"] {
+        for columns in [
+            "type between NOT NULL",
+            "a values",
+            "a setof",
+            "a row",
+            "a leftarg",
+        ] {
             assert!(!valid_type(columns), "{kind:?}: {columns}");
         }
         if kind == DialectKind::Greenplum {
             for keyword in ["cube", "rollup", "sets", "median", "group_id", "grouping"] {
                 assert!(!valid_type(&format!("a {keyword} NOT NULL")), "{keyword}");
+                assert!(valid_type(&format!("a public.{keyword}")), "{keyword}");
             }
         }
     }

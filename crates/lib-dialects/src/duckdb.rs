@@ -42,6 +42,9 @@ pub fn raw_dialect() -> Dialect {
     let mut duckdb_dialect = postgres_dialect;
     duckdb_dialect.name = DialectKind::Duckdb;
 
+    // The inherited PostgreSQL type name restrictions do not apply here.
+    duckdb_dialect.sets_mut("cannot_be_type_keywords").clear();
+
     duckdb_dialect.sets_mut("datetime_units").extend([
         "DAYS",
         "HOURS",

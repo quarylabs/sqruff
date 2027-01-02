@@ -38,6 +38,9 @@ pub fn raw_dialect() -> Dialect {
     let mut redshift_dialect = postgres_dialect.clone();
     redshift_dialect.name = DialectKind::Redshift;
 
+    // The inherited PostgreSQL type name restrictions do not apply here.
+    redshift_dialect.sets_mut("cannot_be_type_keywords").clear();
+
     redshift_dialect.sets_mut("unreserved_keywords").clear();
     redshift_dialect.update_keywords_set_from_multiline_string(
         "unreserved_keywords",

@@ -303,24 +303,37 @@ fn build_datatype_segment_grammar(pgvector: bool) -> Matchable {
         );
     }
 
+    let schema_prefix = Sequence::new(vec![
+        Ref::new("SingleIdentifierGrammar").to_matchable(),
+        Ref::new("DotSegment").to_matchable(),
+    ])
+    .config(|this| this.allow_gaps = false);
+    let mut optional_schema_prefix = schema_prefix.clone();
+    optional_schema_prefix.optional();
+
     Sequence::new(vec![
-        Sequence::new(vec![
-            Ref::new("SingleIdentifierGrammar").to_matchable(),
-            Ref::new("DotSegment").to_matchable(),
-        ])
-        .config(|this| {
-            this.allow_gaps = false;
-            this.optional();
-        })
-        .to_matchable(),
         one_of(vec![
-            Ref::new("WellKnownTextGeometrySegment").to_matchable(),
-            Ref::new("DateTimeTypeIdentifier").to_matchable(),
-            Ref::new("StructTypeSegment").to_matchable(),
-            Ref::new("MapTypeSegment").to_matchable(),
-            Sequence::new(vec![one_of(known_types).to_matchable()]).to_matchable(),
             Sequence::new(vec![
-                Ref::new("DatatypeIdentifierSegment").to_matchable(),
+                optional_schema_prefix.to_matchable(),
+                one_of(vec![
+                    Ref::new("WellKnownTextGeometrySegment").to_matchable(),
+                    Ref::new("DateTimeTypeIdentifier").to_matchable(),
+                    Ref::new("StructTypeSegment").to_matchable(),
+                    Ref::new("MapTypeSegment").to_matchable(),
+                    Sequence::new(vec![one_of(known_types).to_matchable()]).to_matchable(),
+                    Sequence::new(vec![
+                        Ref::new("DatatypeIdentifierSegment").to_matchable(),
+                        Ref::new("BracketedArguments").optional().to_matchable(),
+                    ])
+                    .to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .to_matchable(),
+            // The bare-name keyword restriction does not apply after a schema.
+            Sequence::new(vec![
+                schema_prefix.to_matchable(),
+                Ref::new("QualifiedDatatypeIdentifierSegment").to_matchable(),
                 Ref::new("BracketedArguments").optional().to_matchable(),
             ])
             .to_matchable(),
@@ -1106,15 +1119,26 @@ pub fn raw_dialect() -> Dialect {
             build_comparison_operator_grammar().into(),
         ),
         (
+            "QualifiedDatatypeIdentifierSegment".into(),
+            one_of(vec![
+                RegexParser::new("[A-Z_][A-Z0-9_]*", SyntaxKind::DataTypeIdentifier).to_matchable(),
+                Ref::new("SingleIdentifierGrammar")
+                    .exclude(Ref::new("NakedIdentifierSegment"))
+                    .to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
             "DatatypeIdentifierSegment".into(),
             SegmentGenerator::new(|dialect| {
                 // Known types have explicit productions. The generic fallback
                 // must reject PostgreSQL col_name_keywords unless quoted.
                 let blocked = dialect.sets("cannot_be_type_keywords");
-                let pattern = blocked.iter().sorted().join("|");
+                let pattern = blocked.iter().chain(&["NOT"]).sorted().join("|");
                 one_of(vec![
                     RegexParser::new("[A-Z_][A-Z0-9_]*", SyntaxKind::DataTypeIdentifier)
-                        .anti_template(&format!("^(NOT|{pattern})$"))
+                        .anti_template(&format!("^({pattern})$"))
                         .to_matchable(),
                     Ref::new("SingleIdentifierGrammar")
                         .exclude(Ref::new("NakedIdentifierSegment"))

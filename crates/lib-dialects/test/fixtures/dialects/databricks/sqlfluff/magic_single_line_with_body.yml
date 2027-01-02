@@ -32,6 +32,12 @@ file:
     - magic_line: -- MAGIC echo world
 - command_cell: -- COMMAND ----------
 - statement:
+  - magic_cell_segment:
+    - magic_start: -- MAGIC %md
+    - magic_line: '-- MAGIC Some prose quoting a magic command:'
+    - magic_single_line: -- MAGIC %pip within a Python notebook.
+- command_cell: -- COMMAND ----------
+- statement:
   - select_statement:
     - select_clause:
       - keyword: SELECT

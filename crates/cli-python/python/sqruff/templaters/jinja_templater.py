@@ -43,7 +43,11 @@ from jinja2.filters import FILTERS as DEFAULT_FILTERS
 from jinja2.sandbox import SandboxedEnvironment
 from jinja2.tests import TESTS as DEFAULT_TESTS
 
-from sqruff.templaters.jinja_templater_builtins_dbt import DBT_BUILTINS, DbtMacroWrapper
+from sqruff.templaters.jinja_templater_builtins_dbt import (
+    DBT_BUILTINS,
+    DbtMacroWrapper,
+    DbtSandboxedEnvironment,
+)
 from sqruff.templaters.jinja_templater_tracers import JinjaAnalyzer, JinjaTrace
 from sqruff.templaters.python_templater import (
     FluffConfig,
@@ -105,7 +109,7 @@ def _compile_macro_template(template: str, env: Environment) -> CodeType:
         # A nested config section under `macros` is not a string. Leave it to
         # Jinja, which raises its own error for it.
         isinstance(template, str)
-        and type(env) in (Environment, SandboxedEnvironment)
+        and type(env) in (Environment, SandboxedEnvironment, DbtSandboxedEnvironment)
         and vars(env).keys() <= _JINJA_ENV_ATTRIBUTES
         and all(t in (ExprStmtExtension, DBTTestExtension) for t in extension_types)
         and _holds_same_objects(env.filters, _JINJA_FILTERS)
@@ -563,10 +567,12 @@ class JinjaTemplater(PythonTemplater):
         else:
             loader = FileSystemLoader(final_search_path) if final_search_path else None
         extensions: List[Union[str, Type[Extension]]] = ["jinja2.ext.do"]
+        environment_class = SandboxedEnvironment
         if self._apply_dbt_builtins(config):
             extensions.append(DBTTestExtension)
+            environment_class = DbtSandboxedEnvironment
 
-        return SandboxedEnvironment(
+        return environment_class(
             # We explicitly want to preserve newlines.
             keep_trailing_newline=True,
             # The do extension allows the "do" directive

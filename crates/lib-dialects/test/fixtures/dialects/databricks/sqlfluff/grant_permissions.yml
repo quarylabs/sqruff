@@ -89,8 +89,7 @@ file:
           - keyword: READ
       - keyword: ON
       - access_object:
-        - object_reference:
-          - naked_identifier: METASTORE
+        - keyword: METASTORE
       - keyword: TO
       - access_target:
         - role_reference:

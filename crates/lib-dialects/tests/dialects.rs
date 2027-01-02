@@ -1185,6 +1185,25 @@ fn mariadb_sequence_value_for_requires_for_and_sequence_name() {
 }
 
 #[test]
+fn snowflake_restricts_task_state_to_define() {
+    let dialect = kind_to_dialect(&DialectKind::Snowflake, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+
+    for sql in [
+        "CREATE TASK t STARTED AS SELECT 1;",
+        "CREATE TASK t SUSPENDED AS SELECT 1;",
+        "DEFINE TASK t STARTED SUSPENDED AS SELECT 1;",
+    ] {
+        let (tokens, lex_errors) = lexer.lex(&tables, sql);
+        assert!(lex_errors.is_empty(), "{sql}");
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+    }
+}
+
+#[test]
 fn snowflake_materialized_view_rejects_invalid_cluster_and_unset_tag() {
     let dialect = kind_to_dialect(&DialectKind::Snowflake, None).unwrap();
     let tables = Tables::default();

@@ -401,6 +401,25 @@ fn sparksql_set_config_values() {
 }
 
 #[test]
+fn bigquery_with_expression_requires_assignment_and_result() {
+    let dialect = kind_to_dialect(&DialectKind::Bigquery, None).unwrap();
+    let tables = Tables::default();
+    let lexer = Lexer::from(&dialect);
+    let parser = Parser::from(&dialect);
+    for sql in [
+        "SELECT WITH(1);",
+        "SELECT WITH (1);",
+        "SELECT WITH(a AS 1);",
+        "SELECT WITH (a AS 1);",
+    ] {
+        let (tokens, errors) = lexer.lex(&tables, sql);
+        assert!(errors.is_empty(), "{sql}");
+        let tree = parser.parse(&tables, &tokens).unwrap().unwrap();
+        assert!(!check_no_unparsable_segments(&tree).is_empty(), "{sql}");
+    }
+}
+
+#[test]
 fn bigquery_cast_as_float_is_unparsable() {
     let dialect = kind_to_dialect(&DialectKind::Bigquery, None).unwrap();
     let tables = Tables::default();

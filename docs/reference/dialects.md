@@ -515,7 +515,7 @@ Google BigQuery SQL dialect for analytics and data warehousing.
 ```
 
 <details>
-<summary>Segment types (302)</summary>
+<summary>Segment types (303)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -817,6 +817,7 @@ Google BigQuery SQL dialect for analytics and data warehousing.
 <li><code>window_specification</code></li>
 <li><code>with_compound_statement</code></li>
 <li><code>with_data_clause</code></li>
+<li><code>with_expression</code></li>
 <li><code>with_no_schema_binding_clause</code></li>
 <li><code>word</code></li>
 </ul>

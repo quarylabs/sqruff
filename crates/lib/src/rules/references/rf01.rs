@@ -251,6 +251,7 @@ impl RuleRF01 {
         payloads: &mut RF01State<'a>,
         implicit_targets: &[Vec<SmolStr>],
         violations: &mut Vec<LintResult>,
+        variable_refs: &HashSet<u32>,
     ) {
         payloads.entry(query.id()).or_default();
         let selectables = std::mem::take(&mut RefCell::borrow_mut(&query.inner).selectables);
@@ -268,7 +269,9 @@ impl RuleRF01 {
                 }
 
                 for r in reference_buffer {
-                    if !self.should_ignore_reference(&r, selectable) {
+                    if !variable_refs.contains(&r.0.id())
+                        && !self.should_ignore_reference(&r, selectable)
+                    {
                         let violation = self.resolve_reference(
                             &r,
                             self.get_table_refs(&r, RefCell::borrow(&query.inner).dialect),
@@ -293,6 +296,7 @@ impl RuleRF01 {
                 payloads,
                 implicit_targets,
                 violations,
+                variable_refs,
             );
         }
     }
@@ -450,6 +454,7 @@ FROM foo
             &mut payloads,
             &implicit_targets,
             &mut violations,
+            &super::with_expression_refs(context),
         );
 
         violations

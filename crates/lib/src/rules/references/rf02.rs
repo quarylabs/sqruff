@@ -250,8 +250,9 @@ impl RuleRF02 {
         };
 
         let mut violation_buff = Vec::new();
+        let variable_refs = super::with_expression_refs(rule_context);
         for r in references {
-            if order_by_aliases.contains(&r.0.id()) {
+            if variable_refs.contains(&r.0.id()) || order_by_aliases.contains(&r.0.id()) {
                 continue;
             }
 

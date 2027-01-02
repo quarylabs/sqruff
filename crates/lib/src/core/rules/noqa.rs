@@ -141,53 +141,7 @@ impl NoQADirective {
                     })))
                 } else if let Some(comment) = comment.strip_prefix(":") {
                     let comment = comment.trim();
-                    if let Some(comment) = comment.strip_prefix("disable=") {
-                        let comment = comment.trim();
-                        if comment == "all" {
-                            Ok(Some(NoQADirective::RangeIgnoreAll(RangeIgnoreAll {
-                                line_no,
-                                line_pos,
-                                raw_string: original_comment.to_string(),
-                                action: IgnoreAction::Disable,
-                            })))
-                        } else {
-                            let rules = Self::expand_rule_references(comment, reference_map);
-                            Ok(Some(NoQADirective::RangeIgnoreRules(RangeIgnoreRules {
-                                line_no,
-                                line_pos,
-                                raw_string: original_comment.into(),
-                                action: IgnoreAction::Disable,
-                                rules,
-                            })))
-                        }
-                    } else if let Some(comment) = comment.strip_prefix("enable=") {
-                        let comment = comment.trim();
-                        if comment == "all" {
-                            Ok(Some(NoQADirective::RangeIgnoreAll(RangeIgnoreAll {
-                                line_no,
-                                line_pos,
-                                action: IgnoreAction::Enable,
-                                raw_string: original_comment.to_string(),
-                            })))
-                        } else {
-                            let rules = Self::expand_rule_references(comment, reference_map);
-                            Ok(Some(NoQADirective::RangeIgnoreRules(RangeIgnoreRules {
-                                line_no,
-                                line_pos,
-                                raw_string: original_comment.to_string(),
-                                action: IgnoreAction::Enable,
-                                rules,
-                            })))
-                        }
-                    } else if !comment.is_empty() {
-                        let rules = Self::expand_rule_references(comment, reference_map);
-                        Ok(Some(NoQADirective::LineIgnoreRules(LineIgnoreRules {
-                            line_no,
-                            line_pos,
-                            raw_string: original_comment.into(),
-                            rules,
-                        })))
-                    } else {
+                    if comment.is_empty() {
                         Err(SQLBaseError {
                             fixable: false,
                             warning: false,
@@ -199,6 +153,58 @@ impl NoQADirective {
                             rule: None,
                             source_slice: Default::default(),
                         })
+                    } else if let Some((action, rule_part)) = comment.split_once('=') {
+                        let action = match action {
+                            "disable" => IgnoreAction::Disable,
+                            "enable" => IgnoreAction::Enable,
+                            _ => {
+                                return Err(SQLBaseError {
+                                    fixable: false,
+                                    warning: false,
+                                    line_no,
+                                    line_pos,
+                                    description: MALFORMED_NOQA_ACTION_MSG.into(),
+                                    rule: None,
+                                    source_slice: Default::default(),
+                                });
+                            }
+                        };
+                        let rule_part = rule_part.trim();
+                        if rule_part == "all" {
+                            Ok(Some(NoQADirective::RangeIgnoreAll(RangeIgnoreAll {
+                                line_no,
+                                line_pos,
+                                raw_string: original_comment.to_string(),
+                                action,
+                            })))
+                        } else {
+                            let rules = Self::expand_rule_references(rule_part, reference_map);
+                            Ok(Some(NoQADirective::RangeIgnoreRules(RangeIgnoreRules {
+                                line_no,
+                                line_pos,
+                                raw_string: original_comment.into(),
+                                action,
+                                rules,
+                            })))
+                        }
+                    } else if matches!(comment, "disable" | "enable") {
+                        Err(SQLBaseError {
+                            fixable: false,
+                            warning: false,
+                            line_no,
+                            line_pos,
+                            description: MALFORMED_NOQA_ACTION_MSG.into(),
+                            rule: None,
+                            source_slice: Default::default(),
+                        })
+                    } else {
+                        let rules = Self::expand_rule_references(comment, reference_map);
+                        Ok(Some(NoQADirective::LineIgnoreRules(LineIgnoreRules {
+                            line_no,
+                            line_pos,
+                            raw_string: original_comment.into(),
+                            rules,
+                        })))
                     }
                 } else {
                     Err(SQLBaseError {
@@ -336,6 +342,7 @@ pub struct IgnoreMask {
 }
 
 const NOQA_PREFIX: &str = "noqa";
+const MALFORMED_NOQA_ACTION_MSG: &str = "Malformed 'noqa' section. Expected 'noqa: enable=<rule>[,...] | all' or 'noqa: disable=<rule>[,...] | all'";
 
 impl IgnoreMask {
     fn new(ignore_list: Vec<NoQADirective>) -> Self {
@@ -750,8 +757,22 @@ mod tests {
                     action: IgnoreAction::Disable,
                 }))),
             ),
-            // TODO Implement
-            // ("noqa: disable", Err("")),
+            (
+                "noqa: enable=all",
+                Ok(Some(NoQADirective::RangeIgnoreAll(RangeIgnoreAll {
+                    line_no: 0,
+                    line_pos: 0,
+                    raw_string: "noqa: enable=all".to_string(),
+                    action: IgnoreAction::Enable,
+                }))),
+            ),
+            ("noqa: disable", Err(MALFORMED_NOQA_ACTION_MSG)),
+            ("noqa:disable", Err(MALFORMED_NOQA_ACTION_MSG)),
+            ("noqa: enable", Err(MALFORMED_NOQA_ACTION_MSG)),
+            ("noqa:enable", Err(MALFORMED_NOQA_ACTION_MSG)),
+            ("noqa: foo=CP01", Err(MALFORMED_NOQA_ACTION_MSG)),
+            ("noqa: =CP01", Err(MALFORMED_NOQA_ACTION_MSG)),
+            ("noqa: disable = CP01", Err(MALFORMED_NOQA_ACTION_MSG)),
             (
                 "Inline comment before inline ignore -- noqa: disable=LT01,LT02",
                 Ok(Some(NoQADirective::RangeIgnoreRules(RangeIgnoreRules {
@@ -764,6 +785,10 @@ mod tests {
                         .into_iter()
                         .collect(),
                 }))),
+            ),
+            (
+                "Inline comment before inline ignore -- noqa: foo=CP01",
+                Err(MALFORMED_NOQA_ACTION_MSG),
             ),
         ];
 
@@ -1060,5 +1085,77 @@ warn_unused_ignores = True
         assert!(noqa_warnings[0].warning);
         assert!(!result_on.has_violations());
         assert_eq!(noqa_warnings[0].description, "Unused noqa: 'noqa: AL02'");
+    }
+
+    #[test]
+    fn test_linter_reports_malformed_noqa_directives() {
+        let sql = "\
+SELECT a from t; -- noqa:disable
+SELECT a from t; -- noqa: foo=CP01
+SELECT a from t;
+";
+        for warn_unused_ignores in [false, true] {
+            let linter = Linter::new(
+                FluffConfig::from_source(
+                    &format!(
+                        r#"
+[sqruff]
+dialect = ansi
+rules = CP01
+warn_unused_ignores = {warn_unused_ignores}
+"#
+                    ),
+                    None,
+                ),
+                None,
+                None,
+                false,
+            )
+            .unwrap();
+
+            let result = linter.lint_string(sql, None, false).unwrap();
+            let violations = result.violations();
+
+            let malformed: Vec<_> = violations
+                .iter()
+                .filter(|v| v.description == MALFORMED_NOQA_ACTION_MSG)
+                .map(|v| (v.line_no, v.line_pos))
+                .collect();
+            assert_eq!(malformed, vec![(1, 18), (2, 18)]);
+
+            let cp01_lines: Vec<_> = violations
+                .iter()
+                .filter(|v| v.rule_code() == "CP01")
+                .map(|v| v.line_no)
+                .collect();
+            assert_eq!(cp01_lines, vec![1, 2, 3]);
+
+            assert!(
+                violations.iter().all(|v| v.rule_code() != "NOQA"),
+                "malformed noqa directives must not be reported as unused: {violations:#?}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_block_comment_malformed_noqa_via_source() {
+        let dialect = sqruff_lib_dialects::ansi::dialect(None);
+        let (mask, violations) = IgnoreMask::from_source_with_dialect(
+            "SELECT 1; /* noqa:disable */\nSELECT 2; /* noqa: foo=CP01 */\n",
+            &dialect,
+            &HashMap::new(),
+        );
+        let descriptions: Vec<_> = violations
+            .iter()
+            .map(|v| (v.line_no, v.description.as_str()))
+            .collect();
+        assert_eq!(
+            descriptions,
+            vec![
+                (1, MALFORMED_NOQA_ACTION_MSG),
+                (2, MALFORMED_NOQA_ACTION_MSG),
+            ]
+        );
+        assert!(mask.generate_warnings_for_unused().is_empty());
     }
 }

@@ -1108,7 +1108,7 @@ Databricks SQL dialect for lakehouse analytics.
 ```
 
 <details>
-<summary>Segment types (312)</summary>
+<summary>Segment types (313)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -1234,6 +1234,7 @@ Databricks SQL dialect for lakehouse analytics.
 <li><code>file_keyword</code></li>
 <li><code>file_literal</code></li>
 <li><code>file_reference</code></li>
+<li><code>flow_clause</code></li>
 <li><code>flow_reference</code></li>
 <li><code>frame_clause</code></li>
 <li><code>from_clause</code></li>

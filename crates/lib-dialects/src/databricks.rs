@@ -2052,6 +2052,27 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             ),
     );
 
+    // Only a streaming table can declare an inline pipeline flow.
+    databricks.replace_grammar(
+        "CreateTableStatementSegment",
+        Sequence::new(vec![
+            Ref::keyword("CREATE").to_matchable(),
+            one_of(vec![
+                Sequence::new(vec![
+                    Ref::new("OrRefreshGrammar").optional().to_matchable(),
+                    Ref::keyword("PRIVATE").optional().to_matchable(),
+                    Ref::keyword("STREAMING").to_matchable(),
+                    Ref::new("TableDefinitionSegment").to_matchable(),
+                    Ref::new("FlowClauseSegment").to_matchable(),
+                ])
+                .to_matchable(),
+                Ref::new("TableDefinitionSegment").to_matchable(),
+            ])
+            .to_matchable(),
+        ])
+        .to_matchable(),
+    );
+
     databricks.replace_grammar(
         "NotNullGrammar",
         Sequence::new(vec![
@@ -3274,6 +3295,63 @@ pub fn dialect(config: Option<&Value>) -> Dialect {
             "FlowReferenceSegment".into(),
             NodeMatcher::new(SyntaxKind::FlowReference, |_| {
                 Ref::new("ObjectReferenceSegment").to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "FlowClauseSegment".into(),
+            NodeMatcher::new(SyntaxKind::FlowClause, |_| {
+                let by_name = || {
+                    Sequence::new(vec![
+                        Ref::keyword("BY").to_matchable(),
+                        Ref::keyword("NAME").to_matchable(),
+                        Ref::new("SelectableGrammar").to_matchable(),
+                    ])
+                    .to_matchable()
+                };
+                Sequence::new(vec![
+                    Ref::keyword("FLOW").to_matchable(),
+                    MetaSegment::indent().to_matchable(),
+                    one_of(vec![
+                        Sequence::new(vec![
+                            Ref::keyword("INSERT").to_matchable(),
+                            Ref::keyword("ONCE").optional().to_matchable(),
+                            by_name(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("AUTO").to_matchable(),
+                            Ref::keyword("CDC").to_matchable(),
+                            Ref::new("CDCSpecificationSegment").to_matchable(),
+                        ])
+                        .to_matchable(),
+                        Sequence::new(vec![
+                            Ref::keyword("REPLACE").to_matchable(),
+                            one_of(vec![
+                                Sequence::new(vec![
+                                    Ref::keyword("WHERE").to_matchable(),
+                                    Ref::new("ExpressionSegment").to_matchable(),
+                                ])
+                                .to_matchable(),
+                                Sequence::new(vec![
+                                    Ref::keyword("USING").to_matchable(),
+                                    Ref::new("BracketedColumnReferenceListGrammar").to_matchable(),
+                                    Ref::keyword("SEQUENCE").to_matchable(),
+                                    Ref::keyword("BY").to_matchable(),
+                                    Ref::new("ColumnReferenceSegment").to_matchable(),
+                                ])
+                                .to_matchable(),
+                            ])
+                            .to_matchable(),
+                            by_name(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                    MetaSegment::dedent().to_matchable(),
+                ])
+                .to_matchable()
             })
             .to_matchable()
             .into(),

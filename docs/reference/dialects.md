@@ -5360,7 +5360,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 ```
 
 <details>
-<summary>Segment types (380)</summary>
+<summary>Segment types (385)</summary>
 <ul>
 <li><code>access_object</code></li>
 <li><code>access_permission</code></li>
@@ -5388,6 +5388,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 <li><code>alter_function_statement</code></li>
 <li><code>alter_group</code></li>
 <li><code>alter_index_statement</code></li>
+<li><code>alter_masking_policy_statement</code></li>
 <li><code>alter_materialized_view_action_segment</code></li>
 <li><code>alter_materialized_view_statement</code></li>
 <li><code>alter_policy_statement</code></li>
@@ -5417,6 +5418,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 <li><code>array_unnesting</code></li>
 <li><code>assignment_operator</code></li>
 <li><code>at</code></li>
+<li><code>attach_masking_policy_statement</code></li>
 <li><code>authorization_segment</code></li>
 <li><code>back_quote</code></li>
 <li><code>bare_function</code></li>
@@ -5465,6 +5467,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 <li><code>create_group</code></li>
 <li><code>create_index_statement</code></li>
 <li><code>create_library_statement</code></li>
+<li><code>create_masking_policy_statement</code></li>
 <li><code>create_materialized_view_statement</code></li>
 <li><code>create_model_statement</code></li>
 <li><code>create_operator_statement</code></li>
@@ -5503,6 +5506,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 <li><code>delete_statement</code></li>
 <li><code>desc_datashare_statement</code></li>
 <li><code>describe_statement</code></li>
+<li><code>detach_masking_policy_statement</code></li>
 <li><code>discard_statement</code></li>
 <li><code>divide</code></li>
 <li><code>do_statement</code></li>
@@ -5520,6 +5524,7 @@ Amazon Redshift SQL dialect for cloud data warehousing.
 <li><code>drop_foreign_table_statement</code></li>
 <li><code>drop_function_statement</code></li>
 <li><code>drop_index_statement</code></li>
+<li><code>drop_masking_policy_statement</code></li>
 <li><code>drop_materialized_view_statement</code></li>
 <li><code>drop_model_statement</code></li>
 <li><code>drop_owned_statement</code></li>

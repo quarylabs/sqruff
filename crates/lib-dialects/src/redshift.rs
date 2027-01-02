@@ -2810,6 +2810,149 @@ pub fn raw_dialect() -> Dialect {
             .into(),
         ),
         (
+            "MaskingPolicyUsingGrammar".into(),
+            Sequence::new(vec![
+                Ref::keyword("USING").to_matchable(),
+                Bracketed::new(vec![
+                    Delimited::new(vec![Ref::new("ExpressionSegment").to_matchable()])
+                        .to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "MaskingPolicyColumnsGrammar".into(),
+            Bracketed::new(vec![
+                Delimited::new(vec![Ref::new("ColumnReferenceSegment").to_matchable()])
+                    .to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "MaskingPolicyGranteeGrammar".into(),
+            one_of(vec![
+                Ref::keyword("PUBLIC").to_matchable(),
+                Sequence::new(vec![
+                    Ref::keyword("ROLE").to_matchable(),
+                    Ref::new("RoleReferenceSegment").to_matchable(),
+                ])
+                .to_matchable(),
+                Ref::new("UserReferenceSegment").to_matchable(),
+            ])
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "CreateMaskingPolicyStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::CreateMaskingPolicyStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("CREATE").to_matchable(),
+                    Ref::keyword("MASKING").to_matchable(),
+                    Ref::keyword("POLICY").to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    Ref::new("IfNotExistsGrammar").optional().to_matchable(),
+                    Ref::keyword("WITH").to_matchable(),
+                    Bracketed::new(vec![
+                        Delimited::new(vec![
+                            Sequence::new(vec![
+                                Ref::new("ColumnReferenceSegment").to_matchable(),
+                                Ref::new("DatatypeSegment").to_matchable(),
+                            ])
+                            .to_matchable(),
+                        ])
+                        .to_matchable(),
+                    ])
+                    .to_matchable(),
+                    Ref::new("MaskingPolicyUsingGrammar").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "AlterMaskingPolicyStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::AlterMaskingPolicyStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("ALTER").to_matchable(),
+                    Ref::keyword("MASKING").to_matchable(),
+                    Ref::keyword("POLICY").to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    Ref::new("MaskingPolicyUsingGrammar").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DropMaskingPolicyStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::DropMaskingPolicyStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("DROP").to_matchable(),
+                    Ref::keyword("MASKING").to_matchable(),
+                    Ref::keyword("POLICY").to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "AttachMaskingPolicyStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::AttachMaskingPolicyStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("ATTACH").to_matchable(),
+                    Ref::keyword("MASKING").to_matchable(),
+                    Ref::keyword("POLICY").to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    Ref::keyword("ON").to_matchable(),
+                    Ref::new("TableReferenceSegment").to_matchable(),
+                    Ref::new("MaskingPolicyColumnsGrammar").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("USING").to_matchable(),
+                        Ref::new("MaskingPolicyColumnsGrammar").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                    Ref::keyword("TO").to_matchable(),
+                    Ref::new("MaskingPolicyGranteeGrammar").to_matchable(),
+                    Sequence::new(vec![
+                        Ref::keyword("PRIORITY").to_matchable(),
+                        Ref::new("NumericLiteralSegment").to_matchable(),
+                    ])
+                    .config(|this| this.optional())
+                    .to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
+            "DetachMaskingPolicyStatementSegment".into(),
+            NodeMatcher::new(SyntaxKind::DetachMaskingPolicyStatement, |_| {
+                Sequence::new(vec![
+                    Ref::keyword("DETACH").to_matchable(),
+                    Ref::keyword("MASKING").to_matchable(),
+                    Ref::keyword("POLICY").to_matchable(),
+                    Ref::new("ObjectReferenceSegment").to_matchable(),
+                    Ref::keyword("ON").to_matchable(),
+                    Ref::new("TableReferenceSegment").to_matchable(),
+                    Ref::new("MaskingPolicyColumnsGrammar").to_matchable(),
+                    Ref::keyword("FROM").to_matchable(),
+                    Ref::new("MaskingPolicyGranteeGrammar").to_matchable(),
+                ])
+                .to_matchable()
+            })
+            .to_matchable()
+            .into(),
+        ),
+        (
             "CreateRlsPolicyStatementSegment".into(),
             NodeMatcher::new(SyntaxKind::CreateRlsPolicyStatement, |_| {
                 Sequence::new(vec![
@@ -3026,6 +3169,11 @@ pub fn raw_dialect() -> Dialect {
                     Ref::new("AnalyzeCompressionStatementSegment").to_matchable(),
                     Ref::new("AlterProcedureStatementSegment").to_matchable(),
                     Ref::new("CallStatementSegment").to_matchable(),
+                    Ref::new("CreateMaskingPolicyStatementSegment").to_matchable(),
+                    Ref::new("AlterMaskingPolicyStatementSegment").to_matchable(),
+                    Ref::new("DropMaskingPolicyStatementSegment").to_matchable(),
+                    Ref::new("AttachMaskingPolicyStatementSegment").to_matchable(),
+                    Ref::new("DetachMaskingPolicyStatementSegment").to_matchable(),
                     Ref::new("CreateRlsPolicyStatementSegment").to_matchable(),
                     Ref::new("ManageRlsPolicyStatementSegment").to_matchable(),
                     Ref::new("DropRlsPolicyStatementSegment").to_matchable(),

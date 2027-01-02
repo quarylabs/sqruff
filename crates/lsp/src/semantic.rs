@@ -769,6 +769,11 @@ pub(crate) fn classify(kind: SyntaxKind) -> Option<Highlight> {
         | DropDatashareStatement
         | ShowDatasharesStatement
         | GrantDatashareStatement
+        | CreateMaskingPolicyStatement
+        | AlterMaskingPolicyStatement
+        | DropMaskingPolicyStatement
+        | AttachMaskingPolicyStatement
+        | DetachMaskingPolicyStatement
         | CreateRlsPolicyStatement
         | ManageRlsPolicyStatement
         | DropRlsPolicyStatement

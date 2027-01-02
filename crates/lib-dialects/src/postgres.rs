@@ -4029,6 +4029,14 @@ pub fn raw_dialect() -> Dialect {
                             ])
                             .to_matchable(),
                             Sequence::new(vec![
+                                Ref::keyword("SET").to_matchable(),
+                                Ref::keyword("EXPRESSION").to_matchable(),
+                                Ref::keyword("AS").to_matchable(),
+                                Bracketed::new(vec![Ref::new("ExpressionSegment").to_matchable()])
+                                    .to_matchable(),
+                            ])
+                            .to_matchable(),
+                            Sequence::new(vec![
                                 Ref::keyword("ADD").to_matchable(),
                                 Ref::keyword("GENERATED").to_matchable(),
                                 one_of(vec![

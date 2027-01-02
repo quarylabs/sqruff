@@ -59,6 +59,10 @@ fn node(kind: SyntaxKind, grammar: Matchable) -> Matchable {
 pub fn raw_dialect() -> Dialect {
     let mut materialize = super::postgres::raw_dialect();
     materialize.name = DialectKind::Materialize;
+
+    // The inherited PostgreSQL type name restrictions do not apply here.
+    materialize.sets_mut("cannot_be_type_keywords").clear();
+
     materialize.sets_mut("reserved_keywords").clear();
     materialize
         .sets_mut("reserved_keywords")

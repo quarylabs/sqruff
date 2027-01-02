@@ -1,0 +1,30 @@
+file:
+- statement:
+  - create_table_statement:
+    - create_table_statement:
+      - keyword: CREATE
+      - keyword: TABLE
+      - table_reference:
+        - naked_identifier: t
+      - bracketed:
+        - start_bracket: (
+        - column_reference:
+          - naked_identifier: a
+        - data_type:
+          - naked_identifier: public
+          - dot: .
+          - data_type_identifier: median
+        - comma: ','
+        - column_reference:
+          - naked_identifier: b
+        - data_type:
+          - naked_identifier: public
+          - dot: .
+          - data_type_identifier: between
+        - comma: ','
+        - column_reference:
+          - naked_identifier: c
+        - data_type:
+          - quoted_identifier: '"median"'
+        - end_bracket: )
+- statement_terminator: ;

@@ -175,8 +175,9 @@ FROM foo
                 .or_default() += 1;
         }
 
-        // ClickHouse requires table function aliases in joins and comma lists
-        // by default. Each nested SELECT owns a separate set of sources.
+        // ClickHouse requires aliases for table functions and `values(...)` in
+        // joins and comma lists by default. Each nested SELECT owns a separate
+        // set of sources.
         let mut joined_sources = HashSet::new();
         if context.dialect.name == DialectKind::Clickhouse
             && let Some(from) = context
@@ -354,7 +355,11 @@ impl RuleAL05 {
             if segment.is_type(SyntaxKind::TableExpression) {
                 if in_multi_source_from
                     && segment
-                        .child(const { &SyntaxSet::single(SyntaxKind::Function) })
+                        .child(
+                            const {
+                                &SyntaxSet::new(&[SyntaxKind::Function, SyntaxKind::ValuesClause])
+                            },
+                        )
                         .is_some()
                 {
                     return true;

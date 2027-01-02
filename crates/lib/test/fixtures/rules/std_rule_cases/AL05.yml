@@ -717,6 +717,32 @@ test_pass_clickhouse_cross_joined_table_functions_require_alias:
     core:
       dialect: clickhouse
 
+test_pass_clickhouse_joined_values_requires_alias:
+  pass_str: |
+    SELECT t.dummy
+    FROM system.one AS t
+    CROSS JOIN values('x UInt8', 1) AS v
+  configs:
+    core:
+      dialect: clickhouse
+
+test_pass_clickhouse_values_before_join_requires_alias:
+  pass_str: |
+    SELECT t.dummy
+    FROM values('x UInt8', 1) AS v
+    INNER JOIN system.one AS t ON 1 = 1
+  configs:
+    core:
+      dialect: clickhouse
+
+test_pass_clickhouse_comma_joined_values_requires_alias:
+  pass_str: |
+    SELECT t.dummy
+    FROM system.one AS t, values('x UInt8', 1) AS v
+  configs:
+    core:
+      dialect: clickhouse
+
 test_fail_clickhouse_table_function_in_from_unused_alias:
   # A lone table function in the FROM clause does not need an alias, so an
   # unused one is still flagged.
@@ -726,6 +752,18 @@ test_fail_clickhouse_table_function_in_from_unused_alias:
   fix_str: |
     SELECT 1
     FROM numbers(10)
+  configs:
+    core:
+      dialect: clickhouse
+
+test_fail_clickhouse_values_in_from_unused_alias:
+  # A lone values(...) source in FROM does not need an alias, so an unused one is still flagged.
+  fail_str: |
+    SELECT 1
+    FROM values('x UInt8', 1) AS v
+  fix_str: |
+    SELECT 1
+    FROM values('x UInt8', 1)
   configs:
     core:
       dialect: clickhouse

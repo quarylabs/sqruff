@@ -6240,6 +6240,7 @@ pub fn raw_dialect() -> Dialect {
             ])
             .config(|this| this.optional())
             .to_matchable(),
+            Ref::keyword("HASH").optional().to_matchable(),
         ])
         .to_matchable(),
     );
@@ -6294,7 +6295,13 @@ pub fn raw_dialect() -> Dialect {
                         ])
                         .to_matchable(),
                         // Primary key without a column list.
-                        Ref::new("PrimaryKeyGrammar").to_matchable(),
+                        Sequence::new(vec![
+                            Ref::new("PrimaryKeyGrammar").to_matchable(),
+                            Ref::new("RelationalIndexOptionsSegment")
+                                .optional()
+                                .to_matchable(),
+                        ])
+                        .to_matchable(),
                         Ref::new("IdentityConstraintGrammar").to_matchable(), // T-SQL IDENTITY
                         Ref::new("AutoIncrementGrammar").to_matchable(), // Keep ANSI AUTO_INCREMENT
                         // Foreign key without a column list.
@@ -6338,6 +6345,10 @@ pub fn raw_dialect() -> Dialect {
                             ])
                             .config(|this| this.optional())
                             .to_matchable(),
+                            Ref::keyword("HASH").optional().to_matchable(),
+                            Ref::new("RelationalIndexOptionsSegment")
+                                .optional()
+                                .to_matchable(),
                         ])
                         .to_matchable(),
                     ])
@@ -6456,6 +6467,9 @@ pub fn raw_dialect() -> Dialect {
                 Sequence::new(vec![
                     Ref::new("PrimaryKeyGrammar").to_matchable(),
                     Ref::new("BracketedIndexColumnListGrammar").to_matchable(),
+                    Ref::new("RelationalIndexOptionsSegment")
+                        .optional()
+                        .to_matchable(),
                 ])
                 .to_matchable(),
                 Sequence::new(vec![
@@ -7450,6 +7464,7 @@ pub fn raw_dialect() -> Dialect {
                                         Ref::keyword("ALLOW_ROW_LOCKS").to_matchable(),
                                         Ref::keyword("ALLOW_PAGE_LOCKS").to_matchable(),
                                         Ref::keyword("OPTIMIZE_FOR_SEQUENTIAL_KEY").to_matchable(),
+                                        Ref::keyword("BUCKET_COUNT").to_matchable(),
                                         Ref::keyword("MAXDOP").to_matchable(),
                                     ])
                                     .to_matchable(),
@@ -7591,6 +7606,7 @@ pub fn raw_dialect() -> Dialect {
                                 this.optional();
                             })
                             .to_matchable(),
+                            Ref::keyword("HASH").optional().to_matchable(),
                             Ref::new("BracketedIndexColumnListGrammar").to_matchable(),
                         ])
                         .to_matchable(),
@@ -9181,6 +9197,23 @@ pub fn raw_dialect() -> Dialect {
     dialect.add([(
         "TableOptionGrammar".into(),
         one_of(vec![
+            // Memory-optimized tables can declare hash indexes.
+            Sequence::new(vec![
+                Ref::keyword("MEMORY_OPTIMIZED").to_matchable(),
+                Ref::new("EqualsSegment").to_matchable(),
+                Ref::keyword("ON").to_matchable(),
+            ])
+            .to_matchable(),
+            Sequence::new(vec![
+                Ref::keyword("DURABILITY").to_matchable(),
+                Ref::new("EqualsSegment").to_matchable(),
+                one_of(vec![
+                    Ref::keyword("SCHEMA_ONLY").to_matchable(),
+                    Ref::keyword("SCHEMA_AND_DATA").to_matchable(),
+                ])
+                .to_matchable(),
+            ])
+            .to_matchable(),
             // Azure Synapse distribution options
             Sequence::new(vec![
                 Ref::keyword("DISTRIBUTION").to_matchable(),

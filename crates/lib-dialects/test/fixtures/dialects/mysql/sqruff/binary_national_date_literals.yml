@@ -1,0 +1,257 @@
+file:
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - expression:
+          - column_reference:
+            - naked_identifier: v
+          - keyword: BETWEEN
+          - keyword: BINARY
+          - quoted_literal: '''a'''
+          - keyword: AND
+          - keyword: BINARY
+          - quoted_literal: '''z'''
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: t
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - wildcard_expression:
+          - wildcard_identifier:
+            - star: '*'
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: t
+    - where_clause:
+      - keyword: WHERE
+      - expression:
+        - column_reference:
+          - naked_identifier: v
+        - keyword: NOT
+        - keyword: BETWEEN
+        - keyword: BINARY
+        - column_reference:
+          - naked_identifier: w
+        - keyword: AND
+        - quoted_literal: '''z'''
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - wildcard_expression:
+          - wildcard_identifier:
+            - star: '*'
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: t
+    - where_clause:
+      - keyword: WHERE
+      - expression:
+        - column_reference:
+          - naked_identifier: v
+        - comparison_operator:
+          - raw_comparison_operator: =
+        - quoted_literal: N'a'
+        - quoted_literal: '''b'''
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - wildcard_expression:
+          - wildcard_identifier:
+            - star: '*'
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: t
+    - where_clause:
+      - keyword: WHERE
+      - expression:
+        - column_reference:
+          - naked_identifier: v
+        - comparison_operator:
+          - raw_comparison_operator: =
+        - quoted_literal: n'a'
+        - quoted_literal: '"b"'
+        - quoted_literal: '''c'''
+        - binary_operator: AND
+        - column_reference:
+          - naked_identifier: w
+        - comparison_operator:
+          - raw_comparison_operator: =
+        - numeric_literal: '1'
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - wildcard_expression:
+          - wildcard_identifier:
+            - star: '*'
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: t
+    - where_clause:
+      - keyword: WHERE
+      - expression:
+        - column_reference:
+          - naked_identifier: d
+        - comparison_operator:
+          - raw_comparison_operator: =
+        - keyword: DATE
+        - date_constructor_literal: '"2020-01-01"'
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - wildcard_expression:
+          - wildcard_identifier:
+            - star: '*'
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: t
+    - where_clause:
+      - keyword: WHERE
+      - expression:
+        - column_reference:
+          - naked_identifier: d
+        - comparison_operator:
+          - raw_comparison_operator: =
+        - keyword: DATE
+        - date_constructor_literal: '''2020-01-'''
+        - date_constructor_literal: '''01'''
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - wildcard_expression:
+          - wildcard_identifier:
+            - star: '*'
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: t
+    - where_clause:
+      - keyword: WHERE
+      - expression:
+        - column_reference:
+          - naked_identifier: d
+        - comparison_operator:
+          - raw_comparison_operator: =
+        - keyword: TIMESTAMP
+        - date_constructor_literal: '"2020-01-01 "'
+        - date_constructor_literal: '''10:00'''
+        - binary_operator: OR
+        - column_reference:
+          - naked_identifier: d
+        - comparison_operator:
+          - raw_comparison_operator: =
+        - keyword: TIME
+        - date_constructor_literal: '"10:00"'
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - keyword: DATE
+        - date_constructor_literal: '"2020-01-01"'
+      - comma: ','
+      - select_clause_element:
+        - quoted_literal: N'a'
+        - quoted_literal: '''b'''
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: t
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - keyword: DATE
+        - date_constructor_literal: '''2020-01-01'''
+        - alias_expression:
+          - quoted_identifier: '''x'''
+      - comma: ','
+      - select_clause_element:
+        - keyword: DATE
+        - date_constructor_literal: '"2020-01-01"'
+        - alias_expression:
+          - quoted_identifier: '"y"'
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: t
+- statement_terminator: ;
+- statement:
+  - select_statement:
+    - select_clause:
+      - keyword: SELECT
+      - select_clause_element:
+        - column_reference:
+          - naked_identifier: foo
+        - alias_expression:
+          - quoted_identifier: '''x'''
+      - comma: ','
+      - select_clause_element:
+        - column_reference:
+          - naked_identifier: N
+        - alias_expression:
+          - quoted_identifier: '''y'''
+    - from_clause:
+      - keyword: FROM
+      - from_expression:
+        - from_expression_element:
+          - table_expression:
+            - table_reference:
+              - naked_identifier: t
+- statement_terminator: ;
